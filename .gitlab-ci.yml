@@ -1,0 +1,71 @@
+stages:
+  - build
+  - package
+  - deploy
+
+cache:
+  key:
+    files:
+      - package-lock.json
+  paths:
+    - .npm/
+
+variables:
+  NODE_ENV: "production"
+  NPM_CONFIG_CACHE: "$CI_PROJECT_DIR/.npm"
+
+build_next:
+  stage: build
+  image: node:20-bookworm
+  script:
+    - node --version
+    - npm ci
+    - npx prisma generate
+    - npm run build
+  artifacts:
+    when: always
+    paths:
+      - .next/
+      - public/
+      - app/generated/prisma/
+      - prisma/
+      - package.json
+      - package-lock.json
+      - next.config.ts
+      - next-env.d.ts
+      - tsconfig.json
+
+package_zip:
+  stage: package
+  image: node:20-bookworm
+  needs:
+    - job: build_next
+      artifacts: true
+  script:
+    - apt-get update && apt-get install -y zip
+    - npm ci --omit=dev
+    - test -d .next
+    - test -f package.json
+    - mkdir -p dist
+    - >-
+      zip -r dist/app.zip
+      .next public app lib prisma
+      package.json package-lock.json next.config.ts next-env.d.ts tsconfig.json
+      node_modules
+    - ls -lh dist/app.zip
+  artifacts:
+    paths:
+      - dist/app.zip
+
+deploy_azure_appservice:
+  stage: deploy
+  image: mcr.microsoft.com/azure-cli:2.66.0
+  script:
+    - az version
+    - az login --service-principal -u "$AZ_SP_ID" -p "$AZ_SP_SECRET" --tenant "$AZ_TENANT"
+    - az account show
+    - az webapp config appsettings set --resource-group "$RESOURCE_GROUP_NAME" --name "$APP_NAME" --settings WEBSITE_RUN_FROM_PACKAGE=1 SCM_DO_BUILD_DURING_DEPLOYMENT=false
+    - az webapp config appsettings set --resource-group "$RESOURCE_GROUP_NAME" --name "$APP_NAME" --settings DATABASE_URL="$DATABASE_URL"
+    - az webapp config appsettings set --resource-group "$RESOURCE_GROUP_NAME" --name "$APP_NAME" --settings NODE_ENV=production
+    - az webapp deploy --resource-group "$RESOURCE_GROUP_NAME" --name "$APP_NAME" --src-path dist/app.zip --type zip
+

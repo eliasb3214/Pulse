@@ -1,0 +1,31 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Comment {
+  id        String   @id
+  username  String
+  comment   String
+  createdAt DateTime @default(now())
+}
+
+model Customer {
+  id        String   @id
+  createdAt DateTime @default(now())
+  email     String
+  password  String
+}
+
+model Picture {
+  id        String   @id
+  username  String
+  mimeType  String
+  createdAt DateTime @default(now())
+  blobUrl   String
+}
