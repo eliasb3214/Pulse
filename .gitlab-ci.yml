@@ -19,7 +19,7 @@ build_next:
   image: node:20-bookworm
   script:
     - node --version
-    - npm ci
+    - npm ci --include=dev
     - npx prisma generate
     - npm run build
   artifacts:
