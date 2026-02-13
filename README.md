@@ -1,3 +1,30 @@
+# Pulse — Next.js + Prisma Skeleton
+
+Minimal scaffold for a Next.js app using Prisma with PostgreSQL.
+
+Quick start
+
+1. Copy `.env.example` to `.env` and set `DATABASE_URL`.
+
+2. Run a local Postgres (example using Docker):
+
+```bash
+docker run --name pulse-postgres -e POSTGRES_PASSWORD=postgres -p 5432:5432 -d postgres:15
+```
+
+3. Install deps and generate Prisma client:
+
+```bash
+npm install
+npm run prisma:generate
+npm run prisma:migrate
+npm run dev
+```
+
+API endpoints
+
+- `GET /api/users` — list users
+- `POST /api/users` — create user { email, name }
 # Pulse
 
 ## Project Summary
