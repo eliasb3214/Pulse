@@ -59,6 +59,9 @@ package_zip:
 
 deploy_azure_appservice:
   stage: deploy
+  needs:
+    - job: package_zip
+      artifacts: true
   image: mcr.microsoft.com/azure-cli:2.66.0
   script:
     - az version
