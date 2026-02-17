@@ -2,7 +2,7 @@ import prisma from '../../../lib/prisma'
 import { NextResponse } from 'next/server'
 
 export async function GET() {
-  const users = await prisma.user.findMany()
+  const users = await prisma.customer.findMany()
   return NextResponse.json(users)
 }
 
@@ -11,6 +11,6 @@ export async function POST(request: Request) {
   if (!body?.email) {
     return new NextResponse(JSON.stringify({ error: 'email is required' }), { status: 400 })
   }
-  const user = await prisma.user.create({ data: { email: body.email, name: body.name } })
+  const user = await prisma.customer.create({ data: { email: body.email, name: body.name } })
   return NextResponse.json(user)
 }

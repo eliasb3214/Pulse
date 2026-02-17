@@ -7,9 +7,24 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  name      String?
+model Comment {
+  id        String   @id
+  username  String
+  comment   String
   createdAt DateTime @default(now())
+}
+
+model Customer {
+  id        String   @id
+  createdAt DateTime @default(now())
+  email     String
+  password  String
+}
+
+model Picture {
+  id        String   @id
+  username  String
+  mimeType  String
+  createdAt DateTime @default(now())
+  blobUrl   String
 }
