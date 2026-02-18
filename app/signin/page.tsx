@@ -5,7 +5,7 @@ import SignInPage from "./signin";
 
 export default async function Page() {
   const session = await getServerSession(authConfig);
-
+  console.log(session)
   if (session) redirect("/");
 
   return <SignInPage />;
