@@ -113,19 +113,23 @@ export default function Home() {
         <div style={{ display: 'flex', gap: 12 }}>
           <button
             type="button"
+            className="pulse-button pulse-button-solid"
             style={{
-              background: 'transparent',
-              color: '#f5f2ff',
-              border: '1px solid rgba(255, 255, 255, 0.25)',
+              background: 'linear-gradient(135deg, #8d54ff, #58d6ff)',
+              color: '#0f091d',
+              border: 'none',
               padding: '8px 16px',
               borderRadius: 10,
+              fontWeight: 600,
               cursor: 'pointer',
+              boxShadow: '0 10px 22px rgba(88, 214, 255, 0.25)',
             }}
           >
             Login
           </button>
           <button
             type="button"
+            className="pulse-button pulse-button-solid"
             style={{
               background: 'linear-gradient(135deg, #8d54ff, #58d6ff)',
               color: '#0f091d',
@@ -164,6 +168,7 @@ export default function Home() {
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
           <button
             type="button"
+            className="pulse-button pulse-button-primary"
             style={{
               background: '#f5f2ff',
               color: '#1b102c',
@@ -178,6 +183,7 @@ export default function Home() {
           </button>
           <button
             type="button"
+            className="pulse-button pulse-button-ghost"
             style={{
               background: 'rgba(255, 255, 255, 0.08)',
               color: '#f5f2ff',
@@ -226,6 +232,29 @@ export default function Home() {
       </section>
 
       <style jsx>{`
+        .pulse-button {
+          transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease,
+            background 0.2s ease, color 0.2s ease;
+          transform: translateY(0);
+        }
+
+        .pulse-button:hover {
+          transform: translateY(-2px) scale(1.01);
+        }
+
+        .pulse-button-primary:hover {
+          box-shadow: 0 12px 22px rgba(245, 242, 255, 0.2);
+        }
+
+        .pulse-button-solid:hover {
+          box-shadow: 0 14px 28px rgba(88, 214, 255, 0.35);
+        }
+
+        .pulse-button-ghost:hover {
+          border-color: rgba(255, 255, 255, 0.55);
+          background: rgba(255, 255, 255, 0.12);
+        }
+
         .catalogue-grid {
           display: grid;
           grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
