@@ -29,4 +29,19 @@ Each entry includes:
 	- [app/api/users/route.ts](../app/api/users/route.ts)
 	- [README.md](../README.md)
 - **Summary**: Scaffolded a minimal Next.js app with Prisma (Postgres) schema and example users API.
-- **Rule**: Never overwrite existing entries; always append new entries in order
+
+
+- **Date**: 2026-02-18
+- **Prompt**: "add hover animations to the buttons start discovering, browse catalogue, login and sign up"
+- **Files Modified**:
+	- [app/page.tsx](../app/page.tsx)
+	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
+- **Summary**: Added shared hover animation styles for the primary, solid, and ghost buttons.
+
+
+- **Date**: 2026-02-18
+- **Prompt**: "make login button have the same style as sign up"
+- **Files Modified**:
+	- [app/page.tsx](../app/page.tsx)
+	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
+- **Summary**: Matched the Login button styling to the Sign up gradient button.
