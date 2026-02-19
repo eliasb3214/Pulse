@@ -1,13 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 
 declare global {
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
-  // eslint-disable-next-line no-var
->>>>>>> 7e75e37 (fix merge conflict)
-=======
->>>>>>> 5e66c4d (fix merge conflict)
   var prisma: PrismaClient | undefined;
 }
 
