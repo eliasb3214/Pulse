@@ -29,3 +29,10 @@ Each entry includes:
 	- [package.json](../package.json)
 - **Summary**: Implemented Prisma seed script that parses games.csv with csv-parse, maps CSV columns (including "DiscountDLC count" split into discount and dlcCount) to the Game model, and upserts in batches of 1000. Added prisma seed script to package.json.
 - **Rule**: Never overwrite existing entries; always append new entries in order
+
+- **Date**: 2026-02-18
+- **Prompt**: "Make a seeding file in TypeScript. Skip empty lines and ensure the data is of the correct type when being seeded."
+- **Files Modified**:
+	- [prisma/seed.ts](../prisma/seed.ts)
+- **Summary**: Confirmed/refined the seed script uses TypeScript, csv-parse with `skip_empty_lines: true` to skip empty lines, and helper functions (`parseBool`, `parseIntSafe`, `parseFloatSafe`) to ensure data is parsed into the correct types (boolean, integer, float) before insertion into the database.
+- **Rule**: Never overwrite existing entries; always append new entries in order
