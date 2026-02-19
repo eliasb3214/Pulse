@@ -35,41 +35,58 @@ export default async function Home() {
 =======
 'use client'
 
+import { useEffect, useState } from 'react'
+
 export const revalidate = 0
 
+type CatalogueGame = {
+  id: number
+  name: string
+  headerImage: string | null
+}
+
 export default function Home() {
-  const sampleGames = [
-    {
-      name: 'Nebula Drift',
-      image:
-        'https://images.unsplash.com/photo-1489515217757-5fd1be406fef?auto=format&fit=crop&w=800&q=80',
-    },
-    {
-      name: 'Crimson Circuit',
-      image:
-        'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=800&q=80',
-    },
-    {
-      name: 'Aurora Frontier',
-      image:
-        'https://images.unsplash.com/photo-1472457897821-70d3819a0e24?auto=format&fit=crop&w=800&q=80',
-    },
-    {
-      name: 'Echoes of Vanta',
-      image:
-        'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?auto=format&fit=crop&w=800&q=80',
-    },
-    {
-      name: 'Iron Bloom',
-      image:
-        'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80',
-    },
-    {
-      name: 'Riftbreakers',
-      image:
-        'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=800&q=80',
-    },
-  ]
+  const [games, setGames] = useState<CatalogueGame[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let isMounted = true
+
+    const loadGames = async () => {
+      try {
+        const response = await fetch('/api/games')
+        if (!response.ok) {
+          throw new Error('Failed to load catalogue')
+        }
+        const payload = (await response.json()) as { games: CatalogueGame[] }
+        if (isMounted) {
+          setGames(payload.games)
+          setError(null)
+        }
+      } catch (fetchError) {
+        if (isMounted) {
+          const message =
+            fetchError instanceof Error ? fetchError.message : 'Failed to load catalogue'
+          setError(message)
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false)
+        }
+      }
+    }
+
+    loadGames()
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  const handleScrollToCatalogue = () => {
+    document.getElementById('catalogue')?.scrollIntoView({ behavior: 'smooth' })
+  }
 
   return (
     <main
@@ -178,6 +195,7 @@ export default function Home() {
               fontWeight: 700,
               cursor: 'pointer',
             }}
+            onClick={handleScrollToCatalogue}
           >
             Start discovering
           </button>
@@ -192,6 +210,7 @@ export default function Home() {
               borderRadius: 12,
               cursor: 'pointer',
             }}
+            onClick={handleScrollToCatalogue}
           >
             Browse catalogue
           </button>
@@ -199,6 +218,7 @@ export default function Home() {
       </section>
 
       <section
+        id="catalogue"
         style={{
           padding: '0 32px 96px',
         }}
@@ -212,16 +232,26 @@ export default function Home() {
           }}
         >
           <div style={{ display: 'grid', gap: 8 }}>
-            <h2 style={{ margin: 0, fontSize: 28 }}>Catalogue preview</h2>
+            <h2 style={{ margin: 0, fontSize: 28 }}>Catalogue</h2>
             <p style={{ margin: 0, opacity: 0.75 }}>
-              Sample titles from the Pulse library. Hover to reveal the game name.
+              {isLoading
+                ? 'Loading the Pulse library...'
+                : error
+                  ? 'We could not load the catalogue right now.'
+                  : `Showing ${games.length} games from the Pulse library.`}
             </p>
           </div>
 
           <div className="catalogue-grid">
-            {sampleGames.map((game) => (
-              <div key={game.name} className="catalogue-card">
-                <img src={game.image} alt={game.name} loading="lazy" />
+            {games.map((game) => (
+              <div key={game.id} className="catalogue-card">
+                {game.headerImage ? (
+                  <img src={game.headerImage} alt={game.name} loading="lazy" />
+                ) : (
+                  <div className="catalogue-fallback" aria-hidden="true">
+                    <span>{game.name.slice(0, 2).toUpperCase()}</span>
+                  </div>
+                )}
                 <div className="catalogue-overlay">
                   <span>{game.name}</span>
                 </div>
@@ -277,6 +307,18 @@ export default function Home() {
           object-fit: cover;
           display: block;
           transition: transform 0.4s ease;
+        }
+
+        .catalogue-fallback {
+          width: 100%;
+          height: 100%;
+          display: grid;
+          place-items: center;
+          font-size: 32px;
+          font-weight: 700;
+          letter-spacing: 0.12em;
+          color: rgba(255, 255, 255, 0.75);
+          background: linear-gradient(135deg, rgba(141, 84, 255, 0.35), rgba(88, 214, 255, 0.2));
         }
 
         .catalogue-card:hover img {

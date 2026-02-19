@@ -45,3 +45,12 @@ Each entry includes:
 	- [app/page.tsx](../app/page.tsx)
 	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
 - **Summary**: Matched the Login button styling to the Sign up gradient button.
+
+
+- **Date**: 2026-02-18
+- **Prompt**: "Now that we have the db seeded and schema prisma updated, add all the games to the catalogue. Make the buttons like start discovering and browse catalogue work."
+- **Files Modified**:
+	- [app/page.tsx](../app/page.tsx)
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
+- **Summary**: Loaded all seeded games into the catalogue via a new API route and wired the catalogue buttons to scroll into view.
