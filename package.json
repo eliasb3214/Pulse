@@ -2,23 +2,39 @@
   "name": "pulse",
   "version": "0.1.0",
   "private": true,
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "prisma:generate": "prisma generate",
+    "lint": "next lint",
+    "test": "vitest run",
     "prisma:migrate": "prisma migrate dev --name init"
   },
   "dependencies": {
-    "@prisma/client": "5.11.0",
-    "next": "13.4.10",
-    "react": "18.2.0",
-    "react-dom": "18.2.0"
+    "@azure/storage-blob": "^12.24.0",
+    "@google/genai": "^1.40.0",
+    "next": "16.1.6",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "styled-jsx": "^5.1.7",
+    "@tailwindcss/postcss": "^4",
+    "tailwindcss": "^4",
+    "csv-parse": "^5.6.0"
   },
   "devDependencies": {
-    "@types/node": "25.2.3",
-    "@types/react": "19.2.14",
-    "prisma": "5.11.0",
-    "typescript": "5.2.2"
+    "@prisma/client": "^6.19.2",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.1.6",
+    "dotenv-cli": "^11.0.0",
+    "prisma": "^6.19.2",
+    "typescript": "^5",
+    "tsx": "^4.19.2",
+    "vitest": "^2.1.9"
   }
 }

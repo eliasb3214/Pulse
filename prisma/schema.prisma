@@ -7,9 +7,67 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  name      String?
+model Comment {
+  id        String   @id
+  username  String
+  comment   String
   createdAt DateTime @default(now())
+}
+
+model Customer {
+  id        String   @id
+  createdAt DateTime @default(now())
+  email     String
+  password  String
+}
+
+model Picture {
+  id        String   @id
+  username  String
+  mimeType  String
+  createdAt DateTime @default(now())
+  blobUrl   String
+}
+
+model Game {
+  id                    Int      @id @default(autoincrement())
+  appId                 Int      @unique
+  name                  String
+  releaseDate           String?
+  estimatedOwners       String?
+  requiredAge           Int      @default(0)
+  price                 Float    @default(0)
+  discount              Int      @default(0)
+  dlcCount              Int      @default(0)
+  aboutTheGame          String?  @db.Text
+  supportedLanguages    String?  @db.Text
+  fullAudioLanguages    String?  @db.Text
+  headerImage           String?  @db.Text
+  website               String?  @db.Text
+  supportUrl            String?  @db.Text
+  supportEmail          String?
+  windows               Boolean  @default(false)
+  mac                   Boolean  @default(false)
+  linux                 Boolean  @default(false)
+  metacriticScore       Int      @default(0)
+  metacriticUrl         String?
+  userScore             Int      @default(0)
+  positive              Int      @default(0)
+  negative              Int      @default(0)
+  achievements          Int      @default(0)
+  recommendations       Int      @default(0)
+  reviews               String?  @db.Text
+  scoreRank             String?
+  notes                 String?  @db.Text
+  developers            String?  @db.Text
+  publishers            String?  @db.Text
+  categories            String?  @db.Text
+  genres                String?  @db.Text
+  tags                  String?  @db.Text
+  averagePlaytimeForever  Int?
+  averagePlaytime2Weeks   Int?
+  medianPlaytimeForever   Int?
+  medianPlaytime2Weeks    Int?
+  peakCcu               Int      @default(0)
+  createdAt             DateTime @default(now())
 }
