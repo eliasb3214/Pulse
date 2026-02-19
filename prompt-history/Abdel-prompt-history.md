@@ -38,3 +38,23 @@ Each entry includes:
 	- prompt-history/Abdel-prompt-history.md
     - .gitlab-ci.yml
 	**Summary:** Completed the deploy job for setting up the Azure deployment environment and adjusted the current build job.
+
+---
+
+- **Date:** February 18, 2026
+	**Prompt:** "how can i add a condition to only show the signin login only if session is null in the signin route"
+	**Files Modified:**
+	- prompt-history/Abdel-prompt-history.md
+	- app/page.tsx
+	- app/signin/page.tsx
+	**Summary:** Added a condition for displaying the Sign In and Log In links based on the session object.
+
+---
+
+- **Date:** February 18, 2026
+	**Prompt:** "how can i add a logout route that would only appear when session is true using the built in logout route in nextauth"
+	**Files Modified:**
+	- prompt-history/Abdel-prompt-history.md
+	- app/logout/page.tsx
+	- app/page.tsx
+	**Summary:** Added a condition for displaying the Sign In and Log In links based on the session object.
