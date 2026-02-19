@@ -11,5 +11,8 @@ node_modules
 
 /generated/prisma
 
+# Seed data (large, re-downloadable)
+data/
+
 # macOS
 .DS_Store
