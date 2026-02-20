@@ -71,7 +71,4 @@ model Game {
   peakCcu               Int      @default(0)
   createdAt             DateTime @default(now())
 }
-<<<<<<< HEAD
-=======
 
->>>>>>> ba1cd0e (add game display in catalogue homepage (AI Assisted))

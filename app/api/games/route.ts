@@ -214,4 +214,6 @@ function resolveOrderBySql(sort: string, query: string) {
   if (query) {
     return Prisma.sql`ts_rank_cd(to_tsvector('english', coalesce("name", '') || ' ' || coalesce("aboutTheGame", '')), websearch_to_tsquery('english', ${query})) DESC, "name" ASC`
   }
+  // Default fallback for invalid sort values
+  return Prisma.sql`"price" ASC, "name" ASC`
 }
