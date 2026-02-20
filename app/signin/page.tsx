@@ -1,0 +1,11 @@
+import { getServerSession } from "next-auth";
+import { redirect } from "next/navigation";
+import { authConfig } from "@/lib/auth";
+import SignInPage from "./signin";
+
+export default async function Page() {
+  const session = await getServerSession(authConfig);
+  if (session) redirect("/");
+
+  return <SignInPage />;
+}
