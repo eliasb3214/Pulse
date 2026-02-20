@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
+import { useSession } from 'next-auth/react'
 
 type CatalogueGame = {
   id: number
@@ -41,6 +42,7 @@ const SORT_OPTIONS = [
 ] as const
 
 export default function CataloguePage() {
+  const { data: session, status } = useSession()
   const router = useRouter()
   const searchParams = useSearchParams()
 
@@ -263,13 +265,29 @@ export default function CataloguePage() {
           </div>
         </Link>
 
-        <div style={{ display: 'flex', gap: 12 }}>
-          <button type="button" className="pulse-button pulse-button-solid" style={solidButtonStyle}>
-            Login
-          </button>
-          <button type="button" className="pulse-button pulse-button-solid" style={solidButtonStyle}>
-            Sign up
-          </button>
+        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+          {status === 'loading' ? (
+            <span style={{ opacity: 0.7, fontSize: 14 }}>Loading...</span>
+          ) : session ? (
+            <Link href="/logout" style={{ textDecoration: 'none' }}>
+              <button type="button" style={solidButtonStyle}>
+                Logout
+              </button>
+            </Link>
+          ) : (
+            <>
+              <Link href="/signin" style={{ textDecoration: 'none' }}>
+                <button type="button" style={solidButtonStyle}>
+                  Sign In
+                </button>
+              </Link>
+              <Link href="/login" style={{ textDecoration: 'none' }}>
+                <button type="button" style={solidButtonStyle}>
+                  Login
+                </button>
+              </Link>
+            </>
+          )}
         </div>
       </nav>
 
