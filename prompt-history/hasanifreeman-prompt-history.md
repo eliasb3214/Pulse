@@ -130,3 +130,21 @@ Each entry includes:
 - **Files Modified**: [app/api/lists/route.ts](../app/api/lists/route.ts), [app/api/lists/[id]/route.ts](../app/api/lists/[id]/route.ts)
 - **Summary**: CRUD API for CustomerList. GET with query param, POST with JSON body, GET/PATCH/DELETE by id.
 - **Rule**: Never overwrite existing entries; always append new entries in order
+
+- **Date**: 2026-02-20
+- **Prompt**: "Create API routes for posts: GET /api/posts?customerId= (list all posts with signed image URLs), POST /api/posts (FormData: customerId, description, title?, image?), GET /api/posts/[id], PATCH /api/posts/[id] (description, title, image), DELETE /api/posts/[id]. Use blob upload for post images like profile picture."
+- **Files Modified**: [app/api/posts/route.ts](../app/api/posts/route.ts), [app/api/posts/[id]/route.ts](../app/api/posts/[id]/route.ts)
+- **Summary**: CRUD API for CustomerPost. POST and PATCH support multipart form with image upload. Returns signed image URLs.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+- **Date**: 2026-02-20
+- **Prompt**: "Create reusable components: ProfileAvatar (display profile pic or placeholder), CreateListForm (create list by name), ListCard (show list with delete button), CreatePostForm (description + optional title and image upload), PostCard (show post with image, title, description, delete). Use app/components/ so they can be dropped anywhere after merge."
+- **Files Modified**: [app/components/ProfileAvatar.tsx](../app/components/ProfileAvatar.tsx), [app/components/CreateListForm.tsx](../app/components/CreateListForm.tsx), [app/components/ListCard.tsx](../app/components/ListCard.tsx), [app/components/CreatePostForm.tsx](../app/components/CreatePostForm.tsx), [app/components/PostCard.tsx](../app/components/PostCard.tsx)
+- **Summary**: Reusable components for profile avatar, lists, and posts. ListCard and PostCard include delete with API call and router.refresh().
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+- **Date**: 2026-02-20
+- **Prompt**: "Wire custom lists and posts into the profile page. Add My Lists section (CreateListForm + ListCard for each list) and My Posts section (CreatePostForm + PostCard grid). Use ProfileAvatar instead of inline profile pic. Fetch customer with customLists and customPosts included."
+- **Files Modified**: [app/profile/page.tsx](../app/profile/page.tsx)
+- **Summary**: Profile page includes My Lists and My Posts sections. Uses ProfileAvatar, CreateListForm, ListCard, CreatePostForm, PostCard. Signs post image URLs before display.
+- **Rule**: Never overwrite existing entries; always append new entries in order
