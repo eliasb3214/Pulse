@@ -1,7 +1,7 @@
 'use client'
 
 import type { CSSProperties } from 'react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -41,7 +41,7 @@ const SORT_OPTIONS = [
   { value: 'discount_desc', label: 'Highest Discount' },
 ] as const
 
-export default function CataloguePage() {
+function CatalogueContent() {
   const { data: session, status } = useSession()
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -928,4 +928,12 @@ const modeToggleButtonStyle: CSSProperties = {
   borderRadius: 10,
   cursor: 'pointer',
   whiteSpace: 'nowrap',
+}
+
+export default function CataloguePage() {
+  return (
+    <Suspense fallback={<div style={{ padding: 32, textAlign: 'center', color: '#f5f2ff' }}>Loading catalogue...</div>}>
+      <CatalogueContent />
+    </Suspense>
+  )
 }
