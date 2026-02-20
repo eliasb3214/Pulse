@@ -114,3 +114,19 @@ Each entry includes:
 - **Files Modified**: [app/profile/page.tsx](../app/profile/page.tsx)
 - **Summary**: Added TODO comment for replacing CUSTOMER_ID with authenticated user id. Deferred until OAuth is implemented.
 - **Rule**: Never overwrite existing entries; always append new entries in order
+
+---
+
+## Custom Lists & Custom Posts (Customer-Linked)
+
+- **Date**: 2026-02-20
+- **Prompt**: "Add CustomerList and CustomerPost models to the schema. Lists and posts are both linked to Customer (not posts to lists). CustomerList: id, customerId, name, createdAt. CustomerPost: id, customerId, title?, description, imageUrl?, imageMime?, createdAt."
+- **Files Modified**: [prisma/schema.prisma](../prisma/schema.prisma)
+- **Summary**: Added CustomerList and CustomerPost models. Both use customerId and onDelete: Cascade. CustomerPost is linked to Customer, not to CustomerList.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+- **Date**: 2026-02-20
+- **Prompt**: "Create API routes for lists: GET /api/lists?customerId= (list all lists for customer), POST /api/lists (create with customerId, name), GET /api/lists/[id] (get one), PATCH /api/lists/[id] (update name), DELETE /api/lists/[id]."
+- **Files Modified**: [app/api/lists/route.ts](../app/api/lists/route.ts), [app/api/lists/[id]/route.ts](../app/api/lists/[id]/route.ts)
+- **Summary**: CRUD API for CustomerList. GET with query param, POST with JSON body, GET/PATCH/DELETE by id.
+- **Rule**: Never overwrite existing entries; always append new entries in order
