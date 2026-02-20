@@ -42,34 +42,34 @@ export default async function Home() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 12 }}>
-          {!session ? (
-          <>
-          <Link href="/signin" style={linkResetStyle}>
-            <button type="button" style={solidButtonStyle}>
-              Sign In
-            </button>
-          </Link>
-          <Link href="/login" style={linkResetStyle}>
-            <button type="button" style={solidButtonStyle}>
-              Login
-            </button>
-          </Link>
-          </>
-          ): (
-          <>
+        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
           <Link href="/profile" style={linkResetStyle}>
             <button type="button" style={solidButtonStyle}>
               Profile
             </button>
           </Link>
-          <Link href="/logout" style={linkResetStyle}>
-            <button type="button" style={solidButtonStyle}>
-              Logout
-            </button>
-          </Link>
-          </>
-          ) }
+          {!session ? (
+            <>
+              <Link href="/signin" style={linkResetStyle}>
+                <button type="button" style={solidButtonStyle}>
+                  Sign In
+                </button>
+              </Link>
+              <Link href="/login" style={linkResetStyle}>
+                <button type="button" style={solidButtonStyle}>
+                  Login
+                </button>
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link href="/logout" style={linkResetStyle}>
+                <button type="button" style={solidButtonStyle}>
+                  Logout
+                </button>
+              </Link>
+            </>
+          )}
         </div>
       </nav>
 
@@ -95,13 +95,19 @@ export default async function Home() {
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: 16, justifyContent: 'center', marginTop: 20 }}>
+        <div style={{ display: 'flex', gap: 16, justifyContent: 'center', marginTop: 20, flexWrap: 'wrap' }}>
           <Link href="/catalogue" style={linkResetStyle}>
             <button type="button" style={primaryButtonStyle}>
               Browse Catalogue
             </button>
           </Link>
-          {!session && (
+          {session ? (
+            <Link href="/profile" style={linkResetStyle}>
+              <button type="button" style={ghostButtonStyle}>
+                Profile
+              </button>
+            </Link>
+          ) : (
             <Link href="/signin" style={linkResetStyle}>
               <button type="button" style={ghostButtonStyle}>
                 Get Started

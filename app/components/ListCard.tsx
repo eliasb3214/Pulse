@@ -88,13 +88,43 @@ export default function ListCard({ list, onDelete }: ListCardProps) {
     }
   };
 
+  const dangerButtonStyle = {
+    padding: "6px 12px",
+    fontSize: 12,
+    color: "#f87171",
+    background: "rgba(248, 113, 113, 0.12)",
+    border: "1px solid rgba(248, 113, 113, 0.4)",
+    borderRadius: 8,
+    cursor: "pointer",
+    fontWeight: 500,
+  } as const;
+  const primaryButtonStyle = {
+    padding: "6px 12px",
+    fontSize: 12,
+    background: "linear-gradient(135deg, #8d54ff, #58d6ff)",
+    color: "#0f091d",
+    border: "none",
+    borderRadius: 8,
+    fontWeight: 600,
+    cursor: "pointer",
+  } as const;
+  const inputStyle = {
+    width: 80,
+    padding: "6px 10px",
+    fontSize: 13,
+    border: "1px solid rgba(255, 255, 255, 0.18)",
+    borderRadius: 8,
+    background: "rgba(255, 255, 255, 0.06)",
+    color: "#f5f2ff",
+  } as const;
+
   return (
     <div
       style={{
-        padding: 12,
-        border: "1px solid #ccc",
-        borderRadius: 8,
-        marginBottom: 16,
+        padding: 20,
+        border: "1px solid rgba(255, 255, 255, 0.12)",
+        borderRadius: 14,
+        background: "rgba(255, 255, 255, 0.04)",
       }}
     >
       <div
@@ -102,34 +132,43 @@ export default function ListCard({ list, onDelete }: ListCardProps) {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          marginBottom: 8,
+          marginBottom: 16,
         }}
       >
-        <span style={{ fontWeight: 600 }}>{list.name}</span>
+        <span style={{ fontWeight: 600, fontSize: 17, color: "#f5f2ff" }}>
+          {list.name}
+        </span>
         <button
           type="button"
           onClick={handleDeleteList}
           disabled={deleting}
-          style={{
-            padding: "4px 8px",
-            fontSize: 12,
-            color: "#c00",
-            background: "none",
-            border: "1px solid #c00",
-            borderRadius: 4,
-            cursor: "pointer",
-          }}
+          style={dangerButtonStyle}
         >
           Delete list
         </button>
       </div>
 
-      <div style={{ marginTop: 8, marginBottom: 8 }}>
-        <p style={{ fontSize: 12, margin: "0 0 4px 0", color: "#666" }}>
+      <div style={{ marginBottom: 16 }}>
+        <p
+          style={{
+            fontSize: 12,
+            margin: "0 0 8px 0",
+            color: "rgba(245, 242, 255, 0.65)",
+            letterSpacing: "0.02em",
+          }}
+        >
           Games in list ({games.length})
         </p>
         {games.length === 0 ? (
-          <p style={{ fontSize: 13, color: "#888", margin: 0 }}>No games yet.</p>
+          <p
+            style={{
+              fontSize: 14,
+              color: "rgba(245, 242, 255, 0.55)",
+              margin: 0,
+            }}
+          >
+            No games yet.
+          </p>
         ) : (
           <ul style={{ margin: 0, paddingLeft: 20 }}>
             {games.map((item) => (
@@ -139,12 +178,16 @@ export default function ListCard({ list, onDelete }: ListCardProps) {
                   display: "flex",
                   justifyContent: "space-between",
                   alignItems: "center",
-                  marginBottom: 4,
+                  marginBottom: 8,
                 }}
               >
                 <Link
                   href={`/games/${item.game.id}`}
-                  style={{ color: "inherit", textDecoration: "none" }}
+                  style={{
+                    color: "rgba(245, 242, 255, 0.9)",
+                    textDecoration: "none",
+                    fontSize: 14,
+                  }}
                 >
                   {item.game.name}
                 </Link>
@@ -152,15 +195,7 @@ export default function ListCard({ list, onDelete }: ListCardProps) {
                   type="button"
                   onClick={() => handleRemoveGame(item.gameId)}
                   disabled={removingGameId === item.gameId}
-                  style={{
-                    padding: "2px 6px",
-                    fontSize: 11,
-                    color: "#c00",
-                    background: "none",
-                    border: "1px solid #c00",
-                    borderRadius: 4,
-                    cursor: "pointer",
-                  }}
+                  style={dangerButtonStyle}
                 >
                   Remove
                 </button>
@@ -172,7 +207,7 @@ export default function ListCard({ list, onDelete }: ListCardProps) {
 
       <form
         onSubmit={handleAddGame}
-        style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 8 }}
+        style={{ display: "flex", gap: 10, alignItems: "center", marginTop: 4 }}
       >
         <input
           type="number"
@@ -180,33 +215,21 @@ export default function ListCard({ list, onDelete }: ListCardProps) {
           value={addGameId}
           onChange={(e) => setAddGameId(e.target.value)}
           placeholder="Game ID"
-          style={{
-            width: 80,
-            padding: "4px 8px",
-            fontSize: 12,
-            border: "1px solid #ccc",
-            borderRadius: 4,
-          }}
+          style={inputStyle}
           disabled={adding}
         />
-        <button
-          type="submit"
-          disabled={adding}
-          style={{
-            padding: "4px 10px",
-            fontSize: 12,
-            background: "#333",
-            color: "#fff",
-            border: "none",
-            borderRadius: 4,
-            cursor: "pointer",
-          }}
-        >
+        <button type="submit" disabled={adding} style={primaryButtonStyle}>
           {adding ? "Adding..." : "Add game"}
         </button>
       </form>
       {addError && (
-        <p style={{ fontSize: 12, color: "#c00", margin: "4px 0 0 0" }}>
+        <p
+          style={{
+            fontSize: 13,
+            color: "#f87171",
+            margin: "8px 0 0 0",
+          }}
+        >
           {addError}
         </p>
       )}
