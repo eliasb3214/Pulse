@@ -2,6 +2,11 @@ import prisma from "../../lib/prisma";
 import { createSasUrl } from "../../lib/blob";
 import Link from "next/link";
 import CustomerPictureForm from "../components/CustomerPictureForm";
+import ProfileAvatar from "../components/ProfileAvatar";
+import CreateListForm from "../components/CreateListForm";
+import ListCard from "../components/ListCard";
+import CreatePostForm from "../components/CreatePostForm";
+import PostCard from "../components/PostCard";
 
 // TODO: Replace with authenticated customer id when auth (OAuth) is in place.
 const CUSTOMER_ID = "test-customer-id";
@@ -11,7 +16,8 @@ export const revalidate = 0;
 export default async function ProfilePage() {
   const customer = await prisma.customer.findUnique({
     where: { id: CUSTOMER_ID },
-    include: { likedGames: { include: { game: true } } },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    include: { likedGames: { include: { game: true } }, customLists: true, customPosts: true } as any,
   });
 
   if (!customer) {
@@ -27,34 +33,27 @@ export default async function ProfilePage() {
     .profilePictureUrl;
   const profilePictureUrl = rawUrl ? createSasUrl(rawUrl) : null;
 
+  const cust = customer as typeof customer & {
+    customLists: { id: string; name: string; createdAt: Date }[];
+    customPosts: { id: string; title: string | null; description: string; imageUrl: string | null; imageMime: string | null; createdAt: Date }[];
+    likedGames: { id: number; game: { id: number; name: string; headerImage: string | null } }[];
+  };
+  const postsWithSignedUrls = cust.customPosts.map((post) => ({
+    ...post,
+    imageUrl: post.imageUrl ? createSasUrl(post.imageUrl) : null,
+  }));
+
   return (
     <main style={{ padding: 32, fontFamily: "sans-serif" }}>
       <h1>Profile</h1>
       <section style={{ marginBottom: 32 }}>
         <h2>Account info</h2>
         <div style={{ marginBottom: 16 }}>
-          {profilePictureUrl ? (
-            <img
-              src={profilePictureUrl}
-              alt={customer.email}
-              width={100}
-              height={100}
-              style={{
-                objectFit: "cover",
-                borderRadius: "50%",
-                display: "block",
-              }}
-            />
-          ) : (
-            <div
-              style={{
-                width: 100,
-                height: 100,
-                borderRadius: "50%",
-                background: "#eee",
-              }}
-            />
-          )}
+          <ProfileAvatar
+            profilePictureUrl={profilePictureUrl}
+            alt={customer.email}
+            size={100}
+          />
         </div>
         <CustomerPictureForm customerId={customer.id} />
         <dl style={{ marginTop: 16 }}>
@@ -68,6 +67,39 @@ export default async function ProfilePage() {
           </dd>
         </dl>
       </section>
+      <section style={{ marginBottom: 32 }}>
+        <h2>My lists</h2>
+        <CreateListForm customerId={customer.id} />
+        <div style={{ marginTop: 16 }}>
+          {cust.customLists.length === 0 ? (
+            <p>No lists yet.</p>
+          ) : (
+            cust.customLists.map((list) => (
+              <ListCard key={list.id} list={list} />
+            ))
+          )}
+        </div>
+      </section>
+      <section style={{ marginBottom: 32 }}>
+        <h2>My posts</h2>
+        <CreatePostForm customerId={customer.id} />
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
+            gap: 16,
+            marginTop: 16,
+          }}
+        >
+          {postsWithSignedUrls.length === 0 ? (
+            <p>No posts yet.</p>
+          ) : (
+            postsWithSignedUrls.map((post) => (
+              <PostCard key={post.id} post={post} />
+            ))
+          )}
+        </div>
+      </section>
       <section>
         <h2>Liked games</h2>
         <div
@@ -78,10 +110,10 @@ export default async function ProfilePage() {
             marginTop: 16,
           }}
         >
-          {customer.likedGames.length === 0 ? (
+          {cust.likedGames.length === 0 ? (
             <p>No liked games yet.</p>
           ) : (
-            customer.likedGames.map((like) => (
+            cust.likedGames.map((like) => (
               <Link
                 key={like.id}
                 href={`/games/${like.game.id}`}
