@@ -38,10 +38,11 @@ export default function PostCard({ post, onDelete }: PostCardProps) {
   return (
     <div
       style={{
-        border: "1px solid #ccc",
-        borderRadius: 8,
+        border: "1px solid rgba(255, 255, 255, 0.12)",
+        borderRadius: 14,
         overflow: "hidden",
         maxWidth: 320,
+        background: "rgba(255, 255, 255, 0.04)",
       }}
     >
       {post.imageUrl && (
@@ -55,40 +56,57 @@ export default function PostCard({ post, onDelete }: PostCardProps) {
           }}
         />
       )}
-      <div style={{ padding: 12 }}>
+      <div style={{ padding: 20 }}>
         {post.title && (
-          <h3 style={{ margin: "0 0 8px 0", fontSize: 16 }}>{post.title}</h3>
+          <h3
+            style={{
+              margin: "0 0 10px 0",
+              fontSize: 17,
+              fontWeight: 600,
+              color: "#f5f2ff",
+            }}
+          >
+            {post.title}
+          </h3>
         )}
         <p
           style={{
             margin: 0,
             fontSize: 14,
-            color: "#444",
+            color: "rgba(245, 242, 255, 0.85)",
             whiteSpace: "pre-wrap",
+            lineHeight: 1.5,
           }}
         >
           {post.description}
         </p>
-        <p style={{ margin: "8px 0 0 0", fontSize: 12, color: "#888" }}>
+        <p
+          style={{
+            margin: "12px 0 0 0",
+            fontSize: 12,
+            color: "rgba(245, 242, 255, 0.55)",
+          }}
+        >
           {new Date(post.createdAt).toLocaleDateString()}
         </p>
         <button
           type="button"
           onClick={handleDelete}
           disabled={deleting}
-            style={{
-              marginTop: 8,
-              padding: "4px 8px",
-              fontSize: 12,
-              color: "#c00",
-              background: "none",
-              border: "1px solid #c00",
-              borderRadius: 4,
-              cursor: "pointer",
-            }}
-          >
-            Delete
-          </button>
+          style={{
+            marginTop: 12,
+            padding: "6px 12px",
+            fontSize: 12,
+            color: "#f87171",
+            background: "rgba(248, 113, 113, 0.12)",
+            border: "1px solid rgba(248, 113, 113, 0.4)",
+            borderRadius: 8,
+            cursor: "pointer",
+            fontWeight: 500,
+          }}
+        >
+          Delete
+        </button>
       </div>
     </div>
   );
