@@ -16,7 +16,7 @@ export async function GET(request: Request) {
     const skip = (page - 1) * limit
 
     const query = (url.searchParams.get('q') ?? '').trim()
-    const sort = (url.searchParams.get('sort') ?? 'relevance').trim()
+    const sort = (url.searchParams.get('sort') ?? 'price_asc').trim()
 
     const genres = readMultiValueParam(url.searchParams, 'genres')
     const categories = readMultiValueParam(url.searchParams, 'categories')
