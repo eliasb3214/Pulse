@@ -3,8 +3,6 @@ import { Prisma } from '@prisma/client'
 
 import prisma from '../../../lib/prisma'
 
-export const runtime = 'nodejs'
-
 /**
  * Returns paginated catalogue games with search, sorting, and filters.
  */
@@ -216,5 +214,4 @@ function resolveOrderBySql(sort: string, query: string) {
   if (query) {
     return Prisma.sql`ts_rank_cd(to_tsvector('english', coalesce("name", '') || ' ' || coalesce("aboutTheGame", '')), websearch_to_tsquery('english', ${query})) DESC, "name" ASC`
   }
-  return Prisma.sql`"name" ASC`
 }
