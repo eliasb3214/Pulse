@@ -10,11 +10,12 @@ unit_tests:
   stage: test
   script:
     - npm ci
-    - npm run test
-  artifacts:
-    when: always
-    reports:
-      junit: junit.xml
+#                       uncomment these lines after adding tests
+  #   - npm run test
+  # artifacts:
+  #   when: always
+  #   reports:
+  #     junit: junit.xml
 
 build:
   stage: build
