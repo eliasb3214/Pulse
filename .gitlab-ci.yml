@@ -49,8 +49,12 @@ build:
       fi
 
       echo "Using standalone output: $APP_OUT"
-      cp -R "$APP_OUT"/. "$CI_PROJECT_DIR/release/"
+      # Next standalone output often contains symlinks inside node_modules.
+      # Azure Zip Deploy does not reliably restore symlinks, so dereference them.
+      cp -R -L "$APP_OUT"/. "$CI_PROJECT_DIR/release/"
       test -f "$CI_PROJECT_DIR/release/server.js"
+      test -d "$CI_PROJECT_DIR/release/node_modules"
+      test -d "$CI_PROJECT_DIR/release/node_modules/next"
 
     # Copy static assets for either distDir=dist or default .next
     - |
