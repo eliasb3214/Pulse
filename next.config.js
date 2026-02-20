@@ -2,9 +2,6 @@
 module.exports = {
   reactStrictMode: true,
   experimental: { appDir: true },
-<<<<<<< HEAD
-};
-=======
   images: {
     remotePatterns: [
       {
@@ -18,4 +15,3 @@ module.exports = {
     ],
   },
 }
->>>>>>> cd821db (add catalogue search and filter features along with infinite scroll and pagination modes, fix images not showing for each game (AI Assisted))
