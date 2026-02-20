@@ -1,4 +1,4 @@
-import prisma from "../../../../../lib/prisma";
+import prisma from "@/lib/prisma";
 import { NextRequest } from "next/server";
 
 type Params = { params: Promise<{ id: string }> };
