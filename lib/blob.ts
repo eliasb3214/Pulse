@@ -62,9 +62,12 @@ export async function uploadBlob(
 
 /**
  * Create a short-lived SAS URL for reading a blob.
+ * When storage is not configured (e.g. AZURE_STORAGE_CONNECTION_STRING missing),
+ * returns the original blobUrl so pages can still render; images may not load if
+ * the container is private.
  */
 export function createSasUrl(blobUrl: string): string {
-  if (!storageConnectionString) throw new Error("Storage not configured");
+  if (!storageConnectionString) return blobUrl;
   const credentials = parseStorageCredentials(storageConnectionString);
   if (!credentials) throw new Error("Storage credentials invalid");
   const sharedKeyCredential = new StorageSharedKeyCredential(
