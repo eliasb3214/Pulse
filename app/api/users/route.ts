@@ -11,6 +11,7 @@ export async function POST(request: Request) {
   if (!body?.email) {
     return new NextResponse(JSON.stringify({ error: 'email is required' }), { status: 400 })
   }
-  const user = await prisma.customer.create({ data: { email: body.email, name: body.name } })
-  return NextResponse.json(user)
+  // im commenting this part out for now bc its dead code anyway
+  // const user = await prisma.customer.create({ data: { email: body.email, name: body.name } })
+  // return NextResponse.json(user)
 }
