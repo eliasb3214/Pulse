@@ -1,0 +1,97 @@
+stages:
+  - test
+  - build
+  - deploy
+
+default:
+  image: node:24-bookworm
+
+unit_tests:
+  stage: test
+  script:
+    - npm ci
+    - npm run test
+  artifacts:
+    when: always
+    reports:
+      junit: junit.xml
+
+build:
+  stage: build
+  script:
+    - apt-get update && apt-get install -y zip
+    - npm ci --include=dev
+    - npx prisma generate
+    - npm run build
+
+    # Create a zip that Azure can run with startup command: `node server.js`
+    - rm -rf "$CI_PROJECT_DIR/release" "$CI_PROJECT_DIR/dist.zip"
+    - mkdir -p "$CI_PROJECT_DIR/release"
+    # Next standalone output location can vary depending on outputFileTracingRoot/monorepo settings.
+    # We must ensure server.js ends up at: release/server.js
+    - |
+      set -e
+      STANDALONE_DIR="dist/standalone"
+      if [ -f "$STANDALONE_DIR/server.js" ]; then
+        APP_OUT="$STANDALONE_DIR"
+      elif [ -f "$STANDALONE_DIR/server.js" ]; then
+        APP_OUT="$STANDALONE_DIR"
+      else
+        echo "ERROR: Could not find server.js in $STANDALONE_DIR or $STANDALONE_DIR"
+        echo "Contents of $STANDALONE_DIR:"
+        ls -la "$STANDALONE_DIR" 2>/dev/null || true
+        exit 1
+      fi
+      echo "Using standalone output: $APP_OUT"
+      cp -R "$APP_OUT"/. "$CI_PROJECT_DIR/release/"
+      if [ -d "$CI_PROJECT_DIR/release" ] && [ -f "$CI_PROJECT_DIR/release/server.js" ]; then
+        cp -R "$CI_PROJECT_DIR/release"/. "$CI_PROJECT_DIR/release/"
+        rm -rf "$CI_PROJECT_DIR/release"
+      fi
+      test -f "$CI_PROJECT_DIR/release/server.js"
+    # Place application under release/ so deploy can `node server.js`
+    # Ensure styled-jsx is in release (standalone tracer can omit it; Next require-hook needs styled-jsx/package.json)
+    - mkdir -p "$CI_PROJECT_DIR/release/node_modules"
+    - cp -R node_modules/styled-jsx "$CI_PROJECT_DIR/release/node_modules/"
+    # Ensure next/dist/compiled is in release (server.js needs @mswjs/interceptors etc.; tracer can omit it)
+    - mkdir -p "$CI_PROJECT_DIR/release/node_modules/next/dist"
+    - |
+      if [ -d "node_modules/next/dist/compiled" ]; then
+        cp -R node_modules/next/dist/compiled "$CI_PROJECT_DIR/release/node_modules/next/dist/"
+        echo "Copied next/dist/compiled into release (required for server.js)"
+      else
+        echo "ERROR: node_modules/next/dist/compiled not found - build will deploy broken app"
+        ls -la node_modules/next/dist/ 2>/dev/null || true
+        exit 1
+      fi
+    # Server uses distDir "./dist" and serves /_next/static from dist/static; copy static there so client JS (POSTs) load
+    - mkdir -p "$CI_PROJECT_DIR/release/dist"
+    - cp -R dist/static "$CI_PROJECT_DIR/release/dist/static"
+    - cp -R public "$CI_PROJECT_DIR/release/public"
+    - cd "$CI_PROJECT_DIR/release"
+    - zip -r "$CI_PROJECT_DIR/dist.zip" .
+    - cd "$CI_PROJECT_DIR"
+  artifacts:
+    paths:
+      - dist.zip
+
+# job originally from 620-study tutorials repo
+deploy:
+  stage: deploy
+  needs:
+    - job: build
+      artifacts: true
+  image: mcr.microsoft.com/azure-cli:2.64.0
+  before_script:
+    - az login --allow-no-subscriptions --service-principal -u "$AZ_SP_ID" -p "$AZ_SP_SECRET" --tenant "$AZ_TENANT"
+  script:
+    - |
+      if [ ! -f "$CI_PROJECT_DIR/dist.zip" ]; then
+        echo "ERROR: dist.zip artifact not found. Ensure build job completed successfully."
+        ls -la "$CI_PROJECT_DIR/"
+        exit 1
+      fi
+    # Use Node 24 to match Azure runtime (Linux App Service uses linuxFxVersion)
+    - az webapp config set --resource-group "$RESOURCE_GROUP_NAME" --name "$APP_NAME" --linux-fx-version "NODE|24-lts" --startup-file "node server.js"
+    - az webapp deploy --type zip --resource-group "$RESOURCE_GROUP_NAME" --name "$APP_NAME" --src-path "$CI_PROJECT_DIR/dist.zip"
+    
