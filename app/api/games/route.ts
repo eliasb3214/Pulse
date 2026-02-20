@@ -179,7 +179,7 @@ function addContainsFilter(
   }
 
   const group = values.map((value) => buildContainsSql(field, value))
-  conditions.push(Prisma.sql`(${Prisma.join(group, Prisma.sql` OR `)})`)
+  conditions.push(Prisma.sql`(${Prisma.join(group, ` OR `)})`)
 }
 
 function buildContainsSql(field: 'genres' | 'categories' | 'tags', value: string) {
