@@ -71,3 +71,4 @@ model Game {
   peakCcu               Int      @default(0)
   createdAt             DateTime @default(now())
 }
+

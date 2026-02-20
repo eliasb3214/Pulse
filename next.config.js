@@ -2,4 +2,16 @@
 module.exports = {
   reactStrictMode: true,
   experimental: { appDir: true },
-};
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: '**',
+      },
+      {
+        protocol: 'http',
+        hostname: '**',
+      },
+    ],
+  },
+}
