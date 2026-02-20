@@ -66,7 +66,6 @@ type GamesResponse = {
 const DEFAULT_PAGE_SIZE = 24
 
 const SORT_OPTIONS = [
-  { value: 'relevance', label: 'Relevance' },
   { value: 'price_asc', label: 'Price: Low to High' },
   { value: 'price_desc', label: 'Price: High to Low' },
   { value: 'newest', label: 'Newest Releases' },
@@ -131,7 +130,7 @@ export default function Home() {
       params.set('limit', String(DEFAULT_PAGE_SIZE))
     }
     if (!params.get('sort')) {
-      params.set('sort', 'relevance')
+      params.set('sort', 'price_asc')
     }
 
     return params.toString()
@@ -599,19 +598,19 @@ function FilterSidebar({ values, onTextChange, onBooleanChange }: FilterSidebarP
       <LabeledInput
         label="Genres"
         value={values.genres}
-        placeholder="Action,RPG"
+        placeholder="Single-Player, Multi-Player"
         onChange={(value) => onTextChange('genres', value)}
       />
       <LabeledInput
         label="Categories"
         value={values.categories}
-        placeholder="Multiplayer,Co-op"
+        placeholder="Triple AAA Games"
         onChange={(value) => onTextChange('categories', value)}
       />
       <LabeledInput
         label="Tags"
         value={values.tags}
-        placeholder="Open World,Story Rich"
+        placeholder="Indie, Sports"
         onChange={(value) => onTextChange('tags', value)}
       />
 
