@@ -65,7 +65,7 @@ export async function GET(request: Request) {
 
     const whereSql =
       conditions.length > 0
-        ? Prisma.sql`WHERE ${Prisma.join(conditions, Prisma.sql` AND `)}`
+        ? Prisma.sql`WHERE ${Prisma.join(conditions, ` AND `)}`
         : Prisma.empty
 
     const orderBySql = resolveOrderBySql(sort, query)
