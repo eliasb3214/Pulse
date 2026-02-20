@@ -27,14 +27,29 @@ model Customer {
 }
 
 model CustomerList {
-  id         String   @id @default(cuid())
+  id         String         @id @default(cuid())
   customerId String
   name       String
-  createdAt  DateTime @default(now())
+  createdAt  DateTime       @default(now())
 
-  customer  Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  customer   Customer       @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  listGames  ListGameItem[]
 
   @@index([customerId])
+}
+
+model ListGameItem {
+  id        Int      @id @default(autoincrement())
+  listId    String
+  gameId    Int
+  addedAt   DateTime @default(now())
+
+  list      CustomerList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  game      Game         @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([listId, gameId])
+  @@index([listId])
+  @@index([gameId])
 }
 
 model CustomerPost {
@@ -101,6 +116,7 @@ model Game {
   peakCcu               Int      @default(0)
   createdAt             DateTime @default(now())
   likedBy               UserGameLike[]
+  listEntries           ListGameItem[]
 }
 
 model UserGameLike {

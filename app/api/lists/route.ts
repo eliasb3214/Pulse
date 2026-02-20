@@ -19,6 +19,7 @@ export async function GET(request: NextRequest): Promise<Response> {
   const lists = await prisma.customerList.findMany({
     where: { customerId },
     orderBy: { createdAt: "desc" },
+    include: { listGames: { include: { game: true } } },
   });
 
   return Response.json(lists);

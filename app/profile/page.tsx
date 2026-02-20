@@ -17,7 +17,11 @@ export default async function ProfilePage() {
   const customer = await prisma.customer.findUnique({
     where: { id: CUSTOMER_ID },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    include: { likedGames: { include: { game: true } }, customLists: true, customPosts: true } as any,
+    include: {
+      likedGames: { include: { game: true } },
+      customLists: { include: { listGames: { include: { game: true } } } },
+      customPosts: true,
+    } as any,
   });
 
   if (!customer) {
@@ -34,7 +38,12 @@ export default async function ProfilePage() {
   const profilePictureUrl = rawUrl ? createSasUrl(rawUrl) : null;
 
   const cust = customer as typeof customer & {
-    customLists: { id: string; name: string; createdAt: Date }[];
+    customLists: {
+      id: string;
+      name: string;
+      createdAt: Date;
+      listGames: { id: number; gameId: number; game: { id: number; name: string; headerImage: string | null } }[];
+    }[];
     customPosts: { id: string; title: string | null; description: string; imageUrl: string | null; imageMime: string | null; createdAt: Date }[];
     likedGames: { id: number; game: { id: number; name: string; headerImage: string | null } }[];
   };
