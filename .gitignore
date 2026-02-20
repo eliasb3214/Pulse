@@ -11,8 +11,12 @@ node_modules
 
 /generated/prisma
 
-# Seed data (large, re-downloadable)
-data/
-
 # macOS
 .DS_Store
+
+# Large data files (git scans untracked dirs - this folder is ~1.1GB)
+/data
+
+# IDE / editor
+.cursor
+prompt-history
