@@ -64,7 +64,14 @@ build:
         cp -R .next/static "$CI_PROJECT_DIR/release/.next/static"
       fi
 
-    - cp -R public "$CI_PROJECT_DIR/release/public"
+    - |
+      set -euo pipefail
+      if [ -d "public" ]; then
+        cp -R public "$CI_PROJECT_DIR/release/public"
+      else
+        echo "No public/ directory; skipping"
+      fi
+
     - cd "$CI_PROJECT_DIR/release"
     - zip -r "$CI_PROJECT_DIR/dist.zip" .
     - cd "$CI_PROJECT_DIR"
