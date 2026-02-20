@@ -43,6 +43,8 @@ export default async function Home() {
         </div>
 
         <div style={{ display: 'flex', gap: 12 }}>
+          {!session ? (
+          <>
           <Link href="/signin" style={linkResetStyle}>
             <button type="button" style={solidButtonStyle}>
               Sign In
@@ -53,11 +55,14 @@ export default async function Home() {
               Login
             </button>
           </Link>
+          </>
+          ): (
           <Link href="/logout" style={linkResetStyle}>
             <button type="button" style={solidButtonStyle}>
               Logout
             </button>
           </Link>
+          ) }
         </div>
       </nav>
 
