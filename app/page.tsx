@@ -6,6 +6,7 @@ import type { CSSProperties } from 'react'
 export default async function Home() {
   const session = await getServerSession(authConfig);
   return (
+<<<<<<< HEAD
     <main
       style={{
         minHeight: '100vh',
@@ -57,11 +58,18 @@ export default async function Home() {
           </Link>
           </>
           ): (
+          <>
+          <Link href="/profile" style={linkResetStyle}>
+            <button type="button" style={solidButtonStyle}>
+              Profile
+            </button>
+          </Link>
           <Link href="/logout" style={linkResetStyle}>
             <button type="button" style={solidButtonStyle}>
               Logout
             </button>
           </Link>
+          </>
           ) }
         </div>
       </nav>
@@ -122,7 +130,7 @@ export default async function Home() {
         </div>
       </section>
     </main>
-  )
+  );
 }
 
 function FeatureCard({ title, description }: { title: string; description: string }) {
