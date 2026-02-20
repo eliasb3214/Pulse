@@ -14,6 +14,7 @@ export async function GET(
 
   const list = await prisma.customerList.findUnique({
     where: { id },
+    include: { listGames: { include: { game: true } } },
   });
 
   if (!list) {

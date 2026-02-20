@@ -6,7 +6,6 @@ import type { CSSProperties } from 'react'
 export default async function Home() {
   const session = await getServerSession(authConfig);
   return (
-<<<<<<< HEAD
     <main
       style={{
         minHeight: '100vh',
