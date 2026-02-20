@@ -94,11 +94,13 @@ export default async function Home() {
               Browse Catalogue
             </button>
           </Link>
-          <Link href="/signin" style={linkResetStyle}>
-            <button type="button" style={ghostButtonStyle}>
-              Get Started
-            </button>
-          </Link>
+          {!session && (
+            <Link href="/signin" style={linkResetStyle}>
+              <button type="button" style={ghostButtonStyle}>
+                Get Started
+              </button>
+            </Link>
+          )}
         </div>
 
         <div style={{ marginTop: 64, display: 'grid', gap: 40 }}>

@@ -104,3 +104,24 @@ Each entry includes:
 	- [app/catalogue/page.tsx](../app/catalogue/page.tsx) (created)
 	- [app/page.tsx](../app/page.tsx) (completely replaced)
 - **Summary**: Moved the full catalogue UI from the root route (/) to a dedicated /catalogue route. Created app/catalogue/page.tsx with complete catalogue functionality including all filters, search, pagination, and infinite scroll. Updated all `router.replace` calls to point to `/catalogue?${params}` instead of `/?${params}`. Added home navigation via Link component wrapping the logo. Replaced app/page.tsx with a simple server-rendered landing page featuring hero section, navigation links to /catalogue, /signin, /login, and feature cards describing the platform. Fixed syntax error in modeToggleButtonStyle CSS property.
+
+
+- **Date**: 2026-02-20
+- **Prompt**: "so right now there are links to login and sign up in the catalogue page, but this should know the current session. Fix this."
+- **Files Modified**:
+	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
+- **Summary**: Added session awareness to catalogue page using NextAuth's `useSession` hook. The navigation now conditionally displays based on authentication state: shows "Loading..." during session check, displays user email and "Sign Out" button when logged in (with signOut callback), or shows "Sign In" and "Login" links when logged out.
+
+
+- **Date**: 2026-02-20
+- **Prompt**: "remove the email of the person shown and make the button be logout instead"
+- **Files Modified**:
+	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
+- **Summary**: Removed the user email display from the catalogue navigation and changed the button text from "Sign Out" to "Logout" for authenticated users.
+
+
+- **Date**: 2026-02-20
+- **Prompt**: "make the get started disappear when the user is logged in"
+- **Files Modified**:
+	- [app/page.tsx](../app/page.tsx)
+- **Summary**: Added conditional rendering to hide the "Get Started" button on the home page when a user is logged in, showing only the "Browse Catalogue" button for authenticated users.
