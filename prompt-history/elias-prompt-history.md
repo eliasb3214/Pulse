@@ -54,3 +54,46 @@ Each entry includes:
 	- [app/api/games/route.ts](../app/api/games/route.ts)
 	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
 - **Summary**: Loaded all seeded games into the catalogue via a new API route and wired the catalogue buttons to scroll into view.
+
+
+- **Date**: 2026-02-19
+- **Prompt**: "So as you know, I have a database with over 120k games and rendering all of them at once is too slow, so I want to refactor my existing Next.js App Router project that uses Prisma and PostgreSQL so it behaves more like Steam, with proper server side pagination, full text search, filtering, and sorting instead of loading everything in one request; I already have a Game model with fields like id, appId, name, releaseDate, price, discount, aboutTheGame, headerImage, developers, publishers, categories, genres, tags, platform booleans, scores, playtime stats, and more, and I want to update my /api/games route to support query params such as page, limit, q for full text search across name and aboutTheGame, sorting options like relevance, price ascending or descending, newest by releaseDate, name ascending or descending, discount descending, and filters for genres, categories, tags, price range, platform flags like windows, mac, linux, and discount only, while returning only the necessary fields for catalogue cards along with totalCount and totalPages; I also want to implement proper PostgreSQL full text search with a tsvector index and GIN index for performance, add useful indexes for common filters and sorts, and use Prisma skip and take for pagination, and on the frontend I want a hero search bar, a Steam style grid of game cards with infinite scroll or paginated loading, debounced search input, a filter sidebar, a sort dropdown, loading skeletons, lazy loaded images, URL synced search params, and clean reusable components without rewriting my whole project."
+- **Files Modified**:
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+	- [app/page.tsx](../app/page.tsx)
+	- [prisma/schema.prisma](../prisma/schema.prisma)
+	- [prisma/migrations/202602190001_catalogue_search_indexes/migration.sql](../prisma/migrations/202602190001_catalogue_search_indexes/migration.sql)
+	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
+- **Summary**: Added scalable server-side catalogue querying (pagination, FTS search, filters, sorting), added database indexes for performance, and refactored the homepage into a debounced URL-synced paginated discovery UI.
+
+
+- **Date**: 2026-02-19
+- **Prompt**: "yes, if needed"
+- **Files Modified**:
+	- [app/page.tsx](../app/page.tsx)
+	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
+- **Summary**: Added optional URL-synced infinite scroll mode that auto-loads next pages while preserving existing pagination mode.
+
+
+- **Date**: 2026-02-19
+- **Prompt**: "The UI looks great overall, but I need a few fixes and improvements while keeping in mind that the image URL for each game is currently stored in the website field and it already contains the full JPG URL, so do not construct a CDN path or append appId, just use website directly as the image source. First, fix the Filters sidebar where the dark input backgrounds and form controls are overflowing outside the filter card; ensure all inputs, selects, and price fields stay fully contained within the box using width 100 percent, proper padding, consistent border radius, and box sizing border box, and remove any horizontal overflow. Second, update the GameCard component to render the actual game image using website as the image URL with next/image, object fit cover, rounded corners, lazy loading, and a clean fallback placeholder if website is null. Third, restyle the Sort dropdown so it matches the dark purple theme instead of rendering a white default select; update the select background, text color, border, hover state, and focus styles so it integrates cleanly with the rest of the UI without changing the layout structure."
+- **Files Modified**:
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+	- [app/page.tsx](../app/page.tsx)
+	- [next.config.js](../next.config.js)
+	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
+- **Summary**: Fixed filter sidebar containment/overflow with proper width/box-sizing, switched game cards to use website field with next/image and fallback, and restyled sort dropdown for dark theme consistency.
+
+
+- **Date**: 2026-02-19
+- **Prompt**: "Set infinite scroll as the default mode and make sure the toggle button can switch between infinite and pagination modes properly."
+- **Files Modified**:
+	- [app/page.tsx](../app/page.tsx)
+- **Summary**: Changed mode detection to `searchParams.get('mode') !== 'pagination'` to make infinite scroll the default, and updated the toggle button onClick to `updateParam('mode', isInfiniteMode ? 'pagination' : 'infinite')` to enable bidirectional switching between infinite and paginated modes.
+
+
+- **Date**: 2026-02-19
+- **Prompt**: "Remove the buttons start discovering and browse catalogue"
+- **Files Modified**:
+	- [app/page.tsx](../app/page.tsx)
+- **Summary**: Removed the "Start discovering" and "Browse catalogue" hero buttons and the `handleScrollToCatalogue` function that they called.
