@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth";
 import { authConfig } from "@/lib/auth";
 import type { CSSProperties } from 'react'
 
-export default function Home() {
+export default async function Home() {
   const session = await getServerSession(authConfig);
   return (
     <main
@@ -51,6 +51,11 @@ export default function Home() {
           <Link href="/login" style={linkResetStyle}>
             <button type="button" style={solidButtonStyle}>
               Login
+            </button>
+          </Link>
+          <Link href="/logout" style={linkResetStyle}>
+            <button type="button" style={solidButtonStyle}>
+              Logout
             </button>
           </Link>
         </div>
