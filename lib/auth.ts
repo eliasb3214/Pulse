@@ -7,6 +7,9 @@ import GoogleProvider from "next-auth/providers/google";
 import prisma from "./prisma";
 
 export const authConfig: NextAuthOptions = {
+  // Required in production (prevents [next-auth][error][NO_SECRET])
+  secret: process.env.NEXTAUTH_SECRET,
+
   providers: [
     CredentialsProvider({
       name: "Sign in",
