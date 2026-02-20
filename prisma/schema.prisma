@@ -15,10 +15,11 @@ model Comment {
 }
 
 model Customer {
-  id        String   @id
-  createdAt DateTime @default(now())
-  email     String
-  password  String
+  id         String         @id
+  createdAt  DateTime       @default(now())
+  email      String
+  password   String
+  likedGames UserGameLike[]
 }
 
 model Picture {
@@ -70,5 +71,20 @@ model Game {
   medianPlaytime2Weeks    Int?
   peakCcu               Int      @default(0)
   createdAt             DateTime @default(now())
+  likedBy               UserGameLike[]
+}
+
+model UserGameLike {
+  id         Int      @id @default(autoincrement())
+  customerId String
+  gameId     Int
+  likedAt    DateTime @default(now())
+
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  game       Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([customerId, gameId])
+  @@index([customerId])
+  @@index([gameId])
 }
 
