@@ -15,11 +15,13 @@ model Comment {
 }
 
 model Customer {
-  id         String         @id
-  createdAt  DateTime       @default(now())
-  email      String
-  password   String
-  likedGames UserGameLike[]
+  id                   String         @id
+  createdAt            DateTime       @default(now())
+  email                String
+  password             String
+  profilePictureUrl    String?
+  profilePictureMime   String?
+  likedGames           UserGameLike[]
 }
 
 model Picture {

@@ -68,3 +68,49 @@ Each entry includes:
 - **Files Modified**: [prisma/seed.ts](../prisma/seed.ts)
 - **Summary**: Seed creates test customer (test-customer-id) and assigns the first 5 games as liked games via UserGameLike; re-running seed resets likes to those 5 for the test user.
 - **Rule**: Never overwrite existing entries; always append new entries in order
+
+---
+
+## Customer Profile Picture (Azure Blob Storage)
+
+- **Date**: 2026-02-20
+- **Prompt**: "Add profilePictureUrl and profilePictureMime to Customer in the Prisma schema and run the migration (or db push if there's drift)."
+- **Files Modified**: [prisma/schema.prisma](../prisma/schema.prisma)
+- **Summary**: Added optional `profilePictureUrl` and `profilePictureMime` fields to the Customer model. Used `prisma db push` to apply schema changes (migration history had drift).
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+- **Date**: 2026-02-20
+- **Prompt**: "Create lib/blob.ts with Azure Blob Storage helpers: uploadBlob, createSasUrl, parseStorageCredentials, getBlobNameFromUrl. Use env vars AZURE_STORAGE_CONNECTION_STRING, AZURE_STORAGE_CONTAINER_NAME, AZURE_STORAGE_SAS_EXP_MINUTES."
+- **Files Modified**: [lib/blob.ts](../lib/blob.ts)
+- **Summary**: Created blob helper library with upload, SAS URL generation, and credential parsing. Uses @azure/storage-blob.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+- **Date**: 2026-02-20
+- **Prompt**: "Create POST /api/customers/[id]/picture route that accepts multipart form data with an 'image' file, uploads to Azure Blob, updates the customer with profilePictureUrl and profilePictureMime, and returns the customer with a signed profilePictureUrl."
+- **Files Modified**: [app/api/customers/[id]/picture/route.ts](../app/api/customers/[id]/picture/route.ts)
+- **Summary**: Upload API parses FormData, uploads file to blob storage with safe naming, updates Customer record, returns customer with SAS-signed URL.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+- **Date**: 2026-02-20
+- **Prompt**: "Create GET /api/customers/[id] route that fetches a customer by ID and returns them with a signed profilePictureUrl if they have one."
+- **Files Modified**: [app/api/customers/[id]/route.ts](../app/api/customers/[id]/route.ts)
+- **Summary**: GET API fetches customer from Prisma and attaches createSasUrl(profilePictureUrl) when present.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+- **Date**: 2026-02-20
+- **Prompt**: "Create a CustomerPictureForm client component that lets users select an image and POST it to /api/customers/[id]/picture. Include loading/error state and call router.refresh() on success."
+- **Files Modified**: [app/components/CustomerPictureForm.tsx](../app/components/CustomerPictureForm.tsx)
+- **Summary**: Client component with file input, FormData POST, loading/error handling, and router.refresh() after successful upload.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+- **Date**: 2026-02-20
+- **Prompt**: "Update the profile page to display the customer's profile picture (using createSasUrl for the blob URL) and wire in the CustomerPictureForm for uploading. Use a placeholder/empty div when no picture exists."
+- **Files Modified**: [app/profile/page.tsx](../app/profile/page.tsx)
+- **Summary**: Profile page calls createSasUrl when customer has profilePictureUrl, shows img or placeholder, and renders CustomerPictureForm.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+- **Date**: 2026-02-20
+- **Prompt**: "Replace the hardcoded CUSTOMER_ID on the profile page with the authenticated customer id when auth (OAuth) is in place."
+- **Files Modified**: [app/profile/page.tsx](../app/profile/page.tsx)
+- **Summary**: Added TODO comment for replacing CUSTOMER_ID with authenticated user id. Deferred until OAuth is implemented.
+- **Rule**: Never overwrite existing entries; always append new entries in order
