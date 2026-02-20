@@ -97,3 +97,10 @@ Each entry includes:
 - **Files Modified**:
 	- [app/page.tsx](../app/page.tsx)
 - **Summary**: Removed the "Start discovering" and "Browse catalogue" hero buttons and the `handleScrollToCatalogue` function that they called.
+
+- **Date**: 2026-02-20
+- **Prompt**: "refactor my Next.js App Router project so my current catalogue UI moves from app/page.tsx to a new route at app/catalogue/page.tsx. Accommodate for everything."
+- **Files Modified**:
+	- [app/catalogue/page.tsx](../app/catalogue/page.tsx) (created)
+	- [app/page.tsx](../app/page.tsx) (completely replaced)
+- **Summary**: Moved the full catalogue UI from the root route (/) to a dedicated /catalogue route. Created app/catalogue/page.tsx with complete catalogue functionality including all filters, search, pagination, and infinite scroll. Updated all `router.replace` calls to point to `/catalogue?${params}` instead of `/?${params}`. Added home navigation via Link component wrapping the logo. Replaced app/page.tsx with a simple server-rendered landing page featuring hero section, navigation links to /catalogue, /signin, /login, and feature cards describing the platform. Fixed syntax error in modeToggleButtonStyle CSS property.
