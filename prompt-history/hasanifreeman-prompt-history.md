@@ -178,3 +178,13 @@ Each entry includes:
 - **Summary**: Added Vitest tests for quiz generate route. Mocks Prisma game.findUnique and @google/genai (using vi.hoisted and constructor mock). Covers invalid body (including JSON parse errors), game not found (404), missing GEMINI_API_KEY (500), and success (200 with gameName and questions).
 - **Rule**: Never overwrite existing entries; always append new entries in order
 
+---
+
+## Profile: customers/[id]/picture tests
+
+- **Date**: 2026-02-21
+- **Prompt**: "Add tests for POST /api/customers/[id]/picture (profile picture upload). Use Vitest at __tests__/api/customers/[id]/picture/route.test.ts. Cover: (1) missing or non-File image → 400 with error 'Missing image file'; (2) unknown customerId → 404 with error 'Customer not found'; (3) valid FormData with File → 201 with customer object including signed profilePictureUrl. Mock Prisma (findUnique, update) and lib/blob (uploadBlob, createSasUrl). Don't change application code. Also update vitest.config to support @/ path alias and use @/ instead of long ../ chains in test imports."
+- **Files Modified**: [__tests__/api/customers/[id]/picture/route.test.ts](../__tests__/api/customers/[id]/picture/route.test.ts), [vitest.config.ts](../vitest.config.ts)
+- **Summary**: Added Vitest tests for customers picture upload. Mocks Prisma and blob helpers. Covers missing image, invalid image type, customer not found, and success. Vitest config updated with @/ alias; test imports use @/lib/prisma, @/lib/blob, @/app/api/... instead of ../ chains.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
