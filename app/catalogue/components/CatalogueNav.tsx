@@ -2,13 +2,12 @@
 
 import Link from 'next/link'
 import type { Session } from 'next-auth'
-import type { SessionStatus } from 'next-auth/react'
 
 import { solidButtonStyle } from '../styles'
 
 type CatalogueNavProps = {
   session: Session | null
-  status: SessionStatus
+  status: 'loading' | 'authenticated' | 'unauthenticated'
 }
 
 export function CatalogueNav({ session, status }: CatalogueNavProps) {
