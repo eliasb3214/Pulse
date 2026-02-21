@@ -19,12 +19,9 @@ export async function POST(request: Request) {
       )
     }
 
-    let body: { gameId?: unknown }
-    // this :unkown means TypeScript’s “unsafe until checked” type.
-    //  It means “this could be anything,” so you’re not allowed to use it as 
-    // a number/string/etc. until you check it.
+    let body: { gameId: number }
     try {
-      body = (await request.json()) as { gameId?: unknown }
+      body = (await request.json()) as { gameId: number }
     } catch {
       return NextResponse.json(
         { error: 'Invalid JSON body' },
@@ -81,6 +78,7 @@ Rules:
 - You MAY use your own knowledge to create questions about this game (characters, plot, release year, mechanics, etc.), so questions are not limited to the description above.
 - CRITICAL: Every question must be clearly and verifiably about THIS game only (the one identified above: "${name}"${developers ? ` by ${developers}` : ''}). Do not ask generic questions that could apply to other games. If you are not certain that a question is valid and specifically about this game, then base that question ONLY on the description, genres, and tags provided above.
 - When in doubt, use the content given above. Never invent facts that could be wrong or about a different game.
+- If you are certain you have the correct game try and favour quesions about the games content.
 
 Generate exactly 5 multiple-choice questions about this game. Each question must have exactly 4 options. Return valid JSON only, no markdown or extra text. Use this exact format:
 {"questions":[{"question":"...","options":["A","B","C","D"],"correctIndex":0}]}
