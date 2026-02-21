@@ -148,3 +148,33 @@ Each entry includes:
 - **Files Modified**: [app/profile/page.tsx](../app/profile/page.tsx)
 - **Summary**: Profile page includes My Lists and My Posts sections. Uses ProfileAvatar, CreateListForm, ListCard, CreatePostForm, PostCard. Signs post image URLs before display.
 - **Rule**: Never overwrite existing entries; always append new entries in order
+
+
+## AiQuiz feature
+
+- **Date**: 2026-02-18
+- **Prompt**: "I need an AI Ask feature in my POC: users type a question, click Ask, and get an answer from Google Gemini 2.5 Flash. Add a POST /api/ask route that takes { question } and calls Gemini, and a separate page at /ask with a textarea and Ask button that shows the answer or error. Add a link to /ask on the homepage. Make it compatible with my project (Next.js, Tailwind, existing structure)."
+- **Files Modified**:
+    - [app/api/ask/route.ts](../app/api/ask/route.ts)
+    - [app/ask/page.tsx](../app/ask/page.tsx)
+    - [app/page.tsx](../app/page.tsx)
+- **Summary**: Implemented AI Ask feature: POST /api/ask route using @google/genai (gemini-2.5-flash) with GEMINI_API_KEY check and request body validation, returns { answer } or { error }. Added client page at /ask with textarea, Ask button, loading and error states, and Back to Pulse link. Updated homepage with AI Ask link and Tailwind styling.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+- **Date**: 2026-02-18
+- **Prompt**: "Use a plain function for the submit handler on the ask page instead of useCallback."
+- **Files Modified**:
+    - [app/ask/page.tsx](../app/ask/page.tsx)
+- **Summary**: Replaced useCallback with a plain async function for the Ask submit handler and removed the useCallback import.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+---
+
+## Quiz API tests
+
+- **Date**: 2026-02-21
+- **Prompt**: "Add tests for the Quiz API route POST /api/quiz/generate. Use Vitest and put them in __tests__/api/quiz/generate/route.test.ts. Cover: (1) missing/invalid body—no gameId, non-number gameId, gameId 0 or negative returns 400 with error 'gameId is required and must be a positive number'; invalid JSON body returns 400. (2) game not found—valid gameId but no DB record returns 404. (3) missing GEMINI_API_KEY—when unset returns 500. (4) success—valid gameId with mocked Prisma and Gemini returns 200 with { gameName, questions }. Mock Prisma and @google/genai (including constructor for new GoogleGenAI). Don't change any application code."
+- **Files Modified**: [__tests__/api/quiz/generate/route.test.ts](../__tests__/api/quiz/generate/route.test.ts)
+- **Summary**: Added Vitest tests for quiz generate route. Mocks Prisma game.findUnique and @google/genai (using vi.hoisted and constructor mock). Covers invalid body (including JSON parse errors), game not found (404), missing GEMINI_API_KEY (500), and success (200 with gameName and questions).
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
