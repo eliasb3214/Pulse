@@ -125,3 +125,39 @@ Each entry includes:
 - **Files Modified**:
 	- [app/page.tsx](../app/page.tsx)
 - **Summary**: Added conditional rendering to hide the "Get Started" button on the home page when a user is logged in, showing only the "Browse Catalogue" button for authenticated users.
+
+
+- **Date**: 2026-02-20
+- **Prompt**: "this page has over 900 lines...which is quite a lot, is it possible to reduce?"
+- **Files Modified**:
+	- None (analysis/proposal only)
+- **Summary**: Reviewed the oversized catalogue page and proposed a modular refactor plan to split logic into hooks/components for maintainability.
+
+
+- **Date**: 2026-02-20
+- **Prompt**: "go ahead"
+- **Files Modified**:
+	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
+	- [app/catalogue/constants.ts](../app/catalogue/constants.ts)
+	- [app/catalogue/styles.ts](../app/catalogue/styles.ts)
+	- [app/catalogue/types.ts](../app/catalogue/types.ts)
+	- [app/catalogue/components/CatalogueNav.tsx](../app/catalogue/components/CatalogueNav.tsx)
+	- [app/catalogue/components/FilterSidebar.tsx](../app/catalogue/components/FilterSidebar.tsx)
+	- [app/catalogue/components/GameCard.tsx](../app/catalogue/components/GameCard.tsx)
+	- [app/catalogue/components/CatalogueSkeletonGrid.tsx](../app/catalogue/components/CatalogueSkeletonGrid.tsx)
+	- [app/catalogue/components/Pagination.tsx](../app/catalogue/components/Pagination.tsx)
+	- [app/catalogue/components/CatalogueHero.tsx](../app/catalogue/components/CatalogueHero.tsx)
+	- [app/catalogue/components/CatalogueResultsPanel.tsx](../app/catalogue/components/CatalogueResultsPanel.tsx)
+	- [app/catalogue/hooks/useCatalogueParams.ts](../app/catalogue/hooks/useCatalogueParams.ts)
+	- [app/catalogue/hooks/useCatalogueGames.ts](../app/catalogue/hooks/useCatalogueGames.ts)
+	- [app/catalogue/hooks/useInfiniteCatalogue.ts](../app/catalogue/hooks/useInfiniteCatalogue.ts)
+- **Summary**: Refactored the catalogue page from a monolithic file into reusable components and hooks, reducing `app/catalogue/page.tsx` to a concise composition layer.
+
+
+- **Date**: 2026-02-20
+- **Prompt**: "sure"
+- **Files Modified**:
+	- [app/catalogue/components/CatalogueHero.tsx](../app/catalogue/components/CatalogueHero.tsx)
+	- [app/catalogue/components/CatalogueResultsPanel.tsx](../app/catalogue/components/CatalogueResultsPanel.tsx)
+	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
+- **Summary**: Performed a second refactor pass by extracting the remaining hero and results panel JSX into dedicated components, further reducing `app/catalogue/page.tsx` size.
