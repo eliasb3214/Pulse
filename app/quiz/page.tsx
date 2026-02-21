@@ -1,5 +1,9 @@
 'use client'
-
+/**
+ * Quiz Page - Game Quiz Discovery
+ * Fetches games from API, lets user select one, generates AI quiz via POST /api/quiz/generate,
+ * and displays questions with submit/score flow. Styled to match app theme.
+ */
 import Link from 'next/link'
 import { useState, useCallback, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
@@ -38,6 +42,7 @@ const linkResetStyle: CSSProperties = { textDecoration: 'none' }
 
 export default function QuizPage() {
   const { data: session, status } = useSession()
+  // State: games dropdown, selected game, quiz data, answers, loading, error
   const [games, setGames] = useState<Game[]>([])
   const [selectedGameId, setSelectedGameId] = useState<number | ''>('')
   const [quiz, setQuiz] = useState<Quiz | null>(null)
@@ -47,6 +52,7 @@ export default function QuizPage() {
   const [loadingQuiz, setLoadingQuiz] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  // Load games from API on mount for the dropdown
   useEffect(() => {
     let cancelled = false
     async function load() {
@@ -65,6 +71,7 @@ export default function QuizPage() {
     return () => { cancelled = true }
   }, [])
 
+  // POST to /api/quiz/generate with selected gameId, store quiz + reset answers
   const generateQuiz = useCallback(async () => {
     if (selectedGameId === '' || selectedGameId < 1) return
 
@@ -97,6 +104,7 @@ export default function QuizPage() {
     }
   }, [selectedGameId])
 
+  // Track selected option per question
   const setAnswer = useCallback((questionIndex: number, optionIndex: number) => {
     setAnswers((prev) => {
       const next = [...prev]
@@ -105,6 +113,7 @@ export default function QuizPage() {
     })
   }, [])
 
+  // Mark submitted to show score (computed client-side from answers vs correctIndex)
   const submit = useCallback(() => {
     setSubmitted(true)
   }, [])
@@ -218,6 +227,7 @@ export default function QuizPage() {
           </p>
         </div>
 
+        {/* Game selector + Generate button */}
         <div style={cardStyle}>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: 16 }}>
               <div style={{ flex: 1, minWidth: 200 }}>
@@ -283,6 +293,7 @@ export default function QuizPage() {
           )}
         </div>
 
+        {/* Quiz questions + options + Submit/Score */}
         {quiz && (
           <div style={cardStyle}>
             <h2 style={{ fontSize: 22, fontWeight: 600, margin: '0 0 24px', opacity: 0.95 }}>

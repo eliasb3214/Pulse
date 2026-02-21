@@ -1,3 +1,7 @@
+/**
+ * List Games API - Add/remove games from a customer list
+ * POST: add game (409 if already in list). DELETE: remove game by ?gameId=
+ */
 import { NextRequest } from "next/server";
 import prisma from "../../../../../lib/prisma";
 
@@ -50,6 +54,7 @@ export async function POST(
       data: { listId, gameId },
     });
   } catch (e) {
+    // Handle duplicate add (Unique constraint on listId+gameId)
     const msg = e instanceof Error ? e.message : String(e);
     if (msg.includes("Unique constraint")) {
       return Response.json(

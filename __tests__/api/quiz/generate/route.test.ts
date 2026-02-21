@@ -1,3 +1,8 @@
+/**
+ * Tests for POST /api/quiz/generate
+ * Mocks Prisma (game.findUnique) and @google/genai.
+ * Covers: invalid body, game not found, missing GEMINI_API_KEY, success.
+ */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { POST } from '@/app/api/quiz/generate/route'
 

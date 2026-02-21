@@ -1,3 +1,7 @@
+/**
+ * Tests for POST /api/customers/[id]/picture (profile picture upload)
+ * Mocks Prisma + lib/blob. Covers: missing/invalid image, customer not found, success.
+ */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { POST } from '@/app/api/customers/[id]/picture/route'
 

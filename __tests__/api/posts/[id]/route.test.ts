@@ -1,3 +1,7 @@
+/**
+ * Tests for GET/PATCH/DELETE /api/posts/[id]
+ * Mocks Prisma + createSasUrl. Covers: not found, invalid description (PATCH), success.
+ */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { NextRequest } from 'next/server'
 import { GET, PATCH, DELETE } from '@/app/api/posts/[id]/route'

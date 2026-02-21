@@ -1,3 +1,8 @@
+/**
+ * Tests for POST/DELETE /api/lists/[id]/games
+ * Mocks Prisma. POST: invalid gameId, list/game not found, duplicate (409), success.
+ * DELETE: invalid gameId, game not in list, success.
+ */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { NextRequest } from 'next/server'
 import { POST, DELETE } from '@/app/api/lists/[id]/games/route'

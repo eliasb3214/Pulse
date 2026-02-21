@@ -1,3 +1,7 @@
+/**
+ * Profile Picture API - Customer avatar upload
+ * Accepts multipart form with "image" file, uploads to Azure Blob, updates Customer record.
+ */
 import { NextResponse } from "next/server";
 import prisma from "../../../../../lib/prisma";
 import { uploadBlob, createSasUrl } from "../../../../../lib/blob";
@@ -17,6 +21,7 @@ export async function POST(
     const formData = await request.formData();
     const image = formData.get("image");
 
+    // Require a real File (not string or null)
     if (!(image instanceof File)) {
       return NextResponse.json(
         { error: "Missing image file" },
@@ -41,6 +46,7 @@ export async function POST(
     const safeName = image.name.replace(/[^a-zA-Z0-9._-]/g, "_");
     const blobName = `customers/${customerId}-${Date.now()}-${Math.random().toString(36).slice(2)}-${safeName}`;
 
+    // Upload to blob storage, update DB, return signed URL
     const blobUrl = await uploadBlob(
       buffer,
       blobName,

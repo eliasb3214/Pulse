@@ -1,3 +1,7 @@
+/**
+ * Tests for GET/PATCH/DELETE /api/lists/[id]
+ * Mocks Prisma. Covers: not found, invalid name (PATCH), success.
+ */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { NextRequest } from 'next/server'
 import { GET, PATCH, DELETE } from '@/app/api/lists/[id]/route'

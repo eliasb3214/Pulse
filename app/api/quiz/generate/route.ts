@@ -1,3 +1,7 @@
+/**
+ * Quiz Generation API
+ * Uses Gemini AI to generate game-specific multiple-choice questions from DB game metadata.
+ */
 import { GoogleGenAI } from '@google/genai'
 import { NextResponse } from 'next/server'
 import prisma from '../../../../lib/prisma'
@@ -11,6 +15,7 @@ type QuizQuestion = { question: string; options: string[]; correctIndex: number 
  */
 export async function POST(request: Request) {
   try {
+    // Require Gemini API key for AI generation
     const apiKey = process.env.GEMINI_API_KEY
     if (!apiKey) {
       return NextResponse.json(
@@ -19,6 +24,7 @@ export async function POST(request: Request) {
       )
     }
 
+    // Parse and validate request body
     let body: { gameId: number }
     try {
       body = (await request.json()) as { gameId: number }
@@ -37,6 +43,7 @@ export async function POST(request: Request) {
       )
     }
 
+    // Fetch game metadata from DB for prompt
     const game = await prisma.game.findUnique({
       where: { id: gameId },
       select: {
@@ -55,6 +62,7 @@ export async function POST(request: Request) {
       )
     }
 
+    // Build game identity and truncate fields for prompt size
     const name = game.name ?? 'Unknown'
     const developers = game.developers ?? ''
     const description = (game.aboutTheGame ?? '').slice(0, 3000)
@@ -65,6 +73,7 @@ export async function POST(request: Request) {
       ? `Name: ${name}\nDeveloper(s): ${developers}`
       : `Name: ${name}`
 
+    // Prompt Gemini to generate 5 MCQ questions about this game
     const prompt = `You are a quiz generator for this specific video game. Use this identity to be sure you are referring to the correct game (many games have similar names):
 
 ${gameIdentity}
@@ -84,6 +93,7 @@ Generate exactly 5 multiple-choice questions about this game. Each question must
 {"questions":[{"question":"...","options":["A","B","C","D"],"correctIndex":0}]}
 correctIndex must be 0, 1, 2, or 3.`
 
+    // Call Gemini and parse JSON response
     const ai = new GoogleGenAI({ apiKey })
     const response = await ai.models.generateContent({
       model: 'gemini-2.5-flash',
@@ -103,6 +113,7 @@ correctIndex must be 0, 1, 2, or 3.`
       )
     }
 
+    // Validate and filter question shape (question, options, correctIndex)
     const questions = Array.isArray(parsed.questions) ? parsed.questions : []
     const valid: QuizQuestion[] = []
 

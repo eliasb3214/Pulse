@@ -1,3 +1,7 @@
+/**
+ * Posts API - Customer social posts
+ * GET: list posts with signed image URLs. POST: create post (FormData: description, optional title/image).
+ */
 import { NextRequest } from "next/server";
 import prisma from "../../../lib/prisma";
 import { uploadBlob, createSasUrl } from "../../../lib/blob";

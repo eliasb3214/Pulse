@@ -1,3 +1,7 @@
+/**
+ * Tests for GET/POST /api/posts
+ * Mocks Prisma + createSasUrl. GET: customerId required. POST: missing fields, not found, success.
+ */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { NextRequest } from 'next/server'
 import { GET, POST } from '@/app/api/posts/route'

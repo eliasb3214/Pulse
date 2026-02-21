@@ -4,6 +4,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   resolve: {
     alias: {
+      // Match tsconfig @/* for cleaner imports in tests
       '@': path.resolve(process.cwd(), '.'),
     },
   },
