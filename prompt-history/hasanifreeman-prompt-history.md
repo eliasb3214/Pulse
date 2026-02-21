@@ -198,3 +198,43 @@ Each entry includes:
 - **Summary**: Added Vitest tests for lists GET and POST. Mocks Prisma. Covers GET missing customerId, GET success; POST invalid body (missing fields, wrong types, invalid JSON), customer not found, and success.
 - **Rule**: Never overwrite existing entries; always append new entries in order
 
+---
+
+## Profile: lists/[id]/games (POST, DELETE) tests
+
+- **Date**: 2026-02-21
+- **Prompt**: "Add tests for POST and DELETE /api/lists/[id]/games. Use Vitest at __tests__/api/lists/[id]/games/route.test.ts. POST: invalid gameId (missing, not number, < 1) → 400; invalid JSON → 400; list not found → 404; game not found → 404; game already in list (Unique constraint) → 409; success → 201 with list and games. DELETE: missing/invalid gameId query → 400; game not in list (deleteMany count 0) → 404; success → 200. Mock Prisma (customerList.findUnique, game.findUnique, listGameItem.create/deleteMany). Don't change application code."
+- **Files Modified**: [__tests__/api/lists/[id]/games/route.test.ts](../__tests__/api/lists/[id]/games/route.test.ts)
+- **Summary**: Added Vitest tests for list games POST and DELETE. Mocks Prisma. Covers POST invalid gameId, list/game not found, duplicate (409), success; DELETE invalid gameId, game not in list, success.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+---
+
+## Profile: posts (GET, POST) tests
+
+- **Date**: 2026-02-21
+- **Prompt**: "Add tests for GET and POST /api/posts. Use Vitest at __tests__/api/posts/route.test.ts. GET: missing/empty customerId query → 400; valid customerId → 200 with array of posts (signed image URLs via createSasUrl). POST: missing customerId or description, empty description → 400; unknown customerId → 404; valid formData (description required, optional title/image) → 201 with post object. Mock Prisma (customerPost.findMany/create, customer.findUnique) and lib/blob (createSasUrl). Don't change application code."
+- **Files Modified**: [__tests__/api/posts/route.test.ts](../__tests__/api/posts/route.test.ts)
+- **Summary**: Added Vitest tests for posts GET and POST. Mocks Prisma and createSasUrl. Covers GET missing customerId, GET success with signed URLs; POST missing fields, customer not found, success.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+---
+
+## Fix Request/NextRequest type error in route tests
+
+- **Date**: 2026-02-21
+- **Prompt**: "In the API route test files (lists/route.test.ts, lists/[id]/route.test.ts, lists/[id]/games/route.test.ts, posts/route.test.ts), the handlers expect NextRequest but the tests pass plain Request, causing TypeScript error 2345. Fix this by importing NextRequest from 'next/server', adding a helper like `const asNextReq = (r: Request) => r as unknown as NextRequest`, and wrapping each req passed to GET/POST/PATCH/DELETE with asNextReq(req)."
+- **Files Modified**: [__tests__/api/lists/route.test.ts](../__tests__/api/lists/route.test.ts), [__tests__/api/lists/[id]/route.test.ts](../__tests__/api/lists/[id]/route.test.ts), [__tests__/api/lists/[id]/games/route.test.ts](../__tests__/api/lists/[id]/games/route.test.ts), [__tests__/api/posts/route.test.ts](../__tests__/api/posts/route.test.ts)
+- **Summary**: Added NextRequest import and asNextReq helper to all route tests that pass Request to handlers expecting NextRequest. Resolves TS2345 type errors.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+---
+
+## Profile: posts/[id] (GET, PATCH, DELETE) tests
+
+- **Date**: 2026-02-21
+- **Prompt**: "Add tests for GET, PATCH, and DELETE /api/posts/[id]. Use Vitest at __tests__/api/posts/[id]/route.test.ts. GET: post not found → 404; success → 200 (with signed imageUrl when post has image). PATCH: invalid description (empty or whitespace) → 400; post not found → 404; valid JSON body → 200 with updated post. DELETE: post not found → 404; success → 200. Mock Prisma (customerPost.findUnique/update/delete) and lib/blob (createSasUrl). Use asNextReq for Request/NextRequest. Don't change application code."
+- **Files Modified**: [__tests__/api/posts/[id]/route.test.ts](../__tests__/api/posts/[id]/route.test.ts)
+- **Summary**: Added Vitest tests for posts/[id] GET, PATCH, DELETE. Mocks Prisma and createSasUrl. Covers GET 404/success with signed URL; PATCH invalid description, 404, success; DELETE 404, success.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+

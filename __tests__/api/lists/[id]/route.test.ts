@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { NextRequest } from 'next/server'
 import { GET, PATCH, DELETE } from '@/app/api/lists/[id]/route'
+
+const asNextReq = (r: Request) => r as unknown as NextRequest
 
 const mockFindUnique = vi.fn()
 const mockUpdate = vi.fn()
@@ -24,7 +27,7 @@ describe('GET /api/lists/[id]', () => {
   it('returns 404 when list is not found', async () => {
     mockFindUnique.mockResolvedValue(null)
     const req = new Request('http://localhost/api/lists/xyz')
-    const res = await GET(req, { params: Promise.resolve({ id: 'xyz' }) })
+    const res = await GET(asNextReq(req), { params: Promise.resolve({ id: 'xyz' }) })
     expect(res.status).toBe(404)
     const data = await res.json()
     expect(data.error).toBe('List not found')
@@ -45,7 +48,7 @@ describe('GET /api/lists/[id]', () => {
     mockFindUnique.mockResolvedValue(list)
 
     const req = new Request(`http://localhost/api/lists/${listId}`)
-    const res = await GET(req, { params: Promise.resolve({ id: listId }) })
+    const res = await GET(asNextReq(req), { params: Promise.resolve({ id: listId }) })
     expect(res.status).toBe(200)
     const data = await res.json()
     expect(data.id).toBe(listId)
@@ -68,7 +71,7 @@ describe('PATCH /api/lists/[id]', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: '' }),
     })
-    const res = await PATCH(req, { params: Promise.resolve({ id: listId }) })
+    const res = await PATCH(asNextReq(req), { params: Promise.resolve({ id: listId }) })
     expect(res.status).toBe(400)
     const data = await res.json()
     expect(data.error).toBe('name must be a non-empty string')
@@ -82,7 +85,7 @@ describe('PATCH /api/lists/[id]', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: '   ' }),
     })
-    const res = await PATCH(req, { params: Promise.resolve({ id: listId }) })
+    const res = await PATCH(asNextReq(req), { params: Promise.resolve({ id: listId }) })
     expect(res.status).toBe(400)
     const data = await res.json()
     expect(data.error).toBe('name must be a non-empty string')
@@ -95,7 +98,7 @@ describe('PATCH /api/lists/[id]', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: 123 }),
     })
-    const res = await PATCH(req, { params: Promise.resolve({ id: listId }) })
+    const res = await PATCH(asNextReq(req), { params: Promise.resolve({ id: listId }) })
     expect(res.status).toBe(400)
     const data = await res.json()
     expect(data.error).toBe('name must be a non-empty string')
@@ -108,7 +111,7 @@ describe('PATCH /api/lists/[id]', () => {
       headers: { 'Content-Type': 'application/json' },
       body: 'not json',
     })
-    const res = await PATCH(req, { params: Promise.resolve({ id: listId }) })
+    const res = await PATCH(asNextReq(req), { params: Promise.resolve({ id: listId }) })
     expect(res.status).toBe(400)
     const data = await res.json()
     expect(data.error).toBe('Invalid request body')
@@ -121,7 +124,7 @@ describe('PATCH /api/lists/[id]', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: 'New Name' }),
     })
-    const res = await PATCH(req, { params: Promise.resolve({ id: 'unknown' }) })
+    const res = await PATCH(asNextReq(req), { params: Promise.resolve({ id: 'unknown' }) })
     expect(res.status).toBe(404)
     const data = await res.json()
     expect(data.error).toBe('List not found')
@@ -143,7 +146,7 @@ describe('PATCH /api/lists/[id]', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: '  New Name  ' }),
     })
-    const res = await PATCH(req, { params: Promise.resolve({ id: listId }) })
+    const res = await PATCH(asNextReq(req), { params: Promise.resolve({ id: listId }) })
     expect(res.status).toBe(200)
     const data = await res.json()
     expect(data.name).toBe('New Name')
@@ -164,7 +167,7 @@ describe('DELETE /api/lists/[id]', () => {
   it('returns 404 when list is not found', async () => {
     mockFindUnique.mockResolvedValue(null)
     const req = new Request(`http://localhost/api/lists/unknown`)
-    const res = await DELETE(req, { params: Promise.resolve({ id: 'unknown' }) })
+    const res = await DELETE(asNextReq(req), { params: Promise.resolve({ id: 'unknown' }) })
     expect(res.status).toBe(404)
     const data = await res.json()
     expect(data.error).toBe('List not found')
@@ -176,7 +179,7 @@ describe('DELETE /api/lists/[id]', () => {
     mockDelete.mockResolvedValue(undefined)
 
     const req = new Request(`http://localhost/api/lists/${listId}`)
-    const res = await DELETE(req, { params: Promise.resolve({ id: listId }) })
+    const res = await DELETE(asNextReq(req), { params: Promise.resolve({ id: listId }) })
     expect(res.status).toBe(200)
     const data = await res.json()
     expect(data.ok).toBe(true)

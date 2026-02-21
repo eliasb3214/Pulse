@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { NextRequest } from 'next/server'
 import { GET, POST } from '@/app/api/lists/route'
+
+const asNextReq = (r: Request) => r as unknown as NextRequest
 
 const mockFindMany = vi.fn()
 const mockFindUnique = vi.fn()
@@ -23,7 +26,7 @@ describe('GET /api/lists', () => {
 
   it('returns 400 when customerId query param is missing', async () => {
     const req = new Request('http://localhost/api/lists')
-    const res = await GET(req)
+    const res = await GET(asNextReq(req))
     expect(res.status).toBe(400)
     const data = await res.json()
     expect(data.error).toBe('customerId query param required')
@@ -32,7 +35,7 @@ describe('GET /api/lists', () => {
 
   it('returns 400 when customerId is empty string', async () => {
     const req = new Request('http://localhost/api/lists?customerId=')
-    const res = await GET(req)
+    const res = await GET(asNextReq(req))
     expect(res.status).toBe(400)
     const data = await res.json()
     expect(data.error).toBe('customerId query param required')
@@ -52,7 +55,7 @@ describe('GET /api/lists', () => {
     mockFindMany.mockResolvedValue(lists)
 
     const req = new Request('http://localhost/api/lists?customerId=cust-1')
-    const res = await GET(req)
+    const res = await GET(asNextReq(req))
     expect(res.status).toBe(200)
     const data = await res.json()
     expect(Array.isArray(data)).toBe(true)
@@ -79,7 +82,7 @@ describe('POST /api/lists', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: 'My List' }),
     })
-    const res = await POST(req)
+    const res = await POST(asNextReq(req))
     expect(res.status).toBe(400)
     const data = await res.json()
     expect(data.error).toBe('customerId is required')
@@ -92,7 +95,7 @@ describe('POST /api/lists', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ customerId: 123, name: 'My List' }),
     })
-    const res = await POST(req)
+    const res = await POST(asNextReq(req))
     expect(res.status).toBe(400)
     const data = await res.json()
     expect(data.error).toBe('customerId is required')
@@ -104,7 +107,7 @@ describe('POST /api/lists', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ customerId: 'cust-1' }),
     })
-    const res = await POST(req)
+    const res = await POST(asNextReq(req))
     expect(res.status).toBe(400)
     const data = await res.json()
     expect(data.error).toBe('name is required')
@@ -117,7 +120,7 @@ describe('POST /api/lists', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ customerId: 'cust-1', name: '   ' }),
     })
-    const res = await POST(req)
+    const res = await POST(asNextReq(req))
     expect(res.status).toBe(400)
     const data = await res.json()
     expect(data.error).toBe('name is required')
@@ -129,7 +132,7 @@ describe('POST /api/lists', () => {
       headers: { 'Content-Type': 'application/json' },
       body: 'not json',
     })
-    const res = await POST(req)
+    const res = await POST(asNextReq(req))
     expect(res.status).toBe(400)
     const data = await res.json()
     expect(data.error).toBe('Invalid request body')
@@ -142,7 +145,7 @@ describe('POST /api/lists', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ customerId: 'unknown', name: 'My List' }),
     })
-    const res = await POST(req)
+    const res = await POST(asNextReq(req))
     expect(res.status).toBe(404)
     const data = await res.json()
     expect(data.error).toBe('Customer not found')
@@ -165,7 +168,7 @@ describe('POST /api/lists', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ customerId: 'cust-1', name: '  My List  ' }),
     })
-    const res = await POST(req)
+    const res = await POST(asNextReq(req))
     expect(res.status).toBe(201)
     const data = await res.json()
     expect(data.id).toBe('list-new')
