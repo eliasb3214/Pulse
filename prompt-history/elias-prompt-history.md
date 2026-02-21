@@ -161,3 +161,18 @@ Each entry includes:
 	- [app/catalogue/components/CatalogueResultsPanel.tsx](../app/catalogue/components/CatalogueResultsPanel.tsx)
 	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
 - **Summary**: Performed a second refactor pass by extracting the remaining hero and results panel JSX into dedicated components, further reducing `app/catalogue/page.tsx` size.
+
+
+- **Date**: 2026-02-21
+- **Prompt**: "write unit tests for the games API"
+- **Files Modified**:
+	- [app/api/games/route.test.ts](../app/api/games/route.test.ts)
+- **Summary**: Created comprehensive unit tests for the GET /api/games route with mocked Prisma. Tests cover default pagination behavior, query parameter parsing and clamping, fallback for invalid inputs, empty results handling, and database error responses.
+
+
+- **Date**: 2026-02-21
+- **Prompt**: "put the test file in a dedicated folder called __tests__ in root"
+- **Files Modified**:
+	- [__tests__/api/games/games.test.ts](../__tests__/api/games/games.test.ts)
+	- [vitest.config.ts](../vitest.config.ts)
+- **Summary**: Relocated test file from app/api/games/ to __tests__/api/games/ following standard testing convention. Updated imports to use @ path alias and configured Vitest to resolve @ imports by adding path alias resolution to vitest.config.ts. Renamed test file from route.test.ts to games.test.ts for clearer identification.
