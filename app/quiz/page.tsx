@@ -39,7 +39,6 @@ const linkResetStyle: CSSProperties = { textDecoration: 'none' }
 export default function QuizPage() {
   const { data: session, status } = useSession()
   const [games, setGames] = useState<Game[]>([])
-  const [gameSearch, setGameSearch] = useState('')
   const [selectedGameId, setSelectedGameId] = useState<number | ''>('')
   const [quiz, setQuiz] = useState<Quiz | null>(null)
   const [answers, setAnswers] = useState<number[]>([])
@@ -113,15 +112,6 @@ export default function QuizPage() {
   const score = quiz && submitted
     ? quiz.questions.filter((q, i) => answers[i] === q.correctIndex).length
     : null
-
-  const searchLower = gameSearch.trim().toLowerCase()
-  const filteredGames = searchLower
-    ? games.filter(
-        (g) =>
-          g.name.toLowerCase().includes(searchLower) ||
-          g.id === selectedGameId
-      )
-    : games
 
   const cardStyle: CSSProperties = {
     borderRadius: 14,
@@ -229,33 +219,7 @@ export default function QuizPage() {
         </div>
 
         <div style={cardStyle}>
-          <div style={{ display: 'grid', gap: 16, marginBottom: 20 }}>
-            <div>
-              <label htmlFor="game-search" style={{ display: 'block', marginBottom: 6, fontSize: 14, fontWeight: 500, opacity: 0.9 }}>
-                Search games
-              </label>
-              <input
-                id="game-search"
-                type="text"
-                value={gameSearch}
-                onChange={(e) => setGameSearch(e.target.value)}
-                placeholder="Search games"
-                disabled={loadingGames}
-                className="quiz-search-input"
-                style={{
-                  width: '100%',
-                  height: 46,
-                  borderRadius: 10,
-                  border: '1px solid rgba(255, 255, 255, 0.18)',
-                  background: 'rgba(10, 8, 21, 0.6)',
-                  color: '#f5f2ff',
-                  padding: '0 14px',
-                  fontSize: 15,
-                  outline: 'none',
-                }}
-              />
-            </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: 16 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: 16 }}>
               <div style={{ flex: 1, minWidth: 200 }}>
                 <label htmlFor="game-select" style={{ display: 'block', marginBottom: 6, fontSize: 14, fontWeight: 500, opacity: 0.9 }}>
                   Select a game
@@ -280,7 +244,7 @@ export default function QuizPage() {
                   }}
                 >
                   <option value="">— Choose a game —</option>
-                  {filteredGames.map((g) => (
+                  {games.map((g) => (
                     <option key={g.id} value={g.id} style={{ background: '#26173f', color: '#f5f2ff' }}>
                       {g.name}
                     </option>
@@ -300,7 +264,6 @@ export default function QuizPage() {
               >
                 {loadingQuiz ? 'Generating…' : 'Generate quiz'}
               </button>
-            </div>
           </div>
 
           {error && (
@@ -424,13 +387,6 @@ export default function QuizPage() {
       </section>
 
       <style jsx>{`
-        .quiz-search-input::placeholder {
-          color: rgba(245, 242, 255, 0.55);
-        }
-        .quiz-search-input:focus {
-          border-color: rgba(141, 84, 255, 0.92);
-          box-shadow: 0 0 0 3px rgba(141, 84, 255, 0.26);
-        }
         .quiz-select:hover {
           background: rgba(34, 21, 55, 0.98) !important;
           border-color: rgba(255, 255, 255, 0.34) !important;
