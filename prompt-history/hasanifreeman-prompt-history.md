@@ -188,3 +188,13 @@ Each entry includes:
 - **Summary**: Added Vitest tests for customers picture upload. Mocks Prisma and blob helpers. Covers missing image, invalid image type, customer not found, and success. Vitest config updated with @/ alias; test imports use @/lib/prisma, @/lib/blob, @/app/api/... instead of ../ chains.
 - **Rule**: Never overwrite existing entries; always append new entries in order
 
+---
+
+## Profile: lists (GET, POST) tests
+
+- **Date**: 2026-02-21
+- **Prompt**: "Add tests for GET and POST /api/lists. Use Vitest at __tests__/api/lists/route.test.ts. GET: missing/empty customerId query → 400; valid customerId → 200 with array of lists. POST: missing customerId or name, invalid types, empty name → 400; invalid JSON → 400; unknown customerId → 404; valid body → 201 with list object. Mock Prisma (customerList.findMany/create, customer.findUnique). Don't change application code."
+- **Files Modified**: [__tests__/api/lists/route.test.ts](../__tests__/api/lists/route.test.ts)
+- **Summary**: Added Vitest tests for lists GET and POST. Mocks Prisma. Covers GET missing customerId, GET success; POST invalid body (missing fields, wrong types, invalid JSON), customer not found, and success.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
