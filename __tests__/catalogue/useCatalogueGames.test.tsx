@@ -1,4 +1,11 @@
 // @vitest-environment happy-dom
+/**
+ * Tests for useCatalogueGames hook.
+ * 
+ * This hook fetches paginated games from /api/games based on a query string.
+ * It manages loading/error state and handles resource cleanup on unmount.
+ * Tests validate successful fetch, error handling, and abort signal lifecycle.
+ */
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
 
@@ -32,6 +39,11 @@ describe('useCatalogueGames', () => {
     vi.restoreAllMocks()
   })
 
+  /**
+   * Validates that the hook successfully fetches games from the API and
+   * populates gamesState, clears error, and transitions isLoading to false.
+   * Expects: fetch called with correct query string, response unpacked, isLoading false.
+   */
   it('loads games successfully', async () => {
     const fetchMock = vi.spyOn(global, 'fetch').mockResolvedValue({
       ok: true,
@@ -43,6 +55,11 @@ describe('useCatalogueGames', () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false))
 
     expect(fetchMock).toHaveBeenCalledWith('/api/games?page=1&limit=24', expect.any(Object))
+  /**
+   * Validates that the hook sets error state when the API response is not ok.
+   * This ensures user-visible error messages are triggered on failed requests.
+   * Expects: error message set to "Failed to load games", isLoading false.
+   */
     expect(result.current.error).toBeNull()
     expect(result.current.gamesState.totalCount).toBe(1)
     expect(result.current.gamesState.games[0]?.name).toBe('Sample Game')
@@ -53,6 +70,13 @@ describe('useCatalogueGames', () => {
 
     const { result } = renderHook(() => useCatalogueGames('page=2'))
 
+  /**
+   * Validates that the hook properly aborts in-flight fetch requests when
+   * the component unmounts (e.g., user navigates away).
+   * This prevents "cannot update state on unmounted component" warnings and
+   * avoids wasted network resources.
+   * Expects: abort signal attached to fetch, signal marked as aborted on unmount.
+   */
     await waitFor(() => expect(result.current.isLoading).toBe(false))
 
     expect(result.current.error).toBe('Failed to load games')

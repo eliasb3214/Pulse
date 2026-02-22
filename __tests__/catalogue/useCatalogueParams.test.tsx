@@ -1,4 +1,11 @@
 // @vitest-environment happy-dom
+/**
+ * Tests for useCatalogueParams hook.
+ * 
+ * This hook manages URL search parameters for the catalogue (pagination, sorting, filters).
+ * It provides state derived from URL query strings and update functions that sync back to the URL.
+ * Tests validate parameter defaults, parsing, URL updates, and navigation methods.
+ */
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 
@@ -18,6 +25,11 @@ describe('useCatalogueParams', () => {
     searchParamsValue = new URLSearchParams()
   })
 
+  /**
+   * Validates that the hook applies sensible default values to the request query string
+   * when parameters are missing from the URL.
+   * Expects: page=1, limit=24 (DEFAULT_PAGE_SIZE), sort=price_asc
+   */
   it('applies default values to request query when params are missing', () => {
     const { result } = renderHook(() => useCatalogueParams())
     const query = new URLSearchParams(result.current.requestQuery)
@@ -30,6 +42,12 @@ describe('useCatalogueParams', () => {
     expect(query.get('sort')).toBe('price_asc')
   })
 
+  /**
+   * Validates that updateParam sets a parameter value and resets page to 1.
+   * This is critical for maintaining correctness: when filters change, pagination
+   * must reset to avoid off-by-one errors (e.g., page 4 of old results doesn't exist in filtered results).
+   * Expects: genres=Indie, page reset to 1, router.replace called with scroll disabled.
+   */
   it('updateParam sets value and resets page to 1', () => {
     searchParamsValue = new URLSearchParams('page=4&sort=name_asc')
     const { result } = renderHook(() => useCatalogueParams())
@@ -41,6 +59,11 @@ describe('useCatalogueParams', () => {
     expect(replaceMock).toHaveBeenCalledTimes(1)
     const [url, options] = replaceMock.mock.calls[0]
     expect(url).toContain('/catalogue?')
+  /**
+   * Validates that updateBooleanParam removes the key entirely when disabled (false).
+   * This relies on the underlying updateParam behavior: setting to undefined deletes the key.
+   * Expects: windows param removed from URL, page reset to 1 as a side effect.
+   */
     const query = new URLSearchParams((url as string).split('?')[1])
     expect(query.get('genres')).toBe('Indie')
     expect(query.get('page')).toBe('1')
@@ -56,6 +79,12 @@ describe('useCatalogueParams', () => {
     })
 
     const [url] = replaceMock.mock.calls[0]
+  /**
+   * Validates that goToPage clamps the page number to a minimum of 1.
+   * This prevents invalid state (page 0 or negative) and ensures pagination controls
+   * stay consistent even when given out-of-bounds values.
+   * Expects: page clamped from 0 to 1, other params preserved (e.g., sort=discount_desc).
+   */
     const query = new URLSearchParams((url as string).split('?')[1])
     expect(query.has('windows')).toBe(false)
     expect(query.get('page')).toBe('1')

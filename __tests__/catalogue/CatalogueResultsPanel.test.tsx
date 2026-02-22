@@ -1,4 +1,14 @@
 // @vitest-environment happy-dom
+/**
+ * Tests for CatalogueResultsPanel component.
+ * 
+ * This component orchestrates the main catalogue display, showing:
+ *   - The results header (title, result count, sort dropdown)
+ *   - Loading skeleton grid or error/no-results messages
+ *   - Game cards grid or empty state
+ *   - Pagination controls (pagination mode) or infinite-scroll sentinel + end message
+ * Tests validate state-based render branches and control callbacks.
+ */
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -43,15 +53,35 @@ const baseProps = {
 }
 
 describe('CatalogueResultsPanel', () => {
+  /**
+   * Validates that the loading state is correctly displayed when isLoading=true.
+   * Expects: "Loading games..." text rendered, skeleton grid shown.
+   */
   it('renders loading state text', () => {
     render(<CatalogueResultsPanel {...baseProps} isLoading />)
-
+/**
+   * Validates that an error message is displayed when error is not null.
+   * Expects: Error text "Failed to load games" shown in error box.
+   */
+  
     expect(screen.getByText('Loading games...')).toBeTruthy()
   })
 
   it('renders error state', () => {
     render(<CatalogueResultsPanel {...baseProps} error="Failed to load games" />)
-
+/**
+   * Validates that when hasNoResults=true and cards array is empty,
+   * a user-friendly "no games matched" message is displayed.
+   * Expects: "No games matched your filters." text rendered.
+   */
+  
+  /**
+   * Validates that user interactions trigger the expected callbacks:
+   *   - Changing the Sort dropdown calls onSortChange with the selected value
+   *   - Clicking the mode toggle button calls onModeToggle
+   *   - Clicking the Next pagination button calls onNext
+   * Expects: All three callbacks invoked with correct arguments.
+   */
     expect(screen.getByText('Failed to load games')).toBeTruthy()
   })
 
@@ -73,6 +103,13 @@ describe('CatalogueResultsPanel', () => {
         onSortChange={onSortChange}
         onModeToggle={onModeToggle}
         onNext={onNext}
+  /**
+   * Validates that in infinite-scroll mode, when on the last page,
+   * a "You reached the end of this result set." message is displayed instead
+   * of the sentinel element.
+   * This signals to the user that there are no more results to load.
+   * Expects: End message rendered when isInfiniteMode=true and currentPage=totalPages.
+   */
       />
     )
 

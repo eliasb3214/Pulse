@@ -179,7 +179,7 @@ Each entry includes:
 
 
 - **Date**: 2026-02-21
-- **Prompt**: "well, you can start testing whatever is testable for the catalogue. catalogue uses the database for games, which is the api route that i was talking about, which has alreayd been tested, there is the file already there."
+- **Prompt**: "you can start testing whatever is testable for the catalogue. catalogue uses the database for games, which is the api route that i was talking about, which has alreayd been tested, there is the file already there."
 - **Files Modified**:
 	- [__tests__/catalogue/useCatalogueParams.test.tsx](../__tests__/catalogue/useCatalogueParams.test.tsx)
 	- [__tests__/catalogue/useCatalogueGames.test.tsx](../__tests__/catalogue/useCatalogueGames.test.tsx)
@@ -188,3 +188,15 @@ Each entry includes:
 	- [__tests__/catalogue/CatalogueResultsPanel.test.tsx](../__tests__/catalogue/CatalogueResultsPanel.test.tsx)
 	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
 - **Summary**: Added catalogue-focused unit/component tests beyond the existing games API tests. Coverage includes query parameter/default handling, fetch success/error/abort behavior, infinite-scroll accumulation and observer trigger behavior, filter callback wiring, and results panel state/interaction branches.
+
+
+- **Date**: 2026-02-21
+- **Prompt**: "add commenting to the tests made? as well as games.test.ts"
+- **Files Modified**:
+	- [__tests__/api/games/games.test.ts](__tests__/api/games/games.test.ts)
+	- [__tests__/catalogue/useCatalogueParams.test.tsx](__tests__/catalogue/useCatalogueParams.test.tsx)
+	- [__tests__/catalogue/useCatalogueGames.test.tsx](__tests__/catalogue/useCatalogueGames.test.tsx)
+	- [__tests__/catalogue/useInfiniteCatalogue.test.tsx](__tests__/catalogue/useInfiniteCatalogue.test.tsx)
+	- [__tests__/catalogue/FilterSidebar.test.tsx](__tests__/catalogue/FilterSidebar.test.tsx)
+	- [__tests__/catalogue/CatalogueResultsPanel.test.tsx](__tests__/catalogue/CatalogueResultsPanel.test.tsx)
+- **Summary**: Added comprehensive JSDoc comments and inline documentation to all test files. Each file header describes the component/hook being tested. Each test includes a detailed comment explaining what behavior is validated, why it matters, and what the expected outcome is.

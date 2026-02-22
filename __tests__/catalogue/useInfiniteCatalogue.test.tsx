@@ -1,4 +1,12 @@
 // @vitest-environment happy-dom
+/**
+ * Tests for useInfiniteCatalogue hook.
+ * 
+ * This hook implements infinite-scroll behavior by accumulating games across pages
+ * as the user scrolls. It uses an IntersectionObserver to detect when a sentinel node
+ * enters the viewport, then requests the next page.
+ * Tests validate mode switching, game accumulation/deduplication, and observer triggers.
+ */
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 
@@ -57,6 +65,12 @@ describe('useInfiniteCatalogue', () => {
     vi.restoreAllMocks()
   })
 
+  /**
+   * Validates that when infinite mode is disabled (pagination mode),
+   * visibleGames reflects the current page's games without accumulation.
+   * This ensures pagination and infinite-scroll modes don't cross-contaminate state.
+   * Expects: visibleGames = gamesPageTwo (current page only).
+   */
   it('uses current page games directly when infinite mode is disabled', () => {
     const goToPage = vi.fn()
     const { result } = renderHook(() =>
@@ -68,6 +82,13 @@ describe('useInfiniteCatalogue', () => {
         isLoading: false,
         error: null,
         goToPage,
+  /**
+   * Validates that in infinite mode, games are accumulated from multiple pages
+   * while deduplicating by ID (if the same game appears in multiple fetches).
+   * This is critical for the infinite-scroll UX: previous pages must stay visible
+   * while new games are appended.
+   * Expects: visibleGames contains [game 1 from page 1, game 1 + game 2 from page 2] = 2 unique games.
+   */
       })
     )
 
@@ -96,7 +117,16 @@ describe('useInfiniteCatalogue', () => {
     )
 
     expect(result.current.visibleGames).toEqual(gamesPageOne)
-
+/**
+   * Validates that when the sentinel node (bottom-of-page marker) intersects
+   * the viewport and conditions are met, goToPage is called to load the next page.
+   * The observer respects these conditions:
+   *   - Not already loading (isFetchingNextPageRef prevents duplicate requests)
+   *   - Current page < total pages (stops at end)
+   *   - isLoading and error are false (don't load if fetch in progress or failed)
+   * Expects: goToPage called with page 2 when sentinel enters viewport.
+   */
+  
     rerender({ page: 2, games: gamesPageTwo })
 
     expect(result.current.visibleGames).toHaveLength(2)
