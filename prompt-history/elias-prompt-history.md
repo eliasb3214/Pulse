@@ -125,3 +125,78 @@ Each entry includes:
 - **Files Modified**:
 	- [app/page.tsx](../app/page.tsx)
 - **Summary**: Added conditional rendering to hide the "Get Started" button on the home page when a user is logged in, showing only the "Browse Catalogue" button for authenticated users.
+
+
+- **Date**: 2026-02-20
+- **Prompt**: "this page has over 900 lines...which is quite a lot, is it possible to reduce?"
+- **Files Modified**:
+	- None (analysis/proposal only)
+- **Summary**: Reviewed the oversized catalogue page and proposed a modular refactor plan to split logic into hooks/components for maintainability.
+
+
+- **Date**: 2026-02-20
+- **Prompt**: "go ahead"
+- **Files Modified**:
+	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
+	- [app/catalogue/constants.ts](../app/catalogue/constants.ts)
+	- [app/catalogue/styles.ts](../app/catalogue/styles.ts)
+	- [app/catalogue/types.ts](../app/catalogue/types.ts)
+	- [app/catalogue/components/CatalogueNav.tsx](../app/catalogue/components/CatalogueNav.tsx)
+	- [app/catalogue/components/FilterSidebar.tsx](../app/catalogue/components/FilterSidebar.tsx)
+	- [app/catalogue/components/GameCard.tsx](../app/catalogue/components/GameCard.tsx)
+	- [app/catalogue/components/CatalogueSkeletonGrid.tsx](../app/catalogue/components/CatalogueSkeletonGrid.tsx)
+	- [app/catalogue/components/Pagination.tsx](../app/catalogue/components/Pagination.tsx)
+	- [app/catalogue/components/CatalogueHero.tsx](../app/catalogue/components/CatalogueHero.tsx)
+	- [app/catalogue/components/CatalogueResultsPanel.tsx](../app/catalogue/components/CatalogueResultsPanel.tsx)
+	- [app/catalogue/hooks/useCatalogueParams.ts](../app/catalogue/hooks/useCatalogueParams.ts)
+	- [app/catalogue/hooks/useCatalogueGames.ts](../app/catalogue/hooks/useCatalogueGames.ts)
+	- [app/catalogue/hooks/useInfiniteCatalogue.ts](../app/catalogue/hooks/useInfiniteCatalogue.ts)
+- **Summary**: Refactored the catalogue page from a monolithic file into reusable components and hooks, reducing `app/catalogue/page.tsx` to a concise composition layer.
+
+
+- **Date**: 2026-02-20
+- **Prompt**: "sure"
+- **Files Modified**:
+	- [app/catalogue/components/CatalogueHero.tsx](../app/catalogue/components/CatalogueHero.tsx)
+	- [app/catalogue/components/CatalogueResultsPanel.tsx](../app/catalogue/components/CatalogueResultsPanel.tsx)
+	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
+- **Summary**: Performed a second refactor pass by extracting the remaining hero and results panel JSX into dedicated components, further reducing `app/catalogue/page.tsx` size.
+
+
+- **Date**: 2026-02-21
+- **Prompt**: "write unit tests for the games API"
+- **Files Modified**:
+	- [app/api/games/route.test.ts](../app/api/games/route.test.ts)
+- **Summary**: Created comprehensive unit tests for the GET /api/games route with mocked Prisma. Tests cover default pagination behavior, query parameter parsing and clamping, fallback for invalid inputs, empty results handling, and database error responses.
+
+
+- **Date**: 2026-02-21
+- **Prompt**: "put the test file in a dedicated folder called __tests__ in root"
+- **Files Modified**:
+	- [__tests__/api/games/games.test.ts](../__tests__/api/games/games.test.ts)
+	- [vitest.config.ts](../vitest.config.ts)
+- **Summary**: Relocated test file from app/api/games/ to __tests__/api/games/ following standard testing convention. Updated imports to use @ path alias and configured Vitest to resolve @ imports by adding path alias resolution to vitest.config.ts. Renamed test file from route.test.ts to games.test.ts for clearer identification.
+
+
+- **Date**: 2026-02-21
+- **Prompt**: "you can start testing whatever is testable for the catalogue. catalogue uses the database for games, which is the api route that i was talking about, which has alreayd been tested, there is the file already there."
+- **Files Modified**:
+	- [__tests__/catalogue/useCatalogueParams.test.tsx](../__tests__/catalogue/useCatalogueParams.test.tsx)
+	- [__tests__/catalogue/useCatalogueGames.test.tsx](../__tests__/catalogue/useCatalogueGames.test.tsx)
+	- [__tests__/catalogue/useInfiniteCatalogue.test.tsx](../__tests__/catalogue/useInfiniteCatalogue.test.tsx)
+	- [__tests__/catalogue/FilterSidebar.test.tsx](../__tests__/catalogue/FilterSidebar.test.tsx)
+	- [__tests__/catalogue/CatalogueResultsPanel.test.tsx](../__tests__/catalogue/CatalogueResultsPanel.test.tsx)
+	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
+- **Summary**: Added catalogue-focused unit/component tests beyond the existing games API tests. Coverage includes query parameter/default handling, fetch success/error/abort behavior, infinite-scroll accumulation and observer trigger behavior, filter callback wiring, and results panel state/interaction branches.
+
+
+- **Date**: 2026-02-21
+- **Prompt**: "add commenting to the tests made? as well as games.test.ts"
+- **Files Modified**:
+	- [__tests__/api/games/games.test.ts](__tests__/api/games/games.test.ts)
+	- [__tests__/catalogue/useCatalogueParams.test.tsx](__tests__/catalogue/useCatalogueParams.test.tsx)
+	- [__tests__/catalogue/useCatalogueGames.test.tsx](__tests__/catalogue/useCatalogueGames.test.tsx)
+	- [__tests__/catalogue/useInfiniteCatalogue.test.tsx](__tests__/catalogue/useInfiniteCatalogue.test.tsx)
+	- [__tests__/catalogue/FilterSidebar.test.tsx](__tests__/catalogue/FilterSidebar.test.tsx)
+	- [__tests__/catalogue/CatalogueResultsPanel.test.tsx](__tests__/catalogue/CatalogueResultsPanel.test.tsx)
+- **Summary**: Added comprehensive JSDoc comments and inline documentation to all test files. Each file header describes the component/hook being tested. Each test includes a detailed comment explaining what behavior is validated, why it matters, and what the expected outcome is.
