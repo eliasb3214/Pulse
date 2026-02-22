@@ -1,10 +1,5 @@
-<<<<<<< HEAD
-import path from 'path';
-import { defineConfig } from 'vitest/config';
-=======
 import { defineConfig } from 'vitest/config'
 import path from 'path'
->>>>>>> 07d8607 (add games API unit tests (AI Assisted))
 
 export default defineConfig({
   resolve: {
@@ -17,10 +12,5 @@ export default defineConfig({
     environment: 'node',
     include: ['**/*.{test,spec}.{ts,tsx}'],
     globals: true,
-  },
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, '.'),
-    },
   },
 })
