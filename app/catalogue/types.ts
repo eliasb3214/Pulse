@@ -1,3 +1,6 @@
+/**
+ * Normalized game shape for catalogue cards.
+ */
 export type CatalogueGame = {
   id: number
   appId: number
@@ -13,6 +16,9 @@ export type CatalogueGame = {
   linux: boolean
 }
 
+/**
+ * API response shape for paginated game results.
+ */
 export type GamesResponse = {
   page: number
   limit: number

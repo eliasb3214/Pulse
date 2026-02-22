@@ -6,6 +6,9 @@ export type Game = { id: number; name: string }
 export type QuizQuestion = { question: string; options: string[]; correctIndex: number }
 export type Quiz = { gameName: string; questions: QuizQuestion[] }
 
+/**
+ * Client hook that loads games and manages quiz generation/answers.
+ */
 export function useQuiz() {
   const [games, setGames] = useState<Game[]>([])
   const [selectedGameId, setSelectedGameId] = useState<number | ''>('')

@@ -127,11 +127,17 @@ type CatalogueRow = {
   linux: boolean
 }
 
+/**
+ * Parses a positive integer from query params with a fallback value.
+ */
 function parsePositiveInt(value: string | null, fallback: number) {
   const parsed = Number.parseInt(value ?? '', 10)
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback
 }
 
+/**
+ * Parses a numeric query value or returns undefined if invalid.
+ */
 function parseOptionalNumber(value: string | null) {
   if (!value) {
     return undefined
@@ -140,6 +146,9 @@ function parseOptionalNumber(value: string | null) {
   return Number.isFinite(parsed) ? parsed : undefined
 }
 
+/**
+ * Parses a boolean-like query value (true/false/1/0/yes/no).
+ */
 function parseOptionalBoolean(value: string | null) {
   if (!value) {
     return undefined
@@ -155,10 +164,16 @@ function parseOptionalBoolean(value: string | null) {
   return undefined
 }
 
+/**
+ * Clamps a value between min and max.
+ */
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value))
 }
 
+/**
+ * Reads multi-value params from repeated keys or comma-separated lists.
+ */
 function readMultiValueParam(searchParams: URLSearchParams, key: string) {
   return searchParams
     .getAll(key)
@@ -167,6 +182,9 @@ function readMultiValueParam(searchParams: URLSearchParams, key: string) {
     .filter(Boolean)
 }
 
+/**
+ * Adds OR-based ILIKE filters for genre/category/tag values.
+ */
 function addContainsFilter(
   conditions: Prisma.Sql[],
   field: 'genres' | 'categories' | 'tags',
@@ -180,6 +198,9 @@ function addContainsFilter(
   conditions.push(Prisma.sql`(${Prisma.join(group, ` OR `)})`)
 }
 
+/**
+ * Builds a case-insensitive contains filter for the requested field.
+ */
 function buildContainsSql(field: 'genres' | 'categories' | 'tags', value: string) {
   const wildcard = `%${value}%`
 
@@ -192,6 +213,9 @@ function buildContainsSql(field: 'genres' | 'categories' | 'tags', value: string
   return Prisma.sql`"tags" ILIKE ${wildcard}`
 }
 
+/**
+ * Resolves the ORDER BY clause based on sort mode and optional query.
+ */
 function resolveOrderBySql(sort: string, query: string) {
   if (sort === 'price_asc') {
     return Prisma.sql`"price" ASC, "name" ASC`
@@ -214,6 +238,4 @@ function resolveOrderBySql(sort: string, query: string) {
   if (query) {
     return Prisma.sql`ts_rank_cd(to_tsvector('english', coalesce("name", '') || ' ' || coalesce("aboutTheGame", '')), websearch_to_tsquery('english', ${query})) DESC, "name" ASC`
   }
-  // Default fallback for invalid sort values
-  return Prisma.sql`"price" ASC, "name" ASC`
 }

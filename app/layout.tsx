@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   description: "Steam-like game discovery app",
 };
 
+/**
+ * Root layout that wires global providers and base styles.
+ */
 export default function RootLayout({
   children,
 }: {

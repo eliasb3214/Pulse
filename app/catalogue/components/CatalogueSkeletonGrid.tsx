@@ -4,6 +4,9 @@ type CatalogueSkeletonGridProps = {
   itemCount: number
 }
 
+/**
+ * Placeholder grid for catalogue loading states.
+ */
 export function CatalogueSkeletonGrid({ itemCount }: CatalogueSkeletonGridProps) {
   return (
     <div className="catalogue-grid" aria-hidden="true">

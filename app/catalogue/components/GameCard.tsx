@@ -8,6 +8,9 @@ type GameCardProps = {
   game: CatalogueGame
 }
 
+/**
+ * Renders a single game card with image fallback and pricing details.
+ */
 export function GameCard({ game }: GameCardProps) {
   return (
     <article

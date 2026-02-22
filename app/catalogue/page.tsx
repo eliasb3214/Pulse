@@ -11,6 +11,9 @@ import { useCatalogueGames } from './hooks/useCatalogueGames'
 import { useCatalogueParams } from './hooks/useCatalogueParams'
 import { useInfiniteCatalogue } from './hooks/useInfiniteCatalogue'
 
+/**
+ * Client-side catalogue view wiring filters, search params, and results.
+ */
 function CatalogueContent() {
   const { data: session, status } = useSession()
   const [searchInput, setSearchInput] = useState('')
@@ -46,6 +49,7 @@ function CatalogueContent() {
   }, [searchParams])
 
   useEffect(() => {
+    // Debounce URL updates to avoid excessive requests while typing.
     const timeoutId = setTimeout(() => {
       const currentQ = searchParams.get('q') ?? ''
       const trimmedInput = searchInput.trim()
@@ -133,6 +137,9 @@ function CatalogueContent() {
   )
 }
 
+/**
+ * Catalogue route entry with a Suspense fallback for async hooks.
+ */
 export default function CataloguePage() {
   return (
     <Suspense fallback={<div style={{ padding: 32, textAlign: 'center', color: '#f5f2ff' }}>Loading catalogue...</div>}>

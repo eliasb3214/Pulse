@@ -13,6 +13,9 @@ type QuizGameSelectorProps = {
   error: string | null
 }
 
+/**
+ * Select control for choosing a game and triggering quiz generation.
+ */
 export function QuizGameSelector({
   games,
   selectedGameId,

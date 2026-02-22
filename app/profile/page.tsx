@@ -11,6 +11,9 @@ import ListCard from "../components/ListCard";
 import CreatePostForm from "../components/CreatePostForm";
 import PostCard from "../components/PostCard";
 
+/**
+ * Placeholder customer id for local/demo profile rendering.
+ */
 const CUSTOMER_ID = "test-customer-id";
 
 export const revalidate = 0;
@@ -39,6 +42,9 @@ const sectionCardStyle: CSSProperties = {
   boxShadow: "0 4px 24px rgba(0, 0, 0, 0.15)",
 };
 
+/**
+ * Profile page showing account info, lists, posts, and liked games.
+ */
 export default async function ProfilePage() {
   const session = await getServerSession(authConfig);
 
@@ -375,6 +381,9 @@ export default async function ProfilePage() {
   );
 }
 
+/**
+ * Profile navigation with session-aware actions.
+ */
 function ProfileNav({ session }: { session: boolean }) {
   return (
     <nav

@@ -5,6 +5,9 @@ import { useRouter, useSearchParams } from 'next/navigation'
 
 import { DEFAULT_PAGE_SIZE } from '../constants'
 
+/**
+ * Manages catalogue URL query params (pagination, sorting, filters) and helpers to update them.
+ */
 export function useCatalogueParams() {
   const router = useRouter()
   const searchParams = useSearchParams()

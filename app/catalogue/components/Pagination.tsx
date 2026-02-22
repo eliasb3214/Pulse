@@ -10,6 +10,9 @@ type PaginationProps = {
   onNext: () => void
 }
 
+/**
+ * Pagination controls with previous/next actions and page indicator.
+ */
 export function Pagination({ page, totalPages, disabled, onPrevious, onNext }: PaginationProps) {
   return (
     <div style={{ display: 'flex', justifyContent: 'center', gap: 10, alignItems: 'center', paddingTop: 6 }}>

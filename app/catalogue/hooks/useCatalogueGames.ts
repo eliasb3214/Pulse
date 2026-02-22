@@ -5,6 +5,9 @@ import { useEffect, useState } from 'react'
 import { DEFAULT_PAGE_SIZE } from '../constants'
 import type { GamesResponse } from '../types'
 
+/**
+ * Fetches catalogue games from the API and exposes loading/error state.
+ */
 export function useCatalogueGames(requestQuery: string) {
   const [gamesState, setGamesState] = useState<GamesResponse>({
     page: 1,

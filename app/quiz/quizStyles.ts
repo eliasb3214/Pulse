@@ -1,5 +1,9 @@
 import type { CSSProperties } from 'react'
 
+/**
+ * Shared style tokens for quiz UI elements.
+ */
+
 export const solidButtonStyle: CSSProperties = {
   background: 'linear-gradient(135deg, #8d54ff, #58d6ff)',
   color: '#0f091d',

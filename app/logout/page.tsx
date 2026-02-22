@@ -3,6 +3,9 @@
 import { useEffect } from "react";
 import { signOut } from "next-auth/react";
 
+/**
+ * Immediately signs the user out and redirects to home.
+ */
 export default function LogoutPage() {
   useEffect(() => {
     void signOut({ callbackUrl: "/" });

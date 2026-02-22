@@ -1,6 +1,9 @@
 'use client'
 import { useState } from 'react'
 
+/**
+ * Email/password login form (client-side demo flow).
+ */
 export function LogInPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')

@@ -5,6 +5,9 @@ type CatalogueHeroProps = {
   onSearchChange: (value: string) => void
 }
 
+/**
+ * Hero section with the primary catalogue search input.
+ */
 export function CatalogueHero({ searchInput, onSearchChange }: CatalogueHeroProps) {
   return (
     <section

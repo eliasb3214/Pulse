@@ -12,6 +12,9 @@ type QuizQuestionsProps = {
   onSubmit: () => void
 }
 
+/**
+ * Renders quiz questions and handles answer selection UI.
+ */
 export function QuizQuestions({
   quiz,
   answers,

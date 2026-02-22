@@ -3,6 +3,9 @@ import { getServerSession } from "next-auth";
 import { authConfig } from "@/lib/auth";
 import type { CSSProperties } from 'react'
 
+/**
+ * Marketing landing page with session-aware navigation.
+ */
 export default async function Home() {
   const session = await getServerSession(authConfig);
   return (
@@ -140,6 +143,9 @@ export default async function Home() {
   );
 }
 
+/**
+ * Reusable feature tile used on the landing page.
+ */
 function FeatureCard({ title, description }: { title: string; description: string }) {
   return (
     <div

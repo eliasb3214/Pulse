@@ -14,6 +14,9 @@ type UseInfiniteCatalogueArgs = {
   goToPage: (page: number) => void
 }
 
+/**
+ * Handles infinite scroll state by accumulating games and observing a sentinel element.
+ */
 export function useInfiniteCatalogue({
   isInfiniteMode,
   currentPage,

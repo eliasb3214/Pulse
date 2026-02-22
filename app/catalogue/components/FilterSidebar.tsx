@@ -16,6 +16,9 @@ type FilterSidebarProps = {
   onBooleanChange: (key: string, enabled: boolean) => void
 }
 
+/**
+ * Catalogue filter controls for text inputs and platform/discount toggles.
+ */
 export function FilterSidebar({ values, onTextChange, onBooleanChange }: FilterSidebarProps) {
   return (
     <aside
@@ -113,6 +116,9 @@ type LabeledInputProps = {
   inputMode?: 'text' | 'decimal'
 }
 
+/**
+ * Reusable labeled input for sidebar filter fields.
+ */
 function LabeledInput({ label, value, placeholder, onChange, inputMode = 'text' }: LabeledInputProps) {
   return (
     <label className="filter-label" style={{ display: 'grid', gap: 6, fontSize: 13 }}>
@@ -167,6 +173,9 @@ type FilterCheckboxProps = {
   onChange: (checked: boolean) => void
 }
 
+/**
+ * Reusable checkbox row for boolean filters (platforms/discount).
+ */
 function FilterCheckbox({ checked, label, onChange }: FilterCheckboxProps) {
   return (
     <label

@@ -23,6 +23,9 @@ type CatalogueResultsPanelProps = {
   setSentinelNode: (node: HTMLDivElement | null) => void
 }
 
+/**
+ * Results grid wrapper with loading/error states and pagination or infinite controls.
+ */
 export function CatalogueResultsPanel({
   isLoading,
   error,

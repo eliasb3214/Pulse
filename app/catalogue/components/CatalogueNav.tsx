@@ -10,6 +10,9 @@ type CatalogueNavProps = {
   status: 'loading' | 'authenticated' | 'unauthenticated'
 }
 
+/**
+ * Top navigation for the catalogue with session-aware actions.
+ */
 export function CatalogueNav({ session, status }: CatalogueNavProps) {
   return (
     <nav
