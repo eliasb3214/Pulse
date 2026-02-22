@@ -176,3 +176,15 @@ Each entry includes:
 	- [__tests__/api/games/games.test.ts](../__tests__/api/games/games.test.ts)
 	- [vitest.config.ts](../vitest.config.ts)
 - **Summary**: Relocated test file from app/api/games/ to __tests__/api/games/ following standard testing convention. Updated imports to use @ path alias and configured Vitest to resolve @ imports by adding path alias resolution to vitest.config.ts. Renamed test file from route.test.ts to games.test.ts for clearer identification.
+
+
+- **Date**: 2026-02-21
+- **Prompt**: "well, you can start testing whatever is testable for the catalogue. catalogue uses the database for games, which is the api route that i was talking about, which has alreayd been tested, there is the file already there."
+- **Files Modified**:
+	- [__tests__/catalogue/useCatalogueParams.test.tsx](../__tests__/catalogue/useCatalogueParams.test.tsx)
+	- [__tests__/catalogue/useCatalogueGames.test.tsx](../__tests__/catalogue/useCatalogueGames.test.tsx)
+	- [__tests__/catalogue/useInfiniteCatalogue.test.tsx](../__tests__/catalogue/useInfiniteCatalogue.test.tsx)
+	- [__tests__/catalogue/FilterSidebar.test.tsx](../__tests__/catalogue/FilterSidebar.test.tsx)
+	- [__tests__/catalogue/CatalogueResultsPanel.test.tsx](../__tests__/catalogue/CatalogueResultsPanel.test.tsx)
+	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
+- **Summary**: Added catalogue-focused unit/component tests beyond the existing games API tests. Coverage includes query parameter/default handling, fetch success/error/abort behavior, infinite-scroll accumulation and observer trigger behavior, filter callback wiring, and results panel state/interaction branches.
