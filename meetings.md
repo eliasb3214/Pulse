@@ -34,4 +34,13 @@
 - We also discussed what we were each going to do before the deadline
 - Elias: writing tests for his catalogue feature/routes (to be discussed still)
 - Abdelalim: writing tests for the google auth and (stretch goal maybe) storing the user properly on the db using google auth
-- Hasani: writing tests for the profile/routes (to be discussed still)
+- Hasani: writing tests for the profile/routes Merging his Gemini Question feature.  
+
+## 2/21/2026
+- We added the final touches to our project to submit merge all our tests. We factored some code to be more readable as we also discussed today.
+
+- Elias refactor his catalogue so it's not one big file as we discussed today Merged tests
+
+- Hasani, we factored his question feature code in the same way as discussed Merged tests
+
+- Abdelalim Merged Auth test
