@@ -127,10 +127,12 @@ export default async function Home() {
               title="Smart Recommendations"
               description="Get personalized game suggestions based on your preferences and play style."
             />
-            <FeatureCard
-              title="Quick Quizzes"
-              description="Take fun quizzes to discover games you never knew you'd love."
-            />
+            <Link href="/quiz" style={{ ...linkResetStyle, display: 'block', cursor: 'pointer', color: 'inherit' }}>
+              <FeatureCard
+                title="Quick Quizzes"
+                description="Take fun quizzes to discover games you never knew you'd love."
+              />
+            </Link>
           </div>
         </div>
       </section>

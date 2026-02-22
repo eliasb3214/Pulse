@@ -148,3 +148,93 @@ Each entry includes:
 - **Files Modified**: [app/profile/page.tsx](../app/profile/page.tsx)
 - **Summary**: Profile page includes My Lists and My Posts sections. Uses ProfileAvatar, CreateListForm, ListCard, CreatePostForm, PostCard. Signs post image URLs before display.
 - **Rule**: Never overwrite existing entries; always append new entries in order
+
+
+## AiQuiz feature
+
+- **Date**: 2026-02-18
+- **Prompt**: "I need an AI Ask feature in my POC: users type a question, click Ask, and get an answer from Google Gemini 2.5 Flash. Add a POST /api/ask route that takes { question } and calls Gemini, and a separate page at /ask with a textarea and Ask button that shows the answer or error. Add a link to /ask on the homepage. Make it compatible with my project (Next.js, Tailwind, existing structure)."
+- **Files Modified**:
+    - [app/api/ask/route.ts](../app/api/ask/route.ts)
+    - [app/ask/page.tsx](../app/ask/page.tsx)
+    - [app/page.tsx](../app/page.tsx)
+- **Summary**: Implemented AI Ask feature: POST /api/ask route using @google/genai (gemini-2.5-flash) with GEMINI_API_KEY check and request body validation, returns { answer } or { error }. Added client page at /ask with textarea, Ask button, loading and error states, and Back to Pulse link. Updated homepage with AI Ask link and Tailwind styling.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+- **Date**: 2026-02-18
+- **Prompt**: "Use a plain function for the submit handler on the ask page instead of useCallback."
+- **Files Modified**:
+    - [app/ask/page.tsx](../app/ask/page.tsx)
+- **Summary**: Replaced useCallback with a plain async function for the Ask submit handler and removed the useCallback import.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+---
+
+## Quiz API tests
+
+- **Date**: 2026-02-21
+- **Prompt**: "Add tests for the Quiz API route POST /api/quiz/generate. Use Vitest and put them in __tests__/api/quiz/generate/route.test.ts. Cover: (1) missing/invalid body—no gameId, non-number gameId, gameId 0 or negative returns 400 with error 'gameId is required and must be a positive number'; invalid JSON body returns 400. (2) game not found—valid gameId but no DB record returns 404. (3) missing GEMINI_API_KEY—when unset returns 500. (4) success—valid gameId with mocked Prisma and Gemini returns 200 with { gameName, questions }. Mock Prisma and @google/genai (including constructor for new GoogleGenAI). Don't change any application code."
+- **Files Modified**: [__tests__/api/quiz/generate/route.test.ts](../__tests__/api/quiz/generate/route.test.ts)
+- **Summary**: Added Vitest tests for quiz generate route. Mocks Prisma game.findUnique and @google/genai (using vi.hoisted and constructor mock). Covers invalid body (including JSON parse errors), game not found (404), missing GEMINI_API_KEY (500), and success (200 with gameName and questions).
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+---
+
+## Profile: customers/[id]/picture tests
+
+- **Date**: 2026-02-21
+- **Prompt**: "Add tests for POST /api/customers/[id]/picture (profile picture upload). Use Vitest at __tests__/api/customers/[id]/picture/route.test.ts. Cover: (1) missing or non-File image → 400 with error 'Missing image file'; (2) unknown customerId → 404 with error 'Customer not found'; (3) valid FormData with File → 201 with customer object including signed profilePictureUrl. Mock Prisma (findUnique, update) and lib/blob (uploadBlob, createSasUrl). Don't change application code. Also update vitest.config to support @/ path alias and use @/ instead of long ../ chains in test imports."
+- **Files Modified**: [__tests__/api/customers/[id]/picture/route.test.ts](../__tests__/api/customers/[id]/picture/route.test.ts), [vitest.config.ts](../vitest.config.ts)
+- **Summary**: Added Vitest tests for customers picture upload. Mocks Prisma and blob helpers. Covers missing image, invalid image type, customer not found, and success. Vitest config updated with @/ alias; test imports use @/lib/prisma, @/lib/blob, @/app/api/... instead of ../ chains.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+---
+
+## Profile: lists (GET, POST) tests
+
+- **Date**: 2026-02-21
+- **Prompt**: "Add tests for GET and POST /api/lists. Use Vitest at __tests__/api/lists/route.test.ts. GET: missing/empty customerId query → 400; valid customerId → 200 with array of lists. POST: missing customerId or name, invalid types, empty name → 400; invalid JSON → 400; unknown customerId → 404; valid body → 201 with list object. Mock Prisma (customerList.findMany/create, customer.findUnique). Don't change application code."
+- **Files Modified**: [__tests__/api/lists/route.test.ts](../__tests__/api/lists/route.test.ts)
+- **Summary**: Added Vitest tests for lists GET and POST. Mocks Prisma. Covers GET missing customerId, GET success; POST invalid body (missing fields, wrong types, invalid JSON), customer not found, and success.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+---
+
+## Profile: lists/[id]/games (POST, DELETE) tests
+
+- **Date**: 2026-02-21
+- **Prompt**: "Add tests for POST and DELETE /api/lists/[id]/games. Use Vitest at __tests__/api/lists/[id]/games/route.test.ts. POST: invalid gameId (missing, not number, < 1) → 400; invalid JSON → 400; list not found → 404; game not found → 404; game already in list (Unique constraint) → 409; success → 201 with list and games. DELETE: missing/invalid gameId query → 400; game not in list (deleteMany count 0) → 404; success → 200. Mock Prisma (customerList.findUnique, game.findUnique, listGameItem.create/deleteMany). Don't change application code."
+- **Files Modified**: [__tests__/api/lists/[id]/games/route.test.ts](../__tests__/api/lists/[id]/games/route.test.ts)
+- **Summary**: Added Vitest tests for list games POST and DELETE. Mocks Prisma. Covers POST invalid gameId, list/game not found, duplicate (409), success; DELETE invalid gameId, game not in list, success.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+---
+
+## Profile: posts (GET, POST) tests
+
+- **Date**: 2026-02-21
+- **Prompt**: "Add tests for GET and POST /api/posts. Use Vitest at __tests__/api/posts/route.test.ts. GET: missing/empty customerId query → 400; valid customerId → 200 with array of posts (signed image URLs via createSasUrl). POST: missing customerId or description, empty description → 400; unknown customerId → 404; valid formData (description required, optional title/image) → 201 with post object. Mock Prisma (customerPost.findMany/create, customer.findUnique) and lib/blob (createSasUrl). Don't change application code."
+- **Files Modified**: [__tests__/api/posts/route.test.ts](../__tests__/api/posts/route.test.ts)
+- **Summary**: Added Vitest tests for posts GET and POST. Mocks Prisma and createSasUrl. Covers GET missing customerId, GET success with signed URLs; POST missing fields, customer not found, success.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+---
+
+## Fix Request/NextRequest type error in route tests
+
+- **Date**: 2026-02-21
+- **Prompt**: "In the API route test files (lists/route.test.ts, lists/[id]/route.test.ts, lists/[id]/games/route.test.ts, posts/route.test.ts), the handlers expect NextRequest but the tests pass plain Request, causing TypeScript error 2345. Fix this by importing NextRequest from 'next/server', adding a helper like `const asNextReq = (r: Request) => r as unknown as NextRequest`, and wrapping each req passed to GET/POST/PATCH/DELETE with asNextReq(req)."
+- **Files Modified**: [__tests__/api/lists/route.test.ts](../__tests__/api/lists/route.test.ts), [__tests__/api/lists/[id]/route.test.ts](../__tests__/api/lists/[id]/route.test.ts), [__tests__/api/lists/[id]/games/route.test.ts](../__tests__/api/lists/[id]/games/route.test.ts), [__tests__/api/posts/route.test.ts](../__tests__/api/posts/route.test.ts)
+- **Summary**: Added NextRequest import and asNextReq helper to all route tests that pass Request to handlers expecting NextRequest. Resolves TS2345 type errors.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+---
+
+## Profile: posts/[id] (GET, PATCH, DELETE) tests
+
+- **Date**: 2026-02-21
+- **Prompt**: "Add tests for GET, PATCH, and DELETE /api/posts/[id]. Use Vitest at __tests__/api/posts/[id]/route.test.ts. GET: post not found → 404; success → 200 (with signed imageUrl when post has image). PATCH: invalid description (empty or whitespace) → 400; post not found → 404; valid JSON body → 200 with updated post. DELETE: post not found → 404; success → 200. Mock Prisma (customerPost.findUnique/update/delete) and lib/blob (createSasUrl). Use asNextReq for Request/NextRequest. Don't change application code."
+- **Files Modified**: [__tests__/api/posts/[id]/route.test.ts](../__tests__/api/posts/[id]/route.test.ts)
+- **Summary**: Added Vitest tests for posts/[id] GET, PATCH, DELETE. Mocks Prisma and createSasUrl. Covers GET 404/success with signed URL; PATCH invalid description, 404, success; DELETE 404, success.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+

@@ -1,3 +1,6 @@
+/**
+ * Single List API - Fetch, update, or delete a list by id
+ */
 import { NextRequest } from "next/server";
 import prisma from "../../../../lib/prisma";
 

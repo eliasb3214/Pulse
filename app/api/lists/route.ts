@@ -1,3 +1,7 @@
+/**
+ * Lists API - Customer custom lists (game collections)
+ * GET: list all lists for a customer. POST: create a new list.
+ */
 import { NextRequest } from "next/server";
 import prisma from "../../../lib/prisma";
 

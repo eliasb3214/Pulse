@@ -1,3 +1,7 @@
+/**
+ * Single Post API - Fetch, update, or delete a post by id
+ * PATCH accepts FormData (with image) or JSON (description, title only).
+ */
 import { NextRequest } from "next/server";
 import prisma from "../../../../lib/prisma";
 import { uploadBlob, createSasUrl } from "../../../../lib/blob";
@@ -39,6 +43,7 @@ export async function PATCH(
   try {
     const { id } = await params;
 
+    // Support both FormData (image upload) and JSON (description/title only)
     const contentType = request.headers.get("content-type") || "";
     let description: string | undefined;
     let title: string | undefined;
