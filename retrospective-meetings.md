@@ -11,15 +11,15 @@
 
 ### What Went Bad
 
-- **Lack of communication** – Not enough updates and check-ins
+- **Lack of communication** – Not being able to reach eachother to work outside of class
 - **Blocked contributions** – Waiting for others' work before being able to contribute
 - **Honesty and progress updates** – Need more transparent and regular progress updates
 
 ### What Will Change for Sprint 2
 
 - More consistent updates on progress
-- Address issues with deadlines
+- Issues on git have flexable deadlines
 - Merge request templates for easier reviews
 - More commenting on code
 - More punctuality to class
-
+- If someone is working on something or a bug with  something others will find a way to help or contribute in a differnt way to the project 
