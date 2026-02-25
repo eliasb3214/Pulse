@@ -1,4 +1,6 @@
-'use client'
+ 'use client'
+
+import { useEffect, useState } from 'react'
 
 type FilterSidebarProps = {
   values: {
@@ -20,6 +22,44 @@ type FilterSidebarProps = {
  * Catalogue filter controls for text inputs and platform/discount toggles.
  */
 export function FilterSidebar({ values, onTextChange, onBooleanChange }: FilterSidebarProps) {
+  const [localGenres, setLocalGenres] = useState(values.genres)
+  const [localCategories, setLocalCategories] = useState(values.categories)
+  const [localTags, setLocalTags] = useState(values.tags)
+  const [localMinPrice, setLocalMinPrice] = useState(values.minPrice)
+  const [localMaxPrice, setLocalMaxPrice] = useState(values.maxPrice)
+
+  useEffect(() => setLocalGenres(values.genres), [values.genres])
+  useEffect(() => setLocalCategories(values.categories), [values.categories])
+  useEffect(() => setLocalTags(values.tags), [values.tags])
+  useEffect(() => setLocalMinPrice(values.minPrice), [values.minPrice])
+  useEffect(() => setLocalMaxPrice(values.maxPrice), [values.maxPrice])
+
+  // Debounce text inputs to avoid excessive URL updates
+  useEffect(() => {
+    const id = setTimeout(() => onTextChange('genres', localGenres || undefined), 400)
+    return () => clearTimeout(id)
+  }, [localGenres])
+
+  useEffect(() => {
+    const id = setTimeout(() => onTextChange('categories', localCategories || undefined), 400)
+    return () => clearTimeout(id)
+  }, [localCategories])
+
+  useEffect(() => {
+    const id = setTimeout(() => onTextChange('tags', localTags || undefined), 400)
+    return () => clearTimeout(id)
+  }, [localTags])
+
+  useEffect(() => {
+    const id = setTimeout(() => onTextChange('minPrice', localMinPrice || undefined), 400)
+    return () => clearTimeout(id)
+  }, [localMinPrice])
+
+  useEffect(() => {
+    const id = setTimeout(() => onTextChange('maxPrice', localMaxPrice || undefined), 400)
+    return () => clearTimeout(id)
+  }, [localMaxPrice])
+
   return (
     <aside
       className="filter-card"
@@ -38,36 +78,36 @@ export function FilterSidebar({ values, onTextChange, onBooleanChange }: FilterS
 
       <LabeledInput
         label="Genres"
-        value={values.genres}
+        value={localGenres}
         placeholder="Single-Player, Multi-Player"
-        onChange={(value) => onTextChange('genres', value)}
+        onChange={(value) => setLocalGenres(value)}
       />
       <LabeledInput
         label="Categories"
-        value={values.categories}
+        value={localCategories}
         placeholder="Triple AAA Games"
-        onChange={(value) => onTextChange('categories', value)}
+        onChange={(value) => setLocalCategories(value)}
       />
       <LabeledInput
         label="Tags"
-        value={values.tags}
+        value={localTags}
         placeholder="Indie, Sports"
-        onChange={(value) => onTextChange('tags', value)}
+        onChange={(value) => setLocalTags(value)}
       />
 
       <div className="price-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
         <LabeledInput
           label="Min Price"
-          value={values.minPrice}
+          value={localMinPrice}
           placeholder="0"
-          onChange={(value) => onTextChange('minPrice', value)}
+          onChange={(value) => setLocalMinPrice(value)}
           inputMode="decimal"
         />
         <LabeledInput
           label="Max Price"
-          value={values.maxPrice}
+          value={localMaxPrice}
           placeholder="60"
-          onChange={(value) => onTextChange('maxPrice', value)}
+          onChange={(value) => setLocalMaxPrice(value)}
           inputMode="decimal"
         />
       </div>

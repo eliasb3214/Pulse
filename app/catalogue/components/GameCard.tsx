@@ -14,6 +14,7 @@ type GameCardProps = {
 export function GameCard({ game }: GameCardProps) {
   return (
     <article
+      title={game.aboutTheGame ?? ''}
       style={{
         borderRadius: 12,
         overflow: 'hidden',
@@ -65,6 +66,10 @@ export function GameCard({ game }: GameCardProps) {
         <p style={{ margin: 0, opacity: 0.7, fontSize: 12 }}>
           {game.developers || game.publishers || 'Unknown studio'}
         </p>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <span style={{ fontSize: 12, opacity: 0.85 }}>★ {game.userScore ?? 0}</span>
+          <span style={{ fontSize: 12, opacity: 0.6 }}>({(game.positive ?? 0) + (game.negative ?? 0)} reviews)</span>
+        </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span style={{ fontWeight: 600 }}>${game.price.toFixed(2)}</span>
           {game.discount > 0 ? (
@@ -86,7 +91,21 @@ export function GameCard({ game }: GameCardProps) {
           {[game.windows && 'Win', game.mac && 'Mac', game.linux && 'Linux'].filter(Boolean).join(' · ') ||
             'Platform N/A'}
         </p>
+        {game.tags ? (
+          <p style={{ margin: 0, opacity: 0.72, fontSize: 12 }}>
+            {game.tags.split(',').map((t) => t.trim()).filter(Boolean).slice(0, 3).join(' · ')}
+          </p>
+        ) : null}
+        {game.aboutTheGame ? (
+          <p style={{ margin: 0, opacity: 0.0, fontSize: 12, transition: 'opacity 0.15s ease' }} className="game-desc">
+            {game.aboutTheGame.slice(0, 140)}
+          </p>
+        ) : null}
       </div>
+
+      <style jsx>{`
+        article:hover .game-desc { opacity: 0.82; }
+      `}</style>
     </article>
   )
 }

@@ -38,12 +38,10 @@ describe('FilterSidebar', () => {
 
     fireEvent.change(screen.getByPlaceholderText('Single-Player, Multi-Player'), {
       target: { value: 'Indie' },
-  /**
-   * Validates that clicking a checkbox (Windows) calls onBooleanChange
-   * with the correct key ('windows') and the new checked state (true).
-   * Expects: onBooleanChange called with ('windows', true).
-   */
     })
+
+    // wait for debounce (400ms) plus small buffer
+    await new Promise((r) => setTimeout(r, 450))
 
     expect(onTextChange).toHaveBeenLastCalledWith('genres', 'Indie')
   })

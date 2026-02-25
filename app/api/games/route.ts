@@ -19,6 +19,7 @@ export async function GET(request: Request) {
     const genres = readMultiValueParam(url.searchParams, 'genres')
     const categories = readMultiValueParam(url.searchParams, 'categories')
     const tags = readMultiValueParam(url.searchParams, 'tags')
+    const excludeTags = readMultiValueParam(url.searchParams, 'excludeTags')
 
     const minPrice = parseOptionalNumber(url.searchParams.get('minPrice'))
     const maxPrice = parseOptionalNumber(url.searchParams.get('maxPrice'))
@@ -35,6 +36,7 @@ export async function GET(request: Request) {
         OR: [
           { name: { contains: query, mode: 'insensitive' } },
           { aboutTheGame: { contains: query, mode: 'insensitive' } },
+          { tags: { contains: query, mode: 'insensitive' } },
         ],
       })
     }
@@ -47,6 +49,11 @@ export async function GET(request: Request) {
     }
     if (tags.length > 0) {
       andConditions.push({ OR: tags.map((t) => ({ tags: { contains: t, mode: 'insensitive' } })) })
+    }
+
+    if (excludeTags.length > 0) {
+      // Add NOT conditions for each excluded tag
+      andConditions.push({ AND: excludeTags.map((t) => ({ NOT: { tags: { contains: t, mode: 'insensitive' } } })) })
     }
 
     if (minPrice !== undefined) {
@@ -91,6 +98,10 @@ export async function GET(request: Request) {
             name: true,
             website: true,
             releaseDate: true,
+            userScore: true,
+            positive: true,
+            negative: true,
+            createdAt: true,
             price: true,
             discount: true,
             developers: true,
@@ -108,6 +119,49 @@ export async function GET(request: Request) {
       throw new Error('Prisma client is not available')
     }
     const totalPages = Math.max(1, Math.ceil(totalCount / limit))
+    // Optionally compute filter metadata counts for genres and tags.
+    const includeFilterMeta = parseOptionalBoolean(url.searchParams.get('filterMeta')) === true
+    let filterMeta: { genres?: Record<string, number>; tags?: Record<string, number> } | undefined
+
+    if (includeFilterMeta) {
+      // Build variants of the where clause that exclude active genre/tag filters so counts reflect available options.
+      const baseAnd = andConditions.filter((c) => {
+        // remove explicit genre/tag filters (heuristic: presence of 'genres' or 'tags' keys)
+        const asAny = c as any
+        if (!asAny) return true
+        if (asAny.OR && Array.isArray(asAny.OR)) {
+          // OR blocks for genres/categories/tags
+          if (asAny.OR.some((o: any) => Object.prototype.hasOwnProperty.call(o, 'genres'))) return false
+          if (asAny.OR.some((o: any) => Object.prototype.hasOwnProperty.call(o, 'tags'))) return false
+        }
+        if (Object.prototype.hasOwnProperty.call(asAny, 'genres')) return false
+        if (Object.prototype.hasOwnProperty.call(asAny, 'tags')) return false
+        return true
+      })
+
+      const whereForMeta = baseAnd.length > 0 ? { AND: baseAnd } : {}
+
+      // Fetch raw genre/tag fields for items matching current filters (excluding the specific filters themselves)
+      const metaRows = await prisma.game.findMany({ where: whereForMeta, select: { genres: true, tags: true } })
+
+      const genreCounts: Record<string, number> = {}
+      const tagCounts: Record<string, number> = {}
+
+      for (const row of metaRows) {
+        if (row.genres) {
+          row.genres.split(',').map((s: string) => s.trim()).filter(Boolean).forEach((g: string) => {
+            genreCounts[g] = (genreCounts[g] ?? 0) + 1
+          })
+        }
+        if (row.tags) {
+          row.tags.split(',').map((s: string) => s.trim()).filter(Boolean).forEach((t: string) => {
+            tagCounts[t] = (tagCounts[t] ?? 0) + 1
+          })
+        }
+      }
+
+      filterMeta = { genres: genreCounts, tags: tagCounts }
+    }
 
     return NextResponse.json({
       page,
@@ -115,6 +169,8 @@ export async function GET(request: Request) {
       totalCount,
       totalPages,
       games,
+      total: totalCount,
+      filterMeta,
     })
   } catch (error) {
     console.error('Games API error', { error })
@@ -206,6 +262,26 @@ function resolveOrderBy(sort: string, query: string): Prisma.Enumerable<Prisma.G
   }
   if (sort === 'newest') {
     return [{ releaseDate: 'desc' }, { name: 'asc' }]
+  }
+  if (sort === 'highest_rated') {
+    // userScore desc, then by total reviews desc
+    return [{ userScore: 'desc' }, { positive: 'desc' }, { negative: 'asc' }, { name: 'asc' }]
+  }
+  if (sort === 'most_reviewed') {
+    // sort by total reviews (positive+negative)
+    // approximate by positive desc then negative desc
+    return [{ positive: 'desc' }, { negative: 'desc' }, { name: 'asc' }]
+  }
+  if (sort === 'hidden_gems') {
+    // high userScore but low review count
+    return [{ userScore: 'desc' }, { positive: 'asc' }, { negative: 'asc' }, { name: 'asc' }]
+  }
+  if (sort === 'recently_updated') {
+    return [{ createdAt: 'desc' }, { name: 'asc' }]
+  }
+  if (sort === 'shuffle') {
+    // shuffle is handled client-side; provide a stable order server-side
+    return [{ id: 'asc' }]
   }
   if (sort === 'name_desc') {
     return [{ name: 'desc' }]

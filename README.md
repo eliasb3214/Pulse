@@ -1,4 +1,4 @@
-# Pulse — Next.js + Prisma Skeleton
+# Pulse — Next.js + Prisma
 
 Minimal scaffold for a Next.js app using Prisma with PostgreSQL.
 
