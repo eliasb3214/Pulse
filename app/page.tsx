@@ -11,15 +11,26 @@ export default async function Home() {
   const session = await getServerSession(authConfig);
   console.log(session)
 
-  const dbUser = await prisma.customer.findFirst({
-    where: { email: session?.user?.email? },
-  });
-  if (!dbUser) {
+  let user = {};
+  try {
+    const res = await fetch('/api/users', {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: session?.user?.email }),
+    })
+    console.log(res)
+    if (!res.ok) throw new Error('Fetching users failed')
+    user = res.body;
+  } catch (err) {
+    console.log(err)
+  }
+
+  if (!user) {
     try {
-      const res = await fetch('/api/signin', {
+      const res = await fetch('/api/users', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ name: user.name,  email: user.email, profilePictureMime: user.profilePictureMime, profilePictureUrl: user.profilePictureUrl }),
       })
       console.log(res)
       if (!res.ok) throw new Error('Sign in failed')

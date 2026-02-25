@@ -1,23 +1,64 @@
-import prisma from '../../../lib/prisma'
-import { NextResponse } from 'next/server'
+import prisma from '@/lib/prisma'
+import { randomUUID } from 'crypto'
+import { NextRequest, NextResponse } from 'next/server'
 
 /**
- * GET - List all customers.
+ * GET
+ * - When `?email=` is provided, returns the first customer matching that email.
+ * - Otherwise, returns all customers.
  */
-export async function GET() {
-  const users = await prisma.customer.findMany()
-  return NextResponse.json(users)
+export async function GET(request: NextRequest) {
+  const email = request.nextUrl.searchParams.get('email')
+  if (email !== null) {
+    const user = await prisma.customer.findFirst({
+      where: { email },
+    })
+
+    if (!user) {
+      return NextResponse.json({ error: 'User not found' }, { status: 404 })
+    }
+
+    return NextResponse.json(user)
+  }
 }
 
 /**
- * POST - Validate incoming customer payload (creation currently disabled).
+ * POST - Create a customer.
+ * Body: { name: string, email: string, imgUrl?: string | null }
  */
 export async function POST(request: Request) {
-  const body = await request.json()
-  if (!body?.email) {
-    return new NextResponse(JSON.stringify({ error: 'email is required' }), { status: 400 })
+  try {
+    const body = (await request.json()) as unknown
+    const { name, email, imgUrl } = body as {
+      name?: unknown
+      email?: unknown
+      imgUrl?: unknown
+    }
+
+    const existing = await prisma.customer.findFirst({
+      where: { email },
+      select: { id: true },
+    })
+
+    if (existing) {
+      return NextResponse.json({ error: 'email already exists' }, { status: 409 })
+    }
+
+    const user = await prisma.customer.create({
+      data: {
+        name,
+        email,
+        profilePictureMime: "image/webp",
+        profilePictureUrl: imgUrl ?? null,
+      },
+    })
+
+    return NextResponse.json({ success: true, user })
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : 'User creation failed' },
+      { status: 500 }
+    )
   }
-  // im commenting this part out for now bc its dead code anyway
-  // const user = await prisma.customer.create({ data: { email: body.email, name: body.name } })
-  // return NextResponse.json(user)
 }
+

@@ -15,9 +15,10 @@ model Comment {
 }
 
 model Customer {
-  id                 String         @id
+  id                 String         @id @default(cuid())
   createdAt          DateTime       @default(now())
   email              String
+  name               String?
   profilePictureMime String?
   profilePictureUrl  String?
   customLists        CustomerList[]
