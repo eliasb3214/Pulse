@@ -106,6 +106,10 @@ function CatalogueContent() {
             }}
             onTextChange={updateParam}
             onBooleanChange={updateBooleanParam}
+            options={{
+              genres: gamesState.filterMeta?.genres ? Object.keys(gamesState.filterMeta.genres).sort() : undefined,
+              tags: gamesState.filterMeta?.tags ? Object.keys(gamesState.filterMeta.tags).sort() : undefined,
+            }}
           />
 
           <CatalogueResultsPanel

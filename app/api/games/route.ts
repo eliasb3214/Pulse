@@ -129,13 +129,13 @@ export async function GET(request: Request) {
         // remove explicit genre/tag filters (heuristic: presence of 'genres' or 'tags' keys)
         const asAny = c as any
         if (!asAny) return true
-        if (asAny.OR && Array.isArray(asAny.OR)) {
-          // OR blocks for genres/categories/tags
-          if (asAny.OR.some((o: any) => Object.prototype.hasOwnProperty.call(o, 'genres'))) return false
-          if (asAny.OR.some((o: any) => Object.prototype.hasOwnProperty.call(o, 'tags'))) return false
-        }
-        if (Object.prototype.hasOwnProperty.call(asAny, 'genres')) return false
-        if (Object.prototype.hasOwnProperty.call(asAny, 'tags')) return false
+          if (asAny.OR && Array.isArray(asAny.OR)) {
+            // OR blocks for genres/tags
+            if (asAny.OR.some((o: any) => Object.prototype.hasOwnProperty.call(o, 'genres'))) return false
+            if (asAny.OR.some((o: any) => Object.prototype.hasOwnProperty.call(o, 'tags'))) return false
+          }
+          if (Object.prototype.hasOwnProperty.call(asAny, 'genres')) return false
+          if (Object.prototype.hasOwnProperty.call(asAny, 'tags')) return false
         return true
       })
 
