@@ -72,6 +72,7 @@ describe('GET /api/games', () => {
       totalCount: 1,
       totalPages: 1,
       games: [sampleGame],
+      total: 1,
     })
   })
 

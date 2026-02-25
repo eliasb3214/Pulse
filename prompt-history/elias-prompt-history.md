@@ -237,3 +237,38 @@ Each entry includes:
 - **Files Modified**:
 	- None
 - **Summary**: Reported Next.js dev server lock error; assistant provided steps to identify and kill the process or remove the lock file and restart the dev server. 
+
+- **Date**: 2026-02-25
+- **Prompt**: "Improve the existing /api/games catalogue in the Next.js + TypeScript + Prisma app without removing current features by adding support for an excludeTags query parameter using Prisma NOT conditions, enhancing the q search to match case-insensitively against name, description, and related tags, expanding the sort parameter to include highest_rated (rating desc + reviewCount desc), most_reviewed, hidden_gems (rating desc + reviewCount asc), and recently_updated, and returning an extended response shape that includes games, total, and optional filterMeta counts (genres and tags) computed dynamically based on active filters; on the frontend, sync all filters with URL query parameters using useSearchParams and useRouter, add removable filter chips above results, implement debounced search (300–500ms), show a “Showing X results matching…” summary, add a “Shuffle Results” button that preserves filters, and enhance game cards to display top 3 tags, rating, and a short description on hover so the catalogue feels faster, more powerful, and more transparent than Steam without introducing a recommendation engine. (See <attachments> above for file contents. You may not need to search or read the file again.)"
+- **Files Modified**:
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+	- [app/catalogue/types.ts](../app/catalogue/types.ts)
+	- [app/catalogue/components/GameCard.tsx](../app/catalogue/components/GameCard.tsx)
+	- [app/catalogue/components/FilterSidebar.tsx](../app/catalogue/components/FilterSidebar.tsx)
+	- [app/catalogue/components/CatalogueResultsPanel.tsx](../app/catalogue/components/CatalogueResultsPanel.tsx)
+	- [app/catalogue/hooks/useCatalogueGames.ts](../app/catalogue/hooks/useCatalogueGames.ts)
+	- [app/catalogue/hooks/useCatalogueParams.ts](../app/catalogue/hooks/useCatalogueParams.ts)
+	- [__tests__/api/games/games.test.ts](../__tests__/api/games/games.test.ts)
+	- [__tests__/catalogue/FilterSidebar.test.tsx](../__tests__/catalogue/FilterSidebar.test.tsx)
+	
+- **Summary**: Request to enhance catalogue backend and frontend: add `excludeTags` support (Prisma NOT), expand `q` search to include tags and description, add new sorts (highest_rated, most_reviewed, hidden_gems, recently_updated), extend API response (`games`, `total`, optional `filterMeta` counts), and improve frontend UX by syncing filters to URL, adding removable chips, debounced search, results summary, shuffle button, and enriched game cards (top tags, rating, hover description). 
+
+- **Date**: 2026-02-25
+- **Prompt**: "convert shuffle into a sort mode (See <attachments> above for file contents. You may not need to search or read the file again.)"
+- **Files Modified**:
+	- [app/catalogue/constants.ts](../app/catalogue/constants.ts)
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+	- [app/catalogue/components/CatalogueResultsPanel.tsx](../app/catalogue/components/CatalogueResultsPanel.tsx)
+- **Summary**: Converted shuffle into a supported `sort` option: added `shuffle` to UI sort options, accepted `sort=shuffle` server-side with a stable fallback ordering, and implemented client-side deterministic shuffling using a URL-persisted seed.
+
+- **Date**: 2026-02-25
+- **Prompt**: "I found this error\n\nConsole Error\nCannot update a component (`Router`) while rendering a different component (`CatalogueResultsPanel`). To locate the bad setState() call inside `CatalogueResultsPanel`, follow the stack trace as described in https://react.dev/link/setstate-in-render\n\napp/catalogue/hooks/useCatalogueParams.ts (48:12) @ updateParam\n\n  46 |     }\n  47 |\n> 48 |     router.replace(`/catalogue?${nextParams.toString()}`, { scroll: false })\n     |            ^\n  49 |   }\n  50 |\n  51 |   const updateBooleanParam = (key: string, enabled: boolean) => {\n\n\n    Also, remove the shuffle button, since it's useless now (See <attachments> above for file contents. You may not need to search or read the file again.)"
+- **Files Modified**:
+	- [app/catalogue/components/CatalogueResultsPanel.tsx](../app/catalogue/components/CatalogueResultsPanel.tsx)
+- **Summary**: Addressed the setState-in-render error by moving shuffle seed initialization into a `useEffect` (avoids calling `updateParam` during render) and removed the Shuffle Results button from the UI.
+
+- **Date**: 2026-02-25
+- **Prompt**: "there's a problem where shuffle is kept despite changing to another sort mode (See <attachments> above for file contents. You may not need to search or read the file again.)"
+- **Files Modified**:
+	- [app/catalogue/components/CatalogueResultsPanel.tsx](../app/catalogue/components/CatalogueResultsPanel.tsx)
+- **Summary**: Fixed shuffle persistence bug: the UI now only shuffles when `sort=shuffle`, and switching to any other sort clears the shuffle seed and removes the `shuffle` query parameter so results no longer remain shuffled unintentionally.

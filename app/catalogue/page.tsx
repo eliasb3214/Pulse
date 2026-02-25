@@ -119,6 +119,8 @@ function CatalogueContent() {
             currentPage={currentPage}
             onSortChange={(value) => updateParam('sort', value)}
             onModeToggle={() => updateParam('mode', isInfiniteMode ? 'pagination' : 'infinite')}
+            searchParams={searchParams}
+            updateParam={updateParam}
             onPrevious={() => goToPage(currentPage - 1)}
             onNext={() => goToPage(currentPage + 1)}
             setSentinelNode={setSentinelNode}
