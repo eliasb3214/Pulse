@@ -1,0 +1,25 @@
+node_modules
+.next
+.env
+.env.local
+dist
+coverage
+node_modules
+.DS_Store
+# Keep environment variables out of version control
+.env
+
+/generated/prisma
+
+# macOS
+.DS_Store
+
+# Large data files (git scans untracked dirs - this folder is ~1.1GB)
+/data
+
+# IDE / editor
+.cursor
+prompt-history
+
+# Docs (excluded from repo)
+docs/

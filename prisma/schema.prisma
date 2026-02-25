@@ -1,0 +1,130 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Comment {
+  id        String   @id
+  username  String
+  comment   String
+  createdAt DateTime @default(now())
+}
+
+model Customer {
+  id                 String         @id
+  createdAt          DateTime       @default(now())
+  email              String
+  password           String
+  profilePictureMime String?
+  profilePictureUrl  String?
+  customLists        CustomerList[]
+  customPosts        CustomerPost[]
+  likedGames         UserGameLike[]
+}
+
+model CustomerList {
+  id         String         @id @default(cuid())
+  customerId String
+  name       String
+  createdAt  DateTime       @default(now())
+  customer   Customer       @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  listGames  ListGameItem[]
+
+  @@index([customerId])
+}
+
+model ListGameItem {
+  id      Int          @id @default(autoincrement())
+  listId  String
+  gameId  Int
+  addedAt DateTime     @default(now())
+  game    Game         @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  list    CustomerList @relation(fields: [listId], references: [id], onDelete: Cascade)
+
+  @@unique([listId, gameId])
+  @@index([listId])
+  @@index([gameId])
+}
+
+model CustomerPost {
+  id          String   @id @default(cuid())
+  customerId  String
+  title       String?
+  description String
+  imageUrl    String?
+  imageMime   String?
+  createdAt   DateTime @default(now())
+  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+}
+
+model Picture {
+  id        String   @id
+  username  String
+  mimeType  String
+  createdAt DateTime @default(now())
+  blobUrl   String
+}
+
+model Game {
+  id                     Int            @id @default(autoincrement())
+  appId                  Int            @unique
+  name                   String
+  releaseDate            String?
+  estimatedOwners        String?
+  requiredAge            Int            @default(0)
+  price                  Float          @default(0)
+  discount               Int            @default(0)
+  dlcCount               Int            @default(0)
+  aboutTheGame           String?
+  supportedLanguages     String?
+  fullAudioLanguages     String?
+  headerImage            String?
+  website                String?
+  supportUrl             String?
+  supportEmail           String?
+  windows                Boolean        @default(false)
+  mac                    Boolean        @default(false)
+  linux                  Boolean        @default(false)
+  metacriticScore        Int            @default(0)
+  metacriticUrl          String?
+  userScore              Int            @default(0)
+  positive               Int            @default(0)
+  negative               Int            @default(0)
+  achievements           Int            @default(0)
+  recommendations        Int            @default(0)
+  reviews                String?
+  scoreRank              String?
+  notes                  String?
+  developers             String?
+  publishers             String?
+  categories             String?
+  genres                 String?
+  tags                   String?
+  averagePlaytimeForever Int?
+  averagePlaytime2Weeks  Int?
+  medianPlaytimeForever  Int?
+  medianPlaytime2Weeks   Int?
+  peakCcu                Int            @default(0)
+  createdAt              DateTime       @default(now())
+  listEntries            ListGameItem[]
+  likedBy                UserGameLike[]
+}
+
+model UserGameLike {
+  id         Int      @id @default(autoincrement())
+  customerId String
+  gameId     Int
+  likedAt    DateTime @default(now())
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  game       Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([customerId, gameId])
+  @@index([customerId])
+  @@index([gameId])
+}

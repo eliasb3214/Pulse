@@ -1,0 +1,113 @@
+stages:
+  - test
+  - build
+  - deploy
+
+default:
+  image: node:24-bookworm
+
+unit_tests:
+  stage: test
+  script:
+    - npm ci
+#                       uncomment these lines after adding tests
+  #   - npm run test
+  # artifacts:
+  #   when: always
+  #   reports:
+  #     junit: junit.xml
+
+build:
+  stage: build
+  script:
+    - apt-get update && apt-get install -y zip
+    - npm ci --include=dev
+    - npx prisma generate
+    - npm run build
+
+    - rm -rf "$CI_PROJECT_DIR/release" "$CI_PROJECT_DIR/dist.zip"
+    - mkdir -p "$CI_PROJECT_DIR/release"
+
+    - |
+      set -euo pipefail
+
+      # Next standalone output dir depends on distDir/output config.
+      for CANDIDATE in "dist/standalone" ".next/standalone"; do
+        if [ -f "$CANDIDATE/server.js" ]; then
+          APP_OUT="$CANDIDATE"
+          break
+        fi
+      done
+
+      if [ -z "${APP_OUT:-}" ]; then
+        echo "ERROR: Could not find server.js in dist/standalone or .next/standalone"
+        echo "dist/standalone:"
+        ls -la "dist/standalone" 2>/dev/null || true
+        echo ".next/standalone:"
+        ls -la ".next/standalone" 2>/dev/null || true
+        exit 1
+      fi
+
+      echo "Using standalone output: $APP_OUT"
+      # Next standalone output often contains symlinks inside node_modules.
+      # Azure Zip Deploy does not reliably restore symlinks, so dereference them.
+      cp -R -L "$APP_OUT"/. "$CI_PROJECT_DIR/release/"
+      test -f "$CI_PROJECT_DIR/release/server.js"
+      test -d "$CI_PROJECT_DIR/release/node_modules"
+      test -d "$CI_PROJECT_DIR/release/node_modules/next"
+
+    # Copy static assets for either distDir=dist or default .next
+    - |
+      set -euo pipefail
+      if [ -d "dist/static" ]; then
+        mkdir -p "$CI_PROJECT_DIR/release/dist"
+        cp -R dist/static "$CI_PROJECT_DIR/release/dist/static"
+      fi
+      if [ -d ".next/static" ]; then
+        mkdir -p "$CI_PROJECT_DIR/release/.next"
+        cp -R .next/static "$CI_PROJECT_DIR/release/.next/static"
+      fi
+
+    - |
+      set -euo pipefail
+      if [ -d "public" ]; then
+        cp -R public "$CI_PROJECT_DIR/release/public"
+      else
+        echo "No public/ directory; skipping"
+      fi
+
+    - cd "$CI_PROJECT_DIR/release"
+    - zip -r "$CI_PROJECT_DIR/dist.zip" .
+    - cd "$CI_PROJECT_DIR"
+  artifacts:
+    paths:
+      - dist.zip
+
+# job originally from 620-study tutorials repo
+deploy:
+  stage: deploy
+  rules:
+    # never run on merge request
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: never
+    # run on commits to sprint1
+    - if: '$CI_COMMIT_BRANCH == "sprint1"'
+      when: on_success
+    # otherwise, dont run
+    - when: never
+  needs:
+    - job: build
+      artifacts: true
+  image: mcr.microsoft.com/azure-cli:2.64.0
+  before_script:
+    - az login --allow-no-subscriptions --service-principal -u "$AZ_SP_ID" -p "$AZ_SP_SECRET" --tenant "$AZ_TENANT"
+  script:
+    - |
+      if [ ! -f "$CI_PROJECT_DIR/dist.zip" ]; then
+        echo "ERROR: dist.zip artifact not found. Ensure build job completed successfully."
+        ls -la "$CI_PROJECT_DIR/"
+        exit 1
+      fi
+    # Use Node 24 to match Azure runtime (Linux App Service uses linuxFxVersion)
+    - az webapp config set --resource-group "$RESOURCE_GROUP_NAME" --name "$APP_NAME" --linux-fx-version "NODE|24-lts" --startup-file "node server.js"
+    - az webapp deploy --type zip --resource-group "$RESOURCE_GROUP_NAME" --name "$APP_NAME" --src-path "$CI_PROJECT_DIR/dist.zip"

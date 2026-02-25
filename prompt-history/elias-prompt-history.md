@@ -1,0 +1,202 @@
+# Prompt History
+
+This file records prompts used when the agent proposes code changes. It helps maintain context and traceability for modifications to the codebase.
+
+## Format
+
+Each entry includes:
+- **Date**: When the prompt was issued
+- **Prompt**: The user's request that led to code changes
+- **Files Modified**: List of files affected
+- **Summary**: Brief description of the changes
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+---
+
+## Entries
+
+- **Date**: 2026-02-13
+- **Prompt**: "create a skeleton next js app that implements prisma postgresql (See <attachments> above for file contents. You may not need to search or read the file again.)"
+- **Files Modified**:
+	- [package.json](../package.json)
+	- [next.config.js](../next.config.js)
+	- [tsconfig.json](../tsconfig.json)
+	- [.gitignore](../.gitignore)
+	- [.env.example](../.env.example)
+	- [prisma/schema.prisma](../prisma/schema.prisma)
+	- [lib/prisma.ts](../lib/prisma.ts)
+	- [app/page.tsx](../app/page.tsx)
+	- [app/api/users/route.ts](../app/api/users/route.ts)
+	- [README.md](../README.md)
+- **Summary**: Scaffolded a minimal Next.js app with Prisma (Postgres) schema and example users API.
+
+
+- **Date**: 2026-02-18
+- **Prompt**: "add hover animations to the buttons start discovering, browse catalogue, login and sign up"
+- **Files Modified**:
+	- [app/page.tsx](../app/page.tsx)
+	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
+- **Summary**: Added shared hover animation styles for the primary, solid, and ghost buttons.
+
+
+- **Date**: 2026-02-18
+- **Prompt**: "make login button have the same style as sign up"
+- **Files Modified**:
+	- [app/page.tsx](../app/page.tsx)
+	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
+- **Summary**: Matched the Login button styling to the Sign up gradient button.
+
+
+- **Date**: 2026-02-18
+- **Prompt**: "Now that we have the db seeded and schema prisma updated, add all the games to the catalogue. Make the buttons like start discovering and browse catalogue work."
+- **Files Modified**:
+	- [app/page.tsx](../app/page.tsx)
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
+- **Summary**: Loaded all seeded games into the catalogue via a new API route and wired the catalogue buttons to scroll into view.
+
+
+- **Date**: 2026-02-19
+- **Prompt**: "So as you know, I have a database with over 120k games and rendering all of them at once is too slow, so I want to refactor my existing Next.js App Router project that uses Prisma and PostgreSQL so it behaves more like Steam, with proper server side pagination, full text search, filtering, and sorting instead of loading everything in one request; I already have a Game model with fields like id, appId, name, releaseDate, price, discount, aboutTheGame, headerImage, developers, publishers, categories, genres, tags, platform booleans, scores, playtime stats, and more, and I want to update my /api/games route to support query params such as page, limit, q for full text search across name and aboutTheGame, sorting options like relevance, price ascending or descending, newest by releaseDate, name ascending or descending, discount descending, and filters for genres, categories, tags, price range, platform flags like windows, mac, linux, and discount only, while returning only the necessary fields for catalogue cards along with totalCount and totalPages; I also want to implement proper PostgreSQL full text search with a tsvector index and GIN index for performance, add useful indexes for common filters and sorts, and use Prisma skip and take for pagination, and on the frontend I want a hero search bar, a Steam style grid of game cards with infinite scroll or paginated loading, debounced search input, a filter sidebar, a sort dropdown, loading skeletons, lazy loaded images, URL synced search params, and clean reusable components without rewriting my whole project."
+- **Files Modified**:
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+	- [app/page.tsx](../app/page.tsx)
+	- [prisma/schema.prisma](../prisma/schema.prisma)
+	- [prisma/migrations/202602190001_catalogue_search_indexes/migration.sql](../prisma/migrations/202602190001_catalogue_search_indexes/migration.sql)
+	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
+- **Summary**: Added scalable server-side catalogue querying (pagination, FTS search, filters, sorting), added database indexes for performance, and refactored the homepage into a debounced URL-synced paginated discovery UI.
+
+
+- **Date**: 2026-02-19
+- **Prompt**: "yes, if needed"
+- **Files Modified**:
+	- [app/page.tsx](../app/page.tsx)
+	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
+- **Summary**: Added optional URL-synced infinite scroll mode that auto-loads next pages while preserving existing pagination mode.
+
+
+- **Date**: 2026-02-19
+- **Prompt**: "The UI looks great overall, but I need a few fixes and improvements while keeping in mind that the image URL for each game is currently stored in the website field and it already contains the full JPG URL, so do not construct a CDN path or append appId, just use website directly as the image source. First, fix the Filters sidebar where the dark input backgrounds and form controls are overflowing outside the filter card; ensure all inputs, selects, and price fields stay fully contained within the box using width 100 percent, proper padding, consistent border radius, and box sizing border box, and remove any horizontal overflow. Second, update the GameCard component to render the actual game image using website as the image URL with next/image, object fit cover, rounded corners, lazy loading, and a clean fallback placeholder if website is null. Third, restyle the Sort dropdown so it matches the dark purple theme instead of rendering a white default select; update the select background, text color, border, hover state, and focus styles so it integrates cleanly with the rest of the UI without changing the layout structure."
+- **Files Modified**:
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+	- [app/page.tsx](../app/page.tsx)
+	- [next.config.js](../next.config.js)
+	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
+- **Summary**: Fixed filter sidebar containment/overflow with proper width/box-sizing, switched game cards to use website field with next/image and fallback, and restyled sort dropdown for dark theme consistency.
+
+
+- **Date**: 2026-02-19
+- **Prompt**: "Set infinite scroll as the default mode and make sure the toggle button can switch between infinite and pagination modes properly."
+- **Files Modified**:
+	- [app/page.tsx](../app/page.tsx)
+- **Summary**: Changed mode detection to `searchParams.get('mode') !== 'pagination'` to make infinite scroll the default, and updated the toggle button onClick to `updateParam('mode', isInfiniteMode ? 'pagination' : 'infinite')` to enable bidirectional switching between infinite and paginated modes.
+
+
+- **Date**: 2026-02-19
+- **Prompt**: "Remove the buttons start discovering and browse catalogue"
+- **Files Modified**:
+	- [app/page.tsx](../app/page.tsx)
+- **Summary**: Removed the "Start discovering" and "Browse catalogue" hero buttons and the `handleScrollToCatalogue` function that they called.
+
+- **Date**: 2026-02-20
+- **Prompt**: "refactor my Next.js App Router project so my current catalogue UI moves from app/page.tsx to a new route at app/catalogue/page.tsx. Accommodate for everything."
+- **Files Modified**:
+	- [app/catalogue/page.tsx](../app/catalogue/page.tsx) (created)
+	- [app/page.tsx](../app/page.tsx) (completely replaced)
+- **Summary**: Moved the full catalogue UI from the root route (/) to a dedicated /catalogue route. Created app/catalogue/page.tsx with complete catalogue functionality including all filters, search, pagination, and infinite scroll. Updated all `router.replace` calls to point to `/catalogue?${params}` instead of `/?${params}`. Added home navigation via Link component wrapping the logo. Replaced app/page.tsx with a simple server-rendered landing page featuring hero section, navigation links to /catalogue, /signin, /login, and feature cards describing the platform. Fixed syntax error in modeToggleButtonStyle CSS property.
+
+
+- **Date**: 2026-02-20
+- **Prompt**: "so right now there are links to login and sign up in the catalogue page, but this should know the current session. Fix this."
+- **Files Modified**:
+	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
+- **Summary**: Added session awareness to catalogue page using NextAuth's `useSession` hook. The navigation now conditionally displays based on authentication state: shows "Loading..." during session check, displays user email and "Sign Out" button when logged in (with signOut callback), or shows "Sign In" and "Login" links when logged out.
+
+
+- **Date**: 2026-02-20
+- **Prompt**: "remove the email of the person shown and make the button be logout instead"
+- **Files Modified**:
+	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
+- **Summary**: Removed the user email display from the catalogue navigation and changed the button text from "Sign Out" to "Logout" for authenticated users.
+
+
+- **Date**: 2026-02-20
+- **Prompt**: "make the get started disappear when the user is logged in"
+- **Files Modified**:
+	- [app/page.tsx](../app/page.tsx)
+- **Summary**: Added conditional rendering to hide the "Get Started" button on the home page when a user is logged in, showing only the "Browse Catalogue" button for authenticated users.
+
+
+- **Date**: 2026-02-20
+- **Prompt**: "this page has over 900 lines...which is quite a lot, is it possible to reduce?"
+- **Files Modified**:
+	- None (analysis/proposal only)
+- **Summary**: Reviewed the oversized catalogue page and proposed a modular refactor plan to split logic into hooks/components for maintainability.
+
+
+- **Date**: 2026-02-20
+- **Prompt**: "go ahead"
+- **Files Modified**:
+	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
+	- [app/catalogue/constants.ts](../app/catalogue/constants.ts)
+	- [app/catalogue/styles.ts](../app/catalogue/styles.ts)
+	- [app/catalogue/types.ts](../app/catalogue/types.ts)
+	- [app/catalogue/components/CatalogueNav.tsx](../app/catalogue/components/CatalogueNav.tsx)
+	- [app/catalogue/components/FilterSidebar.tsx](../app/catalogue/components/FilterSidebar.tsx)
+	- [app/catalogue/components/GameCard.tsx](../app/catalogue/components/GameCard.tsx)
+	- [app/catalogue/components/CatalogueSkeletonGrid.tsx](../app/catalogue/components/CatalogueSkeletonGrid.tsx)
+	- [app/catalogue/components/Pagination.tsx](../app/catalogue/components/Pagination.tsx)
+	- [app/catalogue/components/CatalogueHero.tsx](../app/catalogue/components/CatalogueHero.tsx)
+	- [app/catalogue/components/CatalogueResultsPanel.tsx](../app/catalogue/components/CatalogueResultsPanel.tsx)
+	- [app/catalogue/hooks/useCatalogueParams.ts](../app/catalogue/hooks/useCatalogueParams.ts)
+	- [app/catalogue/hooks/useCatalogueGames.ts](../app/catalogue/hooks/useCatalogueGames.ts)
+	- [app/catalogue/hooks/useInfiniteCatalogue.ts](../app/catalogue/hooks/useInfiniteCatalogue.ts)
+- **Summary**: Refactored the catalogue page from a monolithic file into reusable components and hooks, reducing `app/catalogue/page.tsx` to a concise composition layer.
+
+
+- **Date**: 2026-02-20
+- **Prompt**: "sure"
+- **Files Modified**:
+	- [app/catalogue/components/CatalogueHero.tsx](../app/catalogue/components/CatalogueHero.tsx)
+	- [app/catalogue/components/CatalogueResultsPanel.tsx](../app/catalogue/components/CatalogueResultsPanel.tsx)
+	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
+- **Summary**: Performed a second refactor pass by extracting the remaining hero and results panel JSX into dedicated components, further reducing `app/catalogue/page.tsx` size.
+
+
+- **Date**: 2026-02-21
+- **Prompt**: "write unit tests for the games API"
+- **Files Modified**:
+	- [app/api/games/route.test.ts](../app/api/games/route.test.ts)
+- **Summary**: Created comprehensive unit tests for the GET /api/games route with mocked Prisma. Tests cover default pagination behavior, query parameter parsing and clamping, fallback for invalid inputs, empty results handling, and database error responses.
+
+
+- **Date**: 2026-02-21
+- **Prompt**: "put the test file in a dedicated folder called __tests__ in root"
+- **Files Modified**:
+	- [__tests__/api/games/games.test.ts](../__tests__/api/games/games.test.ts)
+	- [vitest.config.ts](../vitest.config.ts)
+- **Summary**: Relocated test file from app/api/games/ to __tests__/api/games/ following standard testing convention. Updated imports to use @ path alias and configured Vitest to resolve @ imports by adding path alias resolution to vitest.config.ts. Renamed test file from route.test.ts to games.test.ts for clearer identification.
+
+
+- **Date**: 2026-02-21
+- **Prompt**: "you can start testing whatever is testable for the catalogue. catalogue uses the database for games, which is the api route that i was talking about, which has alreayd been tested, there is the file already there."
+- **Files Modified**:
+	- [__tests__/catalogue/useCatalogueParams.test.tsx](../__tests__/catalogue/useCatalogueParams.test.tsx)
+	- [__tests__/catalogue/useCatalogueGames.test.tsx](../__tests__/catalogue/useCatalogueGames.test.tsx)
+	- [__tests__/catalogue/useInfiniteCatalogue.test.tsx](../__tests__/catalogue/useInfiniteCatalogue.test.tsx)
+	- [__tests__/catalogue/FilterSidebar.test.tsx](../__tests__/catalogue/FilterSidebar.test.tsx)
+	- [__tests__/catalogue/CatalogueResultsPanel.test.tsx](../__tests__/catalogue/CatalogueResultsPanel.test.tsx)
+	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
+- **Summary**: Added catalogue-focused unit/component tests beyond the existing games API tests. Coverage includes query parameter/default handling, fetch success/error/abort behavior, infinite-scroll accumulation and observer trigger behavior, filter callback wiring, and results panel state/interaction branches.
+
+
+- **Date**: 2026-02-21
+- **Prompt**: "add commenting to the tests made? as well as games.test.ts"
+- **Files Modified**:
+	- [__tests__/api/games/games.test.ts](__tests__/api/games/games.test.ts)
+	- [__tests__/catalogue/useCatalogueParams.test.tsx](__tests__/catalogue/useCatalogueParams.test.tsx)
+	- [__tests__/catalogue/useCatalogueGames.test.tsx](__tests__/catalogue/useCatalogueGames.test.tsx)
+	- [__tests__/catalogue/useInfiniteCatalogue.test.tsx](__tests__/catalogue/useInfiniteCatalogue.test.tsx)
+	- [__tests__/catalogue/FilterSidebar.test.tsx](__tests__/catalogue/FilterSidebar.test.tsx)
+	- [__tests__/catalogue/CatalogueResultsPanel.test.tsx](__tests__/catalogue/CatalogueResultsPanel.test.tsx)
+- **Summary**: Added comprehensive JSDoc comments and inline documentation to all test files. Each file header describes the component/hook being tested. Each test includes a detailed comment explaining what behavior is validated, why it matters, and what the expected outcome is.
