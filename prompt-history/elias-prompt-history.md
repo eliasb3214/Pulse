@@ -272,3 +272,55 @@ Each entry includes:
 - **Files Modified**:
 	- [app/catalogue/components/CatalogueResultsPanel.tsx](../app/catalogue/components/CatalogueResultsPanel.tsx)
 - **Summary**: Fixed shuffle persistence bug: the UI now only shuffles when `sort=shuffle`, and switching to any other sort clears the shuffle seed and removes the `shuffle` query parameter so results no longer remain shuffled unintentionally.
+
+---
+
+- **Date**: 2026-02-25
+- **Prompt**: "add dropdowns to filters"
+- **Files Modified**:
+	- [app/catalogue/components/FilterSidebar.tsx](../app/catalogue/components/FilterSidebar.tsx)
+	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
+	- [__tests__/catalogue/FilterSidebar.test.tsx](../__tests__/catalogue/FilterSidebar.test.tsx)
+- **Summary**: Added optional dropdown support for genres/categories/tags in the filter sidebar with a fallback to the existing debounced text inputs when no options are supplied.
+
+- **Date**: 2026-02-25
+- **Prompt**: "I don't see dropdowns at all for each filter"
+- **Files Modified**:
+	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
+	- [app/catalogue/hooks/useCatalogueParams.ts](../app/catalogue/hooks/useCatalogueParams.ts)
+- **Summary**: Wired server-provided `filterMeta` into the catalogue page and passed `genres`/`tags` options down to `FilterSidebar`. Also added `filterMeta=true` to the request query to fetch metadata.
+
+- **Date**: 2026-02-25
+- **Prompt**: "some problems\n\nthe user should be able to type in genre or tag, but see the dropdown at the same time. Also, the style should be kept in line with the style of the website, like how the sort has matching style (See <attachments> above for file contents. You may not need to search or read the file again.)"
+- **Files Modified**:
+	- [app/catalogue/components/FilterSidebar.tsx](../app/catalogue/components/FilterSidebar.tsx)
+- **Summary**: Replaced plain selects with a `ComboInput` control (input + dropdown) for `genres` and `tags` so users can type freely while also selecting from server-provided options. Preserved debounced URL updates.
+
+- **Date**: 2026-02-25
+- **Prompt**: "wow that's better, now make the style match the site, it shouldn't be white (See <attachments> above for file contents. You may not need to search or read the file again.)"
+- **Files Modified**:
+	- [app/catalogue/components/FilterSidebar.tsx](../app/catalogue/components/FilterSidebar.tsx)
+- **Summary**: Updated `ComboInput` styling to match the site's dark theme (background, border, hover, and focus states) so the control visually aligns with `.catalogue-select` and other catalogue UI elements.
+
+- **Date**: 2026-02-25
+- **Prompt**: "still looks white, well at first it matches the style, then turns white again (See <attachments> above for file contents. You may not need to search or read the file again.)"
+- **Files Modified**:
+	- [app/catalogue/components/FilterSidebar.tsx](../app/catalogue/components/FilterSidebar.tsx)
+- **Summary**: Fixed input flash by setting explicit dark `background`, `color`, and `border` styles on the combo input element to prevent it from rendering white due to browser/UA defaults or autofill behaviors.
+
+- **Date**: 2026-02-25
+- **Prompt**: "great, looks good, can we do the same for Categories (See <attachments> above for file contents. You may not need to search or read the file again.)"
+- **Files Modified**:
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+	- [app/catalogue/types.ts](../app/catalogue/types.ts)
+	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
+- **Summary**: Added `categories` to the `filterMeta` computation on the server, extended the `GamesResponse` type with `categories` metadata, and passed `categories` options into `FilterSidebar` so categories would also show as a combo control.
+
+- **Date**: 2026-02-25
+- **Prompt**: "wooooow holy crap there are so many categories it makes it lag, revert the categories change (See <attachments> above for file contents. You may not need to search or read the file again.)"
+- **Files Modified**:
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+	- [app/catalogue/types.ts](../app/catalogue/types.ts)
+	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
+- **Summary**: Reverted the categories metadata and dropdown wiring to avoid loading and rendering the huge categories list; restored previous `filterMeta` shape (genres and tags only).
+
