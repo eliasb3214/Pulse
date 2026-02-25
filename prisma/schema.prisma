@@ -18,7 +18,6 @@ model Customer {
   id                 String         @id
   createdAt          DateTime       @default(now())
   email              String
-  password           String
   profilePictureMime String?
   profilePictureUrl  String?
   customLists        CustomerList[]

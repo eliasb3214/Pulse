@@ -2,12 +2,18 @@ import Link from 'next/link'
 import { getServerSession } from "next-auth";
 import { authConfig } from "@/lib/auth";
 import type { CSSProperties } from 'react'
+import prisma from "../lib/prisma";
 
 /**
  * Marketing landing page with session-aware navigation.
  */
 export default async function Home() {
   const session = await getServerSession(authConfig);
+  console.log(session)
+
+  const user = await prisma.customer.findFirst({
+    where: { email: session?.user?.email? },
+  });
   return (
     <main
       style={{
@@ -46,11 +52,7 @@ export default async function Home() {
         </div>
 
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-          <Link href="/profile" style={linkResetStyle}>
-            <button type="button" style={solidButtonStyle}>
-              Profile
-            </button>
-          </Link>
+          
           {!session ? (
             <>
               <Link href="/signin" style={linkResetStyle}>
@@ -66,6 +68,12 @@ export default async function Home() {
             </>
           ) : (
             <>
+              <h3>Hi {session.user?.name?.split(" ")[0]}</h3>
+              <Link href="/profile" style={linkResetStyle}>
+                <button type="button" style={solidButtonStyle}>
+                  Profile
+                </button>
+              </Link>
               <Link href="/logout" style={linkResetStyle}>
                 <button type="button" style={solidButtonStyle}>
                   Logout
