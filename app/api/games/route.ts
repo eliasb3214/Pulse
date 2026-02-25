@@ -78,7 +78,7 @@ export async function GET(request: Request) {
     let games: CatalogueRow[]
 
     if (prisma.game && typeof prisma.game.count === 'function' && typeof prisma.game.findMany === 'function') {
-      const results = await Promise.all([
+      const [countResult, gamesResult] = await Promise.all([
         prisma.game.count({ where }),
         prisma.game.findMany({
           where,
@@ -102,14 +102,8 @@ export async function GET(request: Request) {
         }),
       ])
 
-      totalCount = results[0] as number
-      games = results[1] as CatalogueRow[]
-    } else if (typeof prisma.$queryRaw === 'function') {
-      const countRows = await prisma.$queryRaw<{ total_count: number }[]>`SELECT COUNT(*)::int AS total_count FROM "Game"`
-      const gameRows = await prisma.$queryRaw<CatalogueRow[]>`SELECT "id","appId","name","website","releaseDate","price","discount","developers","publishers","windows","mac","linux" FROM "Game" LIMIT ${limit} OFFSET ${skip}`
-
-      totalCount = countRows[0]?.total_count ?? 0
-      games = gameRows as CatalogueRow[]
+      totalCount = countResult as number
+      games = gamesResult as CatalogueRow[]
     } else {
       throw new Error('Prisma client is not available')
     }

@@ -10,18 +10,22 @@ import prisma from '@/lib/prisma'
 vi.mock('@/lib/prisma', () => {
   return {
     default: {
-      $queryRaw: vi.fn(),
+      game: {
+        count: vi.fn(),
+        findMany: vi.fn(),
+      },
     },
   }
 })
-
-type QueryRawMock = ReturnType<typeof vi.fn>
 
 /**
  * Typed reference to the mocked Prisma instance.
  */
 const mockedPrisma = prisma as unknown as {
-  $queryRaw: QueryRawMock
+  game: {
+    count: ReturnType<typeof vi.fn>
+    findMany: ReturnType<typeof vi.fn>
+  }
 }
 
 /**
@@ -48,7 +52,8 @@ describe('GET /api/games', () => {
   })
 
   it('returns paginated games with default parameters', async () => {
-    mockedPrisma.$queryRaw.mockResolvedValueOnce([{ total_count: 1 }]).mockResolvedValueOnce([sampleGame])
+    mockedPrisma.game.count.mockResolvedValueOnce(1)
+    mockedPrisma.game.findMany.mockResolvedValueOnce([sampleGame])
 
     const response = await GET(new Request('http://localhost:3000/api/games'))
     const body = await response.json()
@@ -59,7 +64,8 @@ describe('GET /api/games', () => {
    * clamps them within valid ranges (limit max 60).
    * Expects: page=3, limit clamped from 999 to 60, totalPages calculated as 2.
    */
-    expect(mockedPrisma.$queryRaw).toHaveBeenCalledTimes(2)
+    expect(mockedPrisma.game.count).toHaveBeenCalledTimes(1)
+    expect(mockedPrisma.game.findMany).toHaveBeenCalledTimes(1)
     expect(body).toEqual({
       page: 1,
       limit: 24,
@@ -70,7 +76,8 @@ describe('GET /api/games', () => {
   })
 
   it('parses and clamps page and limit query params', async () => {
-    mockedPrisma.$queryRaw.mockResolvedValueOnce([{ total_count: 120 }]).mockResolvedValueOnce([sampleGame])
+    mockedPrisma.game.count.mockResolvedValueOnce(120)
+    mockedPrisma.game.findMany.mockResolvedValueOnce([sampleGame])
 
     const response = await GET(new Request('http://localhost:3000/api/games?page=3&limit=999'))
     const body = await response.json()
@@ -88,7 +95,8 @@ describe('GET /api/games', () => {
   })
 
   it('falls back to defaults for invalid numeric params', async () => {
-    mockedPrisma.$queryRaw.mockResolvedValueOnce([{ total_count: 0 }]).mockResolvedValueOnce([])
+    mockedPrisma.game.count.mockResolvedValueOnce(0)
+    mockedPrisma.game.findMany.mockResolvedValueOnce([])
 
     const response = await GET(new Request('http://localhost:3000/api/games?page=abc&limit=-1'))
   /**
@@ -107,7 +115,8 @@ describe('GET /api/games', () => {
   })
 
   it('keeps totalPages at minimum 1 when count is empty', async () => {
-    mockedPrisma.$queryRaw.mockResolvedValueOnce([]).mockResolvedValueOnce([])
+    mockedPrisma.game.count.mockResolvedValueOnce(0)
+    mockedPrisma.game.findMany.mockResolvedValueOnce([])
 /**
    * Validates that the API returns a 500 error when the database query fails.
    * Ensures proper error handling and meaningful responses on database errors.
@@ -125,7 +134,7 @@ describe('GET /api/games', () => {
 
   it('returns 500 when a database query fails', async () => {
     const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    mockedPrisma.$queryRaw.mockRejectedValueOnce(new Error('database unavailable'))
+    mockedPrisma.game.count.mockRejectedValueOnce(new Error('database unavailable'))
 
     const response = await GET(new Request('http://localhost:3000/api/games'))
     const body = await response.json()
