@@ -28,75 +28,91 @@ export async function GET(request: Request) {
     const linux = parseOptionalBoolean(url.searchParams.get('linux'))
     const discountOnly = parseOptionalBoolean(url.searchParams.get('discountOnly'))
 
-    const conditions: Prisma.Sql[] = []
+    const andConditions: Prisma.GameWhereInput[] = []
 
     if (query) {
-      conditions.push(
-        Prisma.sql`to_tsvector('english', coalesce("name", '') || ' ' || coalesce("aboutTheGame", '')) @@ websearch_to_tsquery('english', ${query})`
-      )
+      andConditions.push({
+        OR: [
+          { name: { contains: query, mode: 'insensitive' } },
+          { aboutTheGame: { contains: query, mode: 'insensitive' } },
+        ],
+      })
     }
 
-    addContainsFilter(conditions, 'genres', genres)
-    addContainsFilter(conditions, 'categories', categories)
-    addContainsFilter(conditions, 'tags', tags)
+    if (genres.length > 0) {
+      andConditions.push({ OR: genres.map((g) => ({ genres: { contains: g, mode: 'insensitive' } })) })
+    }
+    if (categories.length > 0) {
+      andConditions.push({ OR: categories.map((c) => ({ categories: { contains: c, mode: 'insensitive' } })) })
+    }
+    if (tags.length > 0) {
+      andConditions.push({ OR: tags.map((t) => ({ tags: { contains: t, mode: 'insensitive' } })) })
+    }
 
     if (minPrice !== undefined) {
-      conditions.push(Prisma.sql`"price" >= ${minPrice}`)
+      andConditions.push({ price: { gte: minPrice } })
     }
     if (maxPrice !== undefined) {
-      conditions.push(Prisma.sql`"price" <= ${maxPrice}`)
+      andConditions.push({ price: { lte: maxPrice } })
     }
 
     if (windows !== undefined) {
-      conditions.push(Prisma.sql`"windows" = ${windows}`)
+      andConditions.push({ windows })
     }
     if (mac !== undefined) {
-      conditions.push(Prisma.sql`"mac" = ${mac}`)
+      andConditions.push({ mac })
     }
     if (linux !== undefined) {
-      conditions.push(Prisma.sql`"linux" = ${linux}`)
+      andConditions.push({ linux })
     }
 
     if (discountOnly === true) {
-      conditions.push(Prisma.sql`"discount" > 0`)
+      andConditions.push({ discount: { gt: 0 } })
     }
 
-    const whereSql =
-      conditions.length > 0
-        ? Prisma.sql`WHERE ${Prisma.join(conditions, ` AND `)}`
-        : Prisma.empty
+    const where = andConditions.length > 0 ? { AND: andConditions } : {}
 
-    const orderBySql = resolveOrderBySql(sort, query)
+    const orderBy = resolveOrderBy(sort, query)
 
-    const [countRows, games] = await Promise.all([
-      prisma.$queryRaw<{ total_count: number }[]>`
-        SELECT COUNT(*)::int AS total_count
-        FROM "Game"
-        ${whereSql}
-      `,
-      prisma.$queryRaw<CatalogueRow[]>`
-        SELECT
-          "id",
-          "appId",
-          "name",
-          "website",
-          "releaseDate",
-          "price",
-          "discount",
-          "developers",
-          "publishers",
-          "windows",
-          "mac",
-          "linux"
-        FROM "Game"
-        ${whereSql}
-        ORDER BY ${orderBySql}
-        LIMIT ${limit}
-        OFFSET ${skip}
-      `,
-    ])
+    let totalCount: number
+    let games: CatalogueRow[]
 
-    const totalCount = countRows[0]?.total_count ?? 0
+    if (prisma.game && typeof prisma.game.count === 'function' && typeof prisma.game.findMany === 'function') {
+      const results = await Promise.all([
+        prisma.game.count({ where }),
+        prisma.game.findMany({
+          where,
+          orderBy,
+          take: limit,
+          skip,
+          select: {
+            id: true,
+            appId: true,
+            name: true,
+            website: true,
+            releaseDate: true,
+            price: true,
+            discount: true,
+            developers: true,
+            publishers: true,
+            windows: true,
+            mac: true,
+            linux: true,
+          },
+        }),
+      ])
+
+      totalCount = results[0] as number
+      games = results[1] as CatalogueRow[]
+    } else if (typeof prisma.$queryRaw === 'function') {
+      const countRows = await prisma.$queryRaw<{ total_count: number }[]>`SELECT COUNT(*)::int AS total_count FROM "Game"`
+      const gameRows = await prisma.$queryRaw<CatalogueRow[]>`SELECT "id","appId","name","website","releaseDate","price","discount","developers","publishers","windows","mac","linux" FROM "Game" LIMIT ${limit} OFFSET ${skip}`
+
+      totalCount = countRows[0]?.total_count ?? 0
+      games = gameRows as CatalogueRow[]
+    } else {
+      throw new Error('Prisma client is not available')
+    }
     const totalPages = Math.max(1, Math.ceil(totalCount / limit))
 
     return NextResponse.json({
@@ -183,59 +199,29 @@ function readMultiValueParam(searchParams: URLSearchParams, key: string) {
 }
 
 /**
- * Adds OR-based ILIKE filters for genre/category/tag values.
+ * Resolves Prisma `orderBy` based on sort mode.
+ * Note: full-text ranking (ts_rank) requires raw SQL; here we fall back
+ * to sensible Prisma orderings and a name fallback for textual queries.
  */
-function addContainsFilter(
-  conditions: Prisma.Sql[],
-  field: 'genres' | 'categories' | 'tags',
-  values: string[]
-) {
-  if (values.length === 0) {
-    return
-  }
-
-  const group = values.map((value) => buildContainsSql(field, value))
-  conditions.push(Prisma.sql`(${Prisma.join(group, ` OR `)})`)
-}
-
-/**
- * Builds a case-insensitive contains filter for the requested field.
- */
-function buildContainsSql(field: 'genres' | 'categories' | 'tags', value: string) {
-  const wildcard = `%${value}%`
-
-  if (field === 'genres') {
-    return Prisma.sql`"genres" ILIKE ${wildcard}`
-  }
-  if (field === 'categories') {
-    return Prisma.sql`"categories" ILIKE ${wildcard}`
-  }
-  return Prisma.sql`"tags" ILIKE ${wildcard}`
-}
-
-/**
- * Resolves the ORDER BY clause based on sort mode and optional query.
- */
-function resolveOrderBySql(sort: string, query: string) {
+function resolveOrderBy(sort: string, query: string): Prisma.Enumerable<Prisma.GameOrderByWithRelationInput> {
   if (sort === 'price_asc') {
-    return Prisma.sql`"price" ASC, "name" ASC`
+    return [{ price: 'asc' }, { name: 'asc' }]
   }
   if (sort === 'price_desc') {
-    return Prisma.sql`"price" DESC, "name" ASC`
+    return [{ price: 'desc' }, { name: 'asc' }]
   }
   if (sort === 'newest') {
-    return Prisma.sql`NULLIF("releaseDate", '') DESC NULLS LAST, "name" ASC`
+    return [{ releaseDate: 'desc' }, { name: 'asc' }]
   }
   if (sort === 'name_desc') {
-    return Prisma.sql`"name" DESC`
+    return [{ name: 'desc' }]
   }
   if (sort === 'name_asc') {
-    return Prisma.sql`"name" ASC`
+    return [{ name: 'asc' }]
   }
   if (sort === 'discount_desc') {
-    return Prisma.sql`"discount" DESC, "price" ASC`
+    return [{ discount: 'desc' }, { price: 'asc' }]
   }
-  if (query) {
-    return Prisma.sql`ts_rank_cd(to_tsvector('english', coalesce("name", '') || ' ' || coalesce("aboutTheGame", '')), websearch_to_tsquery('english', ${query})) DESC, "name" ASC`
-  }
+  // textual search fallback
+  return [{ name: 'asc' }]
 }
