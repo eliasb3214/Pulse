@@ -1,15 +1,20 @@
 import prisma from '@/lib/prisma'
-import { randomUUID } from 'crypto'
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 
 /**
  * GET
- * - When `?email=` is provided, returns the first customer matching that email.
- * - Otherwise, returns all customers.
+ * Query: ?email=...
+ * Returns the first customer matching that email.
  */
-export async function GET(request: NextRequest) {
-  const email = request.nextUrl.searchParams.get('email')
-  if (email !== null) {
+export async function GET(request: Request) {
+  try {
+    const url = new URL(request.url)
+    const email = url.searchParams.get('email')
+
+    if (!email || !email.trim()) {
+      return NextResponse.json({ error: 'email query param required' }, { status: 400 })
+    }
+
     const user = await prisma.customer.findFirst({
       where: { email },
     })
@@ -19,6 +24,11 @@ export async function GET(request: NextRequest) {
     }
 
     return NextResponse.json(user)
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : 'Failed to fetch user' },
+      { status: 500 }
+    )
   }
 }
 
@@ -33,6 +43,18 @@ export async function POST(request: Request) {
       name?: unknown
       email?: unknown
       imgUrl?: unknown
+    }
+
+    if (typeof name !== 'string' || !name.trim()) {
+      return NextResponse.json({ error: 'name is required' }, { status: 400 })
+    }
+
+    if (typeof email !== 'string' || !email.trim()) {
+      return NextResponse.json({ error: 'email is required' }, { status: 400 })
+    }
+
+    if (imgUrl !== undefined && imgUrl !== null && typeof imgUrl !== 'string') {
+      return NextResponse.json({ error: 'imgUrl must be a string' }, { status: 400 })
     }
 
     const existing = await prisma.customer.findFirst({

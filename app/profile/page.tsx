@@ -1,5 +1,5 @@
-import prisma from "../../lib/prisma";
-import { createSasUrl } from "../../lib/blob";
+import prisma from "@/lib/prisma";
+import { createSasUrl } from "@/lib/blob";
 import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { authConfig } from "@/lib/auth";
@@ -46,42 +46,40 @@ const sectionCardStyle: CSSProperties = {
  * Profile page showing account info, lists, posts, and liked games.
  */
 export default async function ProfilePage() {
-  const session = await getServerSession(authConfig);
+  const session = await getServerSession(authConfig)
+  const email = session?.user?.email
 
-  const customer = await prisma.customer.findUnique({
-    where: { id: CUSTOMER_ID },
+  let customer = await prisma.customer.findFirst({
+    where: { email },
     include: {
       likedGames: { include: { game: true } },
       customLists: { include: { listGames: { include: { game: true } } } },
       customPosts: true,
     },
-  });
-
-  if (!customer) {
+  })
+  if (!email) {
     return (
       <main
         style={{
-          minHeight: "100vh",
+          minHeight: '100vh',
           background:
-            "radial-gradient(1200px 600px at 20% -10%, rgba(141, 84, 255, 0.25), transparent), #1b102c",
-          color: "#f5f2ff",
+            'radial-gradient(1200px 600px at 20% -10%, rgba(141, 84, 255, 0.25), transparent), #1b102c',
+          color: '#f5f2ff',
         }}
       >
-        <ProfileNav session={!!session} />
+        <ProfileNav session={false} />
         <section
           style={{
             maxWidth: 900,
-            margin: "0 auto",
+            margin: '0 auto',
             padding: 96,
-            textAlign: "center",
+            textAlign: 'center',
           }}
         >
           <h1 style={{ fontSize: 32, marginBottom: 16 }}>Profile</h1>
-          <p style={{ opacity: 0.85, fontSize: 18 }}>
-            Customer not found. Sign in to see your profile.
-          </p>
-          <Link href="/" style={{ ...linkResetStyle, display: "inline-block", marginTop: 24 }}>
-            <span style={{ color: "#58d6ff", fontWeight: 600 }}>← Back to home</span>
+          <p style={{ opacity: 0.85, fontSize: 18 }}>Sign in to see your profile.</p>
+          <Link href="/signin" style={{ ...linkResetStyle, display: 'inline-block', marginTop: 24 }}>
+            <span style={{ color: '#58d6ff', fontWeight: 600 }}>Sign in →</span>
           </Link>
         </section>
       </main>

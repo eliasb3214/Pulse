@@ -1,44 +1,35 @@
 import Link from 'next/link'
-import { getServerSession } from "next-auth";
-import { authConfig } from "@/lib/auth";
+import { getServerSession } from 'next-auth'
+import { authConfig } from '@/lib/auth'
 import type { CSSProperties } from 'react'
-import prisma from "../lib/prisma";
+import prisma from '@/lib/prisma'
 
 /**
  * Marketing landing page with session-aware navigation.
  */
 export default async function Home() {
-  const session = await getServerSession(authConfig);
-  console.log(session)
+  const session = await getServerSession(authConfig)
 
-  let user = {};
-  try {
-    const res = await fetch('/api/users', {
-      method: 'GET',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: session?.user?.email }),
+  const email = session?.user?.email
+  if (email) {
+    const existing = await prisma.customer.findFirst({
+      where: { email },
+      select: { id: true },
     })
-    console.log(res)
-    if (!res.ok) throw new Error('Fetching users failed')
-    user = res.body;
-  } catch (err) {
-    console.log(err)
-  }
 
-  if (!user) {
-    try {
-      const res = await fetch('/api/users', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: user.name,  email: user.email, profilePictureMime: user.profilePictureMime, profilePictureUrl: user.profilePictureUrl }),
+    if (!existing) {
+      const name = session.user?.name?.trim() || email.split('@')[0] || 'User'
+      const imgUrl = session.user?.image ?? null
+
+      await prisma.customer.create({
+        data: {
+          email,
+          name,
+          profilePictureMime: "image/webp",
+          profilePictureUrl: imgUrl,
+        },
       })
-      console.log(res)
-      if (!res.ok) throw new Error('Sign in failed')
-      
-    } catch (err) {
-      console.log(err)
     }
-
   }
 
   return (
