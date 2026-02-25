@@ -200,3 +200,40 @@ Each entry includes:
 	- [__tests__/catalogue/FilterSidebar.test.tsx](__tests__/catalogue/FilterSidebar.test.tsx)
 	- [__tests__/catalogue/CatalogueResultsPanel.test.tsx](__tests__/catalogue/CatalogueResultsPanel.test.tsx)
 - **Summary**: Added comprehensive JSDoc comments and inline documentation to all test files. Each file header describes the component/hook being tested. Each test includes a detailed comment explaining what behavior is validated, why it matters, and what the expected outcome is.
+
+- **Date**: 2026-02-25
+- **Prompt**: "something i notice is that you used queryRaw... but we have prisma for a reason, don't we? so why do these long queries..."
+- **Files Modified**:
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
+- **Summary**: Requested replacing raw SQL ($queryRaw) usage with Prisma Client queries to leverage type-safety and avoid long raw SQL in the API route.
+
+- **Date**: 2026-02-25
+- **Prompt**: "you can replace now"
+- **Files Modified**:
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+- **Summary**: Approved the change; asked to proceed replacing raw SQL with Prisma queries.
+
+- **Date**: 2026-02-25
+- **Prompt**: "No, I'd like to understand the changes you made for this file"
+- **Files Modified**:
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+- **Summary**: Asked for a concise explanation of the modifications applied to the games API route.
+
+- **Date**: 2026-02-25
+- **Prompt**: "so basically from what I'm seeing, all you did was remove any instance in the file where we were putting raw sql queries"
+- **Files Modified**:
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+- **Summary**: Confirmed the nature of the change; assistant validated and expanded on improvements and fallbacks added.
+
+- **Date**: 2026-02-25
+- **Prompt**: "why is useCatalogueGames, I have an abortController? is this necessary?"
+- **Files Modified**:
+	- [app/catalogue/hooks/useCatalogueGames.ts](../app/catalogue/hooks/useCatalogueGames.ts)
+- **Summary**: Asked about the AbortController usage in the `useCatalogueGames` hook; assistant explained purpose (cancellation on unmount, avoid race conditions) and alternatives (React Query/SWR, isMounted flag, debouncing).
+
+- **Date**: 2026-02-25
+- **Prompt**: "what the hell is this\n\n⨯ Unable to acquire lock at C:\\Users\\2134380\\Desktop\\pulse\\.next\\dev\\lock, is another instance of next dev running?"
+- **Files Modified**:
+	- None
+- **Summary**: Reported Next.js dev server lock error; assistant provided steps to identify and kill the process or remove the lock file and restart the dev server. 
