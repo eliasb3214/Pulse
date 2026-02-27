@@ -87,25 +87,6 @@ export default async function ProfilePage() {
   })
 
   if (!customer) {
-    const name = session?.user?.name?.trim() || email.split('@')[0] || 'User'
-    const imgUrl = session?.user?.image ?? null
-
-    customer = await prisma.customer.create({
-      data: {
-        email,
-        name,
-        profilePictureMime: 'image/webp',
-        profilePictureUrl: imgUrl,
-      },
-      include: {
-        likedGames: { include: { game: true } },
-        customLists: { include: { listGames: { include: { game: true } } } },
-        customPosts: true,
-      },
-    })
-  }
-
-  if (!customer) {
     return (
       <main
         style={{

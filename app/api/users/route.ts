@@ -5,6 +5,7 @@ import { NextResponse } from 'next/server'
  * GET
  * Query: ?email=...
  * Returns the first customer matching that email.
+ * This route is not actually used, i was just testing to see if i can use this route to get data from prisma
  */
 export async function GET(request: Request) {
   try {
@@ -35,6 +36,7 @@ export async function GET(request: Request) {
 /**
  * POST - Create a customer.
  * Body: { name: string, email: string, imgUrl?: string | null }
+ * This route is not actually used, i was just testing to see if i can use this route to post customers to the db
  */
 export async function POST(request: Request) {
   try {
