@@ -355,3 +355,10 @@ Each entry includes:
 	- [__tests__/catalogue/useCatalogueParams.test.tsx](../__tests__/catalogue/useCatalogueParams.test.tsx)
 - **Summary**: Added a new `relevance` sort (default) which orders results by `estimatedOwners` descending as a practical fallback; updated UI sort options and client defaults, and adjusted tests to expect the new default. Recommended normalizing `estimatedOwners` to a numeric column for accurate ordering in future.
 
+- **Date**: 2026-02-27
+- **Prompt**: "Let's add a Details page!\nEssentially, right now, in the catalogue, we have a bunch of games list. When a user clicks on a game (it could be the title of the game honestly), it should redirect them to details page about this specific games.  (See <attachments> above for file contents. You may not need to search or read the file again.)"
+- **Files Modified**:
+	- [app/catalogue/components/GameCard.tsx](../app/catalogue/components/GameCard.tsx)
+	- [app/catalogue/[id]/page.tsx](../app/catalogue/%5Bid%5D/page.tsx)
+- **Summary**: Added a server-rendered details page for individual games and wired the catalogue `GameCard` title to link to `/catalogue/[id]`. Handled `params` when it may be a Promise to avoid dev/runtime errors.
+
