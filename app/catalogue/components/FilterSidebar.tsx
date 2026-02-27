@@ -39,31 +39,6 @@ export function FilterSidebar({ values, onTextChange, onBooleanChange, options }
   useEffect(() => setLocalMinPrice(values.minPrice), [values.minPrice])
   useEffect(() => setLocalMaxPrice(values.maxPrice), [values.maxPrice])
 
-  // Debounce text inputs to avoid excessive URL updates
-  useEffect(() => {
-    const id = setTimeout(() => onTextChange('genres', localGenres || undefined), 400)
-    return () => clearTimeout(id)
-  }, [localGenres])
-
-  useEffect(() => {
-    const id = setTimeout(() => onTextChange('categories', localCategories || undefined), 400)
-    return () => clearTimeout(id)
-  }, [localCategories])
-
-  useEffect(() => {
-    const id = setTimeout(() => onTextChange('tags', localTags || undefined), 400)
-    return () => clearTimeout(id)
-  }, [localTags])
-
-  useEffect(() => {
-    const id = setTimeout(() => onTextChange('minPrice', localMinPrice || undefined), 400)
-    return () => clearTimeout(id)
-  }, [localMinPrice])
-
-  useEffect(() => {
-    const id = setTimeout(() => onTextChange('maxPrice', localMaxPrice || undefined), 400)
-    return () => clearTimeout(id)
-  }, [localMaxPrice])
 
   return (
     <aside
@@ -82,13 +57,25 @@ export function FilterSidebar({ values, onTextChange, onBooleanChange, options }
       <h3 style={{ margin: 0, fontSize: 18 }}>Filters</h3>
 
       {options?.genres && options.genres.length > 0 ? (
-        <ComboInput label="Genres" value={localGenres} onChange={setLocalGenres} options={options.genres} placeholder="Single-Player, Multi-Player" />
+        <ComboInput
+          label="Genres"
+          value={localGenres}
+          onChange={(v) => {
+            setLocalGenres(v)
+            onTextChange('genres', v || undefined)
+          }}
+          options={options.genres}
+          placeholder="Single-Player, Multi-Player"
+        />
       ) : (
         <LabeledInput
           label="Genres"
           value={localGenres}
           placeholder="Single-Player, Multi-Player"
-          onChange={(value) => setLocalGenres(value)}
+          onChange={(value) => {
+            setLocalGenres(value)
+            onTextChange('genres', value || undefined)
+          }}
         />
       )}
       {options?.categories && options.categories.length > 0 ? (
@@ -97,7 +84,10 @@ export function FilterSidebar({ values, onTextChange, onBooleanChange, options }
           <select
             className="filter-select"
             value={localCategories}
-            onChange={(e) => setLocalCategories(e.target.value)}
+            onChange={(e) => {
+              setLocalCategories(e.target.value)
+              onTextChange('categories', e.target.value || undefined)
+            }}
             style={{ height: 36, borderRadius: 10, padding: '0 12px' }}
           >
             <option value="">— any —</option>
@@ -113,17 +103,32 @@ export function FilterSidebar({ values, onTextChange, onBooleanChange, options }
           label="Categories"
           value={localCategories}
           placeholder="Triple AAA Games"
-          onChange={(value) => setLocalCategories(value)}
+          onChange={(value) => {
+            setLocalCategories(value)
+            onTextChange('categories', value || undefined)
+          }}
         />
       )}
       {options?.tags && options.tags.length > 0 ? (
-        <ComboInput label="Tags" value={localTags} onChange={setLocalTags} options={options.tags} placeholder="Indie, Sports" />
+        <ComboInput
+          label="Tags"
+          value={localTags}
+          onChange={(v) => {
+            setLocalTags(v)
+            onTextChange('tags', v || undefined)
+          }}
+          options={options.tags}
+          placeholder="Indie, Sports"
+        />
       ) : (
         <LabeledInput
           label="Tags"
           value={localTags}
           placeholder="Indie, Sports"
-          onChange={(value) => setLocalTags(value)}
+          onChange={(value) => {
+            setLocalTags(value)
+            onTextChange('tags', value || undefined)
+          }}
         />
       )}
 
@@ -132,14 +137,20 @@ export function FilterSidebar({ values, onTextChange, onBooleanChange, options }
           label="Min Price"
           value={localMinPrice}
           placeholder="0"
-          onChange={(value) => setLocalMinPrice(value)}
+          onChange={(value) => {
+            setLocalMinPrice(value)
+            onTextChange('minPrice', value || undefined)
+          }}
           inputMode="decimal"
         />
         <LabeledInput
           label="Max Price"
           value={localMaxPrice}
           placeholder="60"
-          onChange={(value) => setLocalMaxPrice(value)}
+          onChange={(value) => {
+            setLocalMaxPrice(value)
+            onTextChange('maxPrice', value || undefined)
+          }}
           inputMode="decimal"
         />
       </div>
@@ -288,8 +299,14 @@ function ComboInput({ label, value, onChange, options, placeholder = '' }: Combo
     setOpen(false)
   }
 
+  // Close dropdown if focus leaves the component
+  const handleBlur = (e: any) => {
+    const related = e.relatedTarget as Node | null
+    if (!related || !e.currentTarget.contains(related)) setOpen(false)
+  }
+
   return (
-    <label style={{ display: 'grid', gap: 6, fontSize: 13, position: 'relative' }}>
+    <label onBlur={handleBlur} style={{ display: 'grid', gap: 6, fontSize: 13, position: 'relative' }}>
       <span style={{ opacity: 0.82 }}>{label}</span>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
         <input
@@ -300,7 +317,7 @@ function ComboInput({ label, value, onChange, options, placeholder = '' }: Combo
             onChange(e.target.value)
           }}
           onFocus={() => setOpen(true)}
-          onBlur={() => setTimeout(() => setOpen(false), 150)}
+          
           placeholder={placeholder}
           style={{
             height: 36,
