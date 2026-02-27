@@ -3,6 +3,9 @@ import Image from "next/image";
 import googleLogo from "@/public/google.png";
 import { GoogleSignInButton } from "../components/authButtons";
 
+/**
+ * Client sign-in screen with Google OAuth entry point.
+ */
 export default function SignInPage() {
   return (
     <div className="w-full flex flex-col items-center justify-center min-h-screen py-2">

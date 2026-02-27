@@ -30,7 +30,7 @@ export const authConfig: NextAuthOptions = {
         });
 
         if (dbUser && dbUser.password === credentials.password) {
-          const { password, createdAt, id, ...dbUserWithoutPassword } = dbUser;
+          const { password, ...dbUserWithoutPassword } = dbUser;
           return dbUserWithoutPassword as User;
         }
 

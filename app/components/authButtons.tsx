@@ -4,6 +4,9 @@ import Image from "next/image";
 //import googleLogo from "@/public/google.png";
 import { signIn } from "next-auth/react";
 
+/**
+ * Google OAuth button via NextAuth.
+ */
 export function GoogleSignInButton() {
   const handleClick = () => {
     signIn("google");
@@ -21,6 +24,9 @@ export function GoogleSignInButton() {
 }
 
 
+/**
+ * Credentials sign-in button via NextAuth.
+ */
 export function CredentialsSignInButton() {
   const handleClick = () => {
     signIn();

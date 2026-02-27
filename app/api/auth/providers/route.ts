@@ -1,5 +1,8 @@
 import { authConfig } from "@/lib/auth";
 
+/**
+ * GET - Returns NextAuth provider metadata and callback URLs.
+ */
 export async function GET() {
   const providers = authConfig.providers.reduce(
     (acc, provider) => {

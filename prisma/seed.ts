@@ -78,6 +78,17 @@ function mapRow(row: Record<string, string>) {
 }
 
 async function main() {
+  await prisma.customer.upsert({
+    where: { id: 'test-customer-id' },
+    create: {
+      id: 'test-customer-id',
+      email: 'test@example.com',
+      password: 'test',
+    },
+    update: {},
+  });
+  console.log('Created test customer: test-customer-id (test@example.com)');
+
   const csvPath = path.join(process.cwd(), 'data', 'games.csv');
   const fileContent = fs.readFileSync(csvPath, 'utf-8');
 
@@ -100,6 +111,26 @@ async function main() {
   }
 
   console.log(`Done. Inserted ${inserted} games.`);
+
+  const firstFiveGames = await prisma.game.findMany({
+    take: 5,
+    orderBy: { id: 'asc' },
+  });
+  if (firstFiveGames.length === 0) {
+    console.warn('No games in DB — run full seed with games first. Skipping liked games for test customer.');
+  } else {
+    await prisma.userGameLike.deleteMany({
+      where: { customerId: 'test-customer-id' },
+    });
+    await prisma.userGameLike.createMany({
+      data: firstFiveGames.map((g) => ({
+        customerId: 'test-customer-id',
+        gameId: g.id,
+      })),
+      skipDuplicates: true,
+    });
+    console.log(`Added ${firstFiveGames.length} liked games for test customer (game ids: ${firstFiveGames.map((g) => g.id).join(', ')}).`);
+  }
 }
 
 main()

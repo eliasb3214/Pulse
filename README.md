@@ -23,8 +23,50 @@ npm run dev
 
 API endpoints
 
+Users
+
 - `GET /api/users` — list users
-- `POST /api/users` — create user { email, name }
+- `POST /api/users` — validate payload (create is currently disabled)
+
+Games
+
+- `GET /api/games` — list games with pagination, search, sorting, and filters
+	- Query params: `page`, `limit`, `q`, `sort`, `genres`, `categories`, `tags`, `minPrice`, `maxPrice`, `windows`, `mac`, `linux`, `discountOnly`
+- `POST /api/games/[id]/like` — like a game (body: `{ customerId: string }`)
+- `DELETE /api/games/[id]/like` — unlike a game (query: `?customerId=...`)
+
+Lists
+
+- `GET /api/lists` — list customer lists (query: `?customerId=...`)
+- `POST /api/lists` — create list (body: `{ customerId: string, name: string }`)
+- `GET /api/lists/[id]` — fetch a single list
+- `PATCH /api/lists/[id]` — update list (body: `{ name?: string }`)
+- `DELETE /api/lists/[id]` — delete list
+- `POST /api/lists/[id]/games` — add game to list (body: `{ gameId: number }`)
+- `DELETE /api/lists/[id]/games` — remove game from list (query: `?gameId=...`)
+
+Posts
+
+- `GET /api/posts` — list posts (query: `?customerId=...`)
+- `POST /api/posts` — create post (multipart form: `customerId`, `description`, optional `title`, optional `image`)
+- `GET /api/posts/[id]` — fetch a post
+- `PATCH /api/posts/[id]` — update post (multipart or JSON)
+- `DELETE /api/posts/[id]` — delete post
+
+Customers
+
+- `GET /api/customers/[id]` — fetch customer with signed avatar if present
+- `POST /api/customers/[id]/picture` — upload profile picture (multipart form: `image`)
+
+Quiz
+
+- `POST /api/quiz/generate` — generate quiz (body: `{ gameId: number }`)
+
+Auth
+
+- `GET /api/auth/providers` — list NextAuth providers
+- `GET /api/auth/[...nextauth]` — NextAuth handler
+- `POST /api/auth/[...nextauth]` — NextAuth handler
 # Pulse
 
 ## Deployment (Azure)
