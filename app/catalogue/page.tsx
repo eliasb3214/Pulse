@@ -49,19 +49,14 @@ function CatalogueContent() {
   }, [searchParams])
 
   useEffect(() => {
-    // Debounce URL updates to avoid excessive requests while typing.
-    const timeoutId = setTimeout(() => {
-      const currentQ = searchParams.get('q') ?? ''
-      const trimmedInput = searchInput.trim()
+    const currentQ = searchParams.get('q') ?? ''
+    const trimmedInput = searchInput.trim()
 
-      if (trimmedInput === currentQ) {
-        return
-      }
+    if (trimmedInput === currentQ) {
+      return
+    }
 
-      updateParam('q', trimmedInput || undefined)
-    }, 350)
-
-    return () => clearTimeout(timeoutId)
+    updateParam('q', trimmedInput || undefined)
   }, [searchInput, searchParams, updateParam])
 
   return (
