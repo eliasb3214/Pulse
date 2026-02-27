@@ -156,6 +156,7 @@ export async function main() {
       console.log(`Movies batch ${Math.floor(i / MOVIE_BATCH_SIZE) + 1}, new so far: ${moviesInserted}`);
     }
     console.log(`Done. Inserted ${moviesInserted} movies total.`);
+<<<<<<< HEAD
 
     // Link movies to genres: populate MovieGenre so each movie has at least one genre. Uses CSV column genre_ids (comma-separated) or genre_id if present; otherwise assigns default genre (Drama, id 18).
     const genreIdsInDb = new Set((await prisma.genre.findMany({ select: { id: true } })).map((g) => g.id));
@@ -195,6 +196,8 @@ export async function main() {
       });
       console.log(`Linked movies to genres: ${inserted.count} MovieGenre rows.`);
     }
+=======
+>>>>>>> 198a8c5 (Add Genre, Movie, MovieGenre schema and seed (genres, movies, conditional games))
   } else {
     console.log('No data/movies_tmdb_popular.csv found, skipping movies.');
   }
