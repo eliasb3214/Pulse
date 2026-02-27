@@ -12,7 +12,6 @@ Each entry includes:
 - **Rule**: Never overwrite existing entries; always append new entries in order
 
 ---
-
 ## Entries
 
 - **Date**: 2026-02-13
@@ -323,4 +322,28 @@ Each entry includes:
 	- [app/catalogue/types.ts](../app/catalogue/types.ts)
 	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
 - **Summary**: Reverted the categories metadata and dropdown wiring to avoid loading and rendering the huge categories list; restored previous `filterMeta` shape (genres and tags only).
+
+
+- **Date**: 2026-02-27
+- **Prompts**:
+	- "why the hell do I have a new promise set timeout in a test? can that be removed?"
+	- "how does this component have a 400 ms debounce?"
+	- "what makes it need a debounce I mean"
+	- "because thing is, if I delete that timeout promise, the test fails"
+	- "is the debouncing necessary?"
+	- "this is the test, not the original component"
+	- "yeah go ahead"
+	- "for some reason, on my website, it keeps compiling, over and over"
+	- "so now, theres NO debouncing, and NO excessive compiling?"
+	- "okay but i mean, is there now? im pretty sure there isnt any timeouts or anything anymore"
+	- "you can remove the timeout"
+	- "okay dont modify any code, just check my entire catalogue"
+	- "is it possible to go through my entire catalogue and check code that can be massively improved?"
+	- "you can remove the debouncing in page.tsx"
+- **Files Modified (this session)**:
+	- [app/catalogue/components/FilterSidebar.tsx](../app/catalogue/components/FilterSidebar.tsx)
+	- [__tests__/catalogue/FilterSidebar.test.tsx](../__tests__/catalogue/FilterSidebar.test.tsx)
+	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
+	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
+- **Summary**: Appended recent interactive prompts and notes related to removing debounces/timeouts, test adjustments, and a quick catalogue audit.
 
