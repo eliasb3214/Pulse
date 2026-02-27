@@ -14,7 +14,7 @@ export async function GET(request: Request) {
     const skip = (page - 1) * limit
 
     const query = (url.searchParams.get('q') ?? '').trim()
-    const sort = (url.searchParams.get('sort') ?? 'price_asc').trim()
+    const sort = (url.searchParams.get('sort') ?? 'relevance').trim()
 
     const genres = readMultiValueParam(url.searchParams, 'genres')
     const categories = readMultiValueParam(url.searchParams, 'categories')
@@ -256,6 +256,9 @@ function readMultiValueParam(searchParams: URLSearchParams, key: string) {
 function resolveOrderBy(sort: string, query: string): Prisma.Enumerable<Prisma.GameOrderByWithRelationInput> {
   if (sort === 'price_asc') {
     return [{ price: 'asc' }, { name: 'asc' }]
+  }
+  if (sort === 'relevance') {
+    return [{ estimatedOwners: 'desc' }, { name: 'asc' } as any]
   }
   if (sort === 'price_desc') {
     return [{ price: 'desc' }, { name: 'asc' }]

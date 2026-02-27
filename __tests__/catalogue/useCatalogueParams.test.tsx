@@ -28,18 +28,18 @@ describe('useCatalogueParams', () => {
   /**
    * Validates that the hook applies sensible default values to the request query string
    * when parameters are missing from the URL.
-   * Expects: page=1, limit=24 (DEFAULT_PAGE_SIZE), sort=price_asc
+   * Expects: page=1, limit=24 (DEFAULT_PAGE_SIZE), sort=relevance
    */
   it('applies default values to request query when params are missing', () => {
     const { result } = renderHook(() => useCatalogueParams())
     const query = new URLSearchParams(result.current.requestQuery)
 
     expect(result.current.currentPage).toBe(1)
-    expect(result.current.currentSort).toBe('price_asc')
+    expect(result.current.currentSort).toBe('relevance')
     expect(result.current.isInfiniteMode).toBe(true)
     expect(query.get('page')).toBe('1')
     expect(query.get('limit')).toBe('24')
-    expect(query.get('sort')).toBe('price_asc')
+    expect(query.get('sort')).toBe('relevance')
   })
 
   /**

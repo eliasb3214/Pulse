@@ -323,7 +323,6 @@ Each entry includes:
 	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
 - **Summary**: Reverted the categories metadata and dropdown wiring to avoid loading and rendering the huge categories list; restored previous `filterMeta` shape (genres and tags only).
 
-
 - **Date**: 2026-02-27
 - **Prompts**:
 	- "why the hell do I have a new promise set timeout in a test? can that be removed?"
@@ -346,4 +345,13 @@ Each entry includes:
 	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
 	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
 - **Summary**: Appended recent interactive prompts and notes related to removing debounces/timeouts, test adjustments, and a quick catalogue audit.
+
+- **Date**: 2026-02-27
+- **Prompt**: "A Game contains an estimated owners. I'd like for you to add a new sort that's called relevance (or better fitting name you can find, just a suggestion), which is based on estimated owners. Make it the default." 
+- **Files Modified**:
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+	- [app/catalogue/constants.ts](../app/catalogue/constants.ts)
+	- [app/catalogue/hooks/useCatalogueParams.ts](../app/catalogue/hooks/useCatalogueParams.ts)
+	- [__tests__/catalogue/useCatalogueParams.test.tsx](../__tests__/catalogue/useCatalogueParams.test.tsx)
+- **Summary**: Added a new `relevance` sort (default) which orders results by `estimatedOwners` descending as a practical fallback; updated UI sort options and client defaults, and adjusted tests to expect the new default. Recommended normalizing `estimatedOwners` to a numeric column for accurate ordering in future.
 

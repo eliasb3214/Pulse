@@ -13,7 +13,7 @@ export function useCatalogueParams() {
   const searchParams = useSearchParams()
 
   const currentPage = Math.max(1, Number.parseInt(searchParams.get('page') ?? '1', 10) || 1)
-  const currentSort = searchParams.get('sort') ?? 'price_asc'
+  const currentSort = searchParams.get('sort') ?? 'relevance'
   const isInfiniteMode = searchParams.get('mode') !== 'pagination'
 
   const requestQuery = useMemo(() => {
@@ -26,7 +26,7 @@ export function useCatalogueParams() {
       params.set('limit', String(DEFAULT_PAGE_SIZE))
     }
     if (!params.get('sort')) {
-      params.set('sort', 'price_asc')
+      params.set('sort', 'relevance')
     }
 
     // Request server-side filter metadata (genres/tags) to enable dropdown options
