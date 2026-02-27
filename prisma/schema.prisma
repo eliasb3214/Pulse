@@ -18,9 +18,9 @@ model Customer {
   id                 String         @id
   createdAt          DateTime       @default(now())
   email              String
-  password           String
   profilePictureMime String?
   profilePictureUrl  String?
+  name               String?
   customLists        CustomerList[]
   customPosts        CustomerPost[]
   likedGames         UserGameLike[]
@@ -127,4 +127,35 @@ model UserGameLike {
   @@unique([customerId, gameId])
   @@index([customerId])
   @@index([gameId])
+}
+
+model Genre {
+  id         Int          @id
+  name       String
+  MovieGenre MovieGenre[]
+}
+
+model Movie {
+  id           Int          @id @default(autoincrement())
+  title        String
+  overview     String?
+  originalLang String?
+  relDate      String?
+  popularity   Float        @default(0)
+  voteCount    Int          @default(0)
+  voteAverage  Float        @default(0)
+  createdAt    DateTime     @default(now())
+  MovieGenre   MovieGenre[]
+
+  @@unique([title, relDate])
+}
+
+model MovieGenre {
+  movieId Int
+  genreId Int
+  Genre   Genre @relation(fields: [genreId], references: [id], onDelete: Cascade)
+  Movie   Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+
+  @@id([movieId, genreId])
+  @@index([genreId])
 }
