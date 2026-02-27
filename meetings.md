@@ -44,3 +44,23 @@
 - Hasani, we factored his question feature code in the same way as discussed Merged tests
 
 - Abdelalim Merged Auth test
+
+## 2/25/2026
+- We discussed the next tasks that we had to do for this sprint.
+- We also discussed what to fix from the previous sprint.
+
+- Elias: improve on the catalogue like showing a dropdown instead of text fields on filter options, etc
+
+- Hasani: find a movie dataset and look into the recommendation system using gemeni
+
+- Abdelalim: add the user to the db after signin in, and show user info on profile page
+
+## 2/27/2026
+- Now that we have the improved catalogue ready and user profile ready, we then discussed how we go about implementing the recommendation and the community page.
+- 
+
+- Elias: fix errors with the catalogue, merge his branch
+
+- Hasani: seeding the db with new movie dataset, work on the recommendation system
+
+- Abdelalim: fixing build errors with the profile and merging the branch
