@@ -40,9 +40,6 @@ describe('FilterSidebar', () => {
       target: { value: 'Indie' },
     })
 
-    // wait for debounce (400ms) plus small buffer
-    await new Promise((r) => setTimeout(r, 450))
-
     expect(onTextChange).toHaveBeenLastCalledWith('genres', 'Indie')
   })
 
