@@ -157,6 +157,45 @@ async function main() {
       console.log(`Movies batch ${Math.floor(i / MOVIE_BATCH_SIZE) + 1}, new so far: ${moviesInserted}`);
     }
     console.log(`Done. Inserted ${moviesInserted} movies total.`);
+
+    // Link movies to genres: populate MovieGenre so each movie has at least one genre. Uses CSV column genre_ids (comma-separated) or genre_id if present; otherwise assigns default genre (Drama, id 18).
+    const genreIdsInDb = new Set((await prisma.genre.findMany({ select: { id: true } })).map((g) => g.id));
+    const defaultGenreId = 18;
+    const moviesByKey = new Map<string, { id: number }>(
+      (await prisma.movie.findMany({ select: { id: true, title: true, relDate: true } })).map((m) => [
+        `${m.title}|${m.relDate ?? ''}`,
+        { id: m.id },
+      ])
+    );
+    const movieGenreRows: { movieId: number; genreId: number }[] = [];
+    for (const row of movieRecords) {
+      const title = row['title']?.trim();
+      const relDate = row['rel_date']?.trim() ?? '';
+      if (!title) continue;
+      const movie = moviesByKey.get(`${title}|${relDate}`);
+      if (!movie) continue;
+      let ids: number[] = [];
+      if (row['genre_ids'] != null && row['genre_ids'] !== '') {
+        ids = row['genre_ids']
+          .split(',')
+          .map((s) => parseIntSafe(s.trim()))
+          .filter((id) => genreIdsInDb.has(id));
+      } else if (row['genre_id'] != null && row['genre_id'] !== '') {
+        const id = parseIntSafe(row['genre_id'].trim());
+        if (genreIdsInDb.has(id)) ids = [id];
+      }
+      if (ids.length === 0) ids = [defaultGenreId];
+      for (const genreId of ids) {
+        movieGenreRows.push({ movieId: movie.id, genreId });
+      }
+    }
+    if (movieGenreRows.length > 0) {
+      const inserted = await prisma.movieGenre.createMany({
+        data: movieGenreRows,
+        skipDuplicates: true,
+      });
+      console.log(`Linked movies to genres: ${inserted.count} MovieGenre rows.`);
+    }
   } else {
     console.log('No data/movies_tmdb_popular.csv found, skipping movies.');
   }

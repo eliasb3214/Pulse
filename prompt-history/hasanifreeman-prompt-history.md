@@ -238,3 +238,25 @@ Each entry includes:
 - **Summary**: Added Vitest tests for posts/[id] GET, PATCH, DELETE. Mocks Prisma and createSasUrl. Covers GET 404/success with signed URL; PATCH invalid description, 404, success; DELETE 404, success.
 - **Rule**: Never overwrite existing entries; always append new entries in order
 
+---
+
+## Movies and genres (schema + seed)
+
+- **Date**: 2026-02-27
+- **Prompt**: "Add Genre, Movie, and MovieGenre to the Prisma schema. Update the seed to load genres from data/genres(1).csv, movies from data/movies_tmdb_popular.csv, and games only if data/games.csv exists. Use skipDuplicates for all. Add short comments above each seed section."
+- **Files Modified**: [prisma/schema.prisma](../prisma/schema.prisma), [prisma/seed.ts](../prisma/seed.ts)
+- **Summary**: Added Genre, Movie, MovieGenre models and seed that loads genres, movies, and conditional games with skipDuplicates and comments above each section.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+- **Date**: 2026-02-27
+- **Prompt**: "Add Genre (id, name), Movie (title, overview, dates, popularity, votes), and MovieGenre (movieId, genreId) to the schema. Use @@unique([title, relDate]) on Movie."
+- **Files Modified**: [prisma/schema.prisma](../prisma/schema.prisma)
+- **Summary**: Added Genre, Movie, MovieGenre to schema with @@unique([title, relDate]) on Movie.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+- **Date**: 2026-02-27
+- **Prompt**: "Update the seed: seed Genre from genres(1).csv, Movie from movies_tmdb_popular.csv, and Game only when games.csv exists. Use skipDuplicates. Add a one-line comment above each section."
+- **Files Modified**: [prisma/seed.ts](../prisma/seed.ts)
+- **Summary**: Seed loads Genre from genres(1).csv, Movie from movies_tmdb_popular.csv, and Game only when games.csv exists; skipDuplicates and section comments.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
