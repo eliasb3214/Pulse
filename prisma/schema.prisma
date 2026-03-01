@@ -38,6 +38,7 @@ model Customer {
   customLists        CustomerList[]
   customPosts        CustomerPost[]
   likedGames         UserGameLike[]
+  doneStartQuiz      Boolean        @default(false)
 }
 
 model CustomerList {
