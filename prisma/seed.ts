@@ -78,17 +78,6 @@ function mapRow(row: Record<string, string>) {
 }
 
 async function main() {
-  await prisma.customer.upsert({
-    where: { id: 'test-customer-id' },
-    create: {
-      id: 'test-customer-id',
-      email: 'test@example.com',
-      password: 'test',
-    },
-    update: {},
-  });
-  console.log('Created test customer: test-customer-id (test@example.com)');
-
   const csvPath = path.join(process.cwd(), 'data', 'games.csv');
   const fileContent = fs.readFileSync(csvPath, 'utf-8');
 

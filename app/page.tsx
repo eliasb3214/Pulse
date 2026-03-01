@@ -1,13 +1,90 @@
 import Link from 'next/link'
-import { getServerSession } from "next-auth";
-import { authConfig } from "@/lib/auth";
+import { getServerSession } from 'next-auth'
+import { authConfig } from '@/lib/auth'
 import type { CSSProperties } from 'react'
+import prisma from '@/lib/prisma'
+import { uploadBlob } from "@/lib/blob";
 
 /**
  * Marketing landing page with session-aware navigation.
  */
 export default async function Home() {
-  const session = await getServerSession(authConfig);
+  const session = await getServerSession(authConfig)
+
+  const email = session?.user?.email
+  if (email) {
+    const existing = await prisma.customer.findFirst({
+      where: { email },
+      select: { id: true, profilePictureUrl: true },
+    })
+
+    if (!existing) {
+      let blobUrl: string | null = null
+      let profilePictureMime: string | null = null
+      const name = session.user?.name?.trim() || email.split('@')[0] || 'User'
+      const imgUrl = session.user?.image ?? null
+      if (imgUrl) {
+        const res = await fetch(imgUrl)
+        if (res.ok) {
+          const buffer = Buffer.from(await res.arrayBuffer())
+          const contentType = res.headers.get("content-type") ?? "image/jpeg"
+          const safeEmail = email.replace(/[^a-zA-Z0-9._-]/g, "_")
+          const extension = contentType === "image/jpeg"
+            ? "jpg"
+            : contentType === "image/png"
+              ? "png"
+              : contentType === "image/webp"
+                ? "webp"
+                : "bin"
+          const blobName = `customers/google/${safeEmail}-${Date.now()}.${extension}`
+          blobUrl = await uploadBlob(buffer, blobName, contentType)
+          profilePictureMime = contentType
+        }
+      }
+      
+      await prisma.customer.create({
+        data: {
+          email,
+          name,
+          profilePictureMime,
+          profilePictureUrl: blobUrl,
+        },
+      })
+    } else {
+      const currentUrl = existing.profilePictureUrl
+      const hasAzureBlobUrl =
+        typeof currentUrl === 'string' &&
+        currentUrl.includes('.blob.core.windows.net/')
+
+      const imgUrl = session.user?.image ?? null
+      if (!hasAzureBlobUrl && imgUrl) {
+        const res = await fetch(imgUrl)
+        if (res.ok) {
+          const buffer = Buffer.from(await res.arrayBuffer())
+          const contentType = res.headers.get('content-type') ?? 'image/jpeg'
+          const safeEmail = email.replace(/[^a-zA-Z0-9._-]/g, '_')
+          const extension = contentType === 'image/jpeg'
+            ? 'jpg'
+            : contentType === 'image/png'
+              ? 'png'
+              : contentType === 'image/webp'
+                ? 'webp'
+                : 'bin'
+          const blobName = `customers/google/${safeEmail}-${Date.now()}.${extension}`
+          const blobUrl = await uploadBlob(buffer, blobName, contentType)
+
+          await prisma.customer.update({
+            where: { id: existing.id },
+            data: {
+              profilePictureUrl: blobUrl,
+              profilePictureMime: contentType,
+            },
+          })
+        }
+      }
+    }
+  }
+
   return (
     <main
       style={{
@@ -46,11 +123,7 @@ export default async function Home() {
         </div>
 
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-          <Link href="/profile" style={linkResetStyle}>
-            <button type="button" style={solidButtonStyle}>
-              Profile
-            </button>
-          </Link>
+          
           {!session ? (
             <>
               <Link href="/signin" style={linkResetStyle}>
@@ -66,6 +139,12 @@ export default async function Home() {
             </>
           ) : (
             <>
+              <h3>Hi {session.user?.name?.split(" ")[0]}</h3>
+              <Link href="/profile" style={linkResetStyle}>
+                <button type="button" style={solidButtonStyle}>
+                  Profile
+                </button>
+              </Link>
               <Link href="/logout" style={linkResetStyle}>
                 <button type="button" style={solidButtonStyle}>
                   Logout

@@ -58,3 +58,11 @@ Each entry includes:
 	- app/logout/page.tsx
 	- app/page.tsx
 	**Summary:** Added a condition for displaying the Sign In and Log In links based on the session object.
+
+- **Date:** February 27, 2026
+	**Prompt:** "so far, the image in the profile works, since i hardcoded the previous image into my user in the db and it appeared. This means that the issue is in the way that im creating the blob url and storing it in the blob storage. Can you tell me if there is an issue with the url or how im formatting it"
+	**Files Modified:**
+	- prompt-history/Abdel-prompt-history.md
+	- app/lib/blob.ts
+	- app/page.tsx
+	**Summary:** Corrected the blobUrl formatting and uploading of the blob image in the blob storage.
