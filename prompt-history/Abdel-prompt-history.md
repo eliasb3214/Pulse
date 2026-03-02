@@ -66,3 +66,10 @@ Each entry includes:
 	- app/lib/blob.ts
 	- app/page.tsx
 	**Summary:** Corrected the blobUrl formatting and uploading of the blob image in the blob storage.
+
+- **Date:** March 2, 2026
+	**Prompt:** "can you add a condition in this nav component so that the nav bar will show all the Link buttons like it does right now, except the curentPage route. also, if the session exists, display all the routes except currentPage and the "/profile" and "logout". If the session does not exist, display all except currentPage and "/signin". also dont deal with css, just deal with the Links and the correct loop logic"
+	**Files Modified:**
+	- prompt-history/Abdel-prompt-history.md
+	- app/components/NavBar.tsx
+	**Summary:** Updated the NavBar to use a single routes loop and apply the filtering rules (no CSS changes).

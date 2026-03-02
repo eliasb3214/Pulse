@@ -3,8 +3,7 @@ import { redirect } from "next/navigation";
 import { authConfig } from "@/lib/auth";
 import prisma from '@/lib/prisma'
 import Link from "next/link";
-
-
+import NavBar from "../components/NavBar"
 
 export default async function Page() {
   const session = await getServerSession(authConfig);
@@ -12,6 +11,7 @@ export default async function Page() {
   if (!session) {
     return (
     <>
+      <NavBar session={session !== null} currentPage="/startQuiz"/>
       <h1 style={{ fontSize: 32, marginBottom: 16 }}>Start Quiz</h1>
           <p style={{ opacity: 0.85, fontSize: 18 }}>
             Customer not found. Sign in to start the Quiz.
@@ -33,9 +33,12 @@ export default async function Page() {
   
   if (!customer.doneStartQuiz) {
     return (
-      <Link href="/signin" style={{ display: 'inline-block', marginTop: 24 }}>
-        <span style={{ color: '#58d6ff', fontWeight: 600 }}>Sign gggin →</span>
-      </Link>
+      <>
+        <NavBar session={session !== null} currentPage="/startQuiz"/>
+        <Link href="/signin" style={{ display: 'inline-block', marginTop: 24 }}>
+            <span style={{ color: '#58d6ff', fontWeight: 600 }}>Sign gggin →</span>
+        </Link>
+      </>
     );
   }
 
