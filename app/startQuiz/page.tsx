@@ -8,38 +8,40 @@ import NavBar from "../components/NavBar"
 export default async function Page() {
   const session = await getServerSession(authConfig);
 
-  if (!session) {
-    return (
-    <>
-      <NavBar session={session !== null} currentPage="/startQuiz"/>
-      <h1 style={{ fontSize: 32, marginBottom: 16 }}>Start Quiz</h1>
-          <p style={{ opacity: 0.85, fontSize: 18 }}>
-            Customer not found. Sign in to start the Quiz.
-          </p>
-      <Link href="/signin" style={{ display: 'inline-block', marginTop: 24 }}>
-        <span style={{ color: '#58d6ff', fontWeight: 600 }}>Sign in →</span>
-      </Link>
-      </>
-    );
-  }
-
   const email = session?.user?.email;
 
-  const customer = await prisma.customer.findFirst({
-    where: { email },
-    select: { doneStartQuiz: true },
-  });
-
+    const customer = await prisma.customer.findFirst({
+        where: { email },
+        select: { doneStartQuiz: true },
+    });
   
-  if (!customer.doneStartQuiz) {
     return (
-      <>
+    <>
         <NavBar session={session !== null} currentPage="/startQuiz"/>
-        <Link href="/signin" style={{ display: 'inline-block', marginTop: 24 }}>
-            <span style={{ color: '#58d6ff', fontWeight: 600 }}>Sign gggin →</span>
-        </Link>
-      </>
+        <h1 style={{ fontSize: 32, marginBottom: 16 }}>Start Quiz</h1>
+        { !session ? (
+        <>
+            <p style={{ opacity: 0.85, fontSize: 18 }}>
+                Sign in to start the Quiz.
+            </p>
+            <Link href="/signin" style={{ display: 'inline-block', marginTop: 24 }}>
+                <span style={{ color: '#58d6ff', fontWeight: 600 }}>Sign in →</span>
+            </Link>
+        </>
+        ) : customer.doneStartQuiz ? (
+            <>
+            <p style={{ opacity: 0.85, fontSize: 18 }}>
+                You have already completed the Start Quiz.
+            </p>
+            <Link href="/" style={{ display: 'inline-block', marginTop: 24 }}>
+                <span style={{ color: '#58d6ff', fontWeight: 600 }}>Home →</span>
+            </Link>
+            </>
+        ) : (
+            <>
+                
+            </>
+        )}
+    </>
     );
-  }
-
 }
