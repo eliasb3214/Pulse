@@ -1,9 +1,9 @@
 import { getServerSession } from "next-auth";
-import { redirect } from "next/navigation";
 import { authConfig } from "@/lib/auth";
 import prisma from '@/lib/prisma'
 import Link from "next/link";
 import NavBar from "../components/NavBar"
+import StartQuizClient from "./StartQuizClient";
 
 export default async function Page() {
   const session = await getServerSession(authConfig);
@@ -28,7 +28,7 @@ export default async function Page() {
                 <span style={{ color: '#58d6ff', fontWeight: 600 }}>Sign in →</span>
             </Link>
         </>
-        ) : customer.doneStartQuiz ? (
+        ) : customer?.doneStartQuiz ? (
             <>
             <p style={{ opacity: 0.85, fontSize: 18 }}>
                 You have already completed the Start Quiz.
@@ -39,7 +39,7 @@ export default async function Page() {
             </>
         ) : (
             <>
-                
+                <StartQuizClient />
             </>
         )}
     </>
@@ -47,10 +47,10 @@ export default async function Page() {
 }
 /** 
 Question 1 : Which release era do you mostly want to play?
-Brand new (last 1–2 years)
-Modern (last 3–6 years)
-Classics (7–15 years ago)
-Retro/older (15+ years)
+Brand new (last 1–3 years)
+Modern (last 4–8 years)
+Classics (9–15 years ago)
+Retro/older (16+ years)
 
 QUestion 2 : What price range are you most comfortable with?
 Free‑to‑play
@@ -62,11 +62,8 @@ Any price is fine
 QUeston 3 : Pick the genres you’re most interested in right now (choose one for MC, or convert to multi-select later):
 Action / Adventure
 RPG
-Shooter
 Strategy
 Simulation
-Puzzle / Casual
-Horror
 
 
 Question 4 : Do you prefer single-player or multiplayer?
@@ -86,7 +83,7 @@ Question 6 : Is there a publisher in this list that interests you?
 - Rockstar Games
 - Valve
 - Electronic Arts
-- 
+- I dont know any of them
 
 
 

@@ -73,3 +73,18 @@ Each entry includes:
 	- prompt-history/Abdel-prompt-history.md
 	- app/components/NavBar.tsx
 	**Summary:** Updated the NavBar to use a single routes loop and apply the filtering rules (no CSS changes).
+
+- **Date:** March 3, 2026
+	**Prompt:** "Question 1 : Which release era do you mostly want to play? ... can you add these question in the 3rd else block in the jsx session condition, and make sure the questions are multiple choice but single select aswell"
+	**Files Modified:**
+	- prompt-history/Abdel-prompt-history.md
+	- app/startQuiz/page.tsx
+	**Summary:** Added 6 starter quiz questions as single-select radio groups in the signed-in "not doneStartQuiz" JSX branch.
+
+- **Date:** March 3, 2026
+	**Prompt:** "can you add a button in the quiz page that is unclickable if all the questions are not answered and make sure the button is clickable only when all questions have been answered"
+	**Files Modified:**
+	- prompt-history/Abdel-prompt-history.md
+	- app/startQuiz/page.tsx
+	- app/startQuiz/StartQuizClient.tsx
+	**Summary:** Moved the “is every question answered?” logic into a Client Component that tracks selected radio values in React state (no DOM access needed).
