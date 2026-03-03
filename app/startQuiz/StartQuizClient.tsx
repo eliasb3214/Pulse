@@ -82,27 +82,57 @@ export default function StartQuizClient() {
 
   return (
     <>
-      <div style={{ display: 'grid', gap: 18, marginTop: 12, maxWidth: 720 }}>
+      <div
+        style={{
+          display: 'grid',
+          gap: 16,
+          maxWidth: 820,
+          borderRadius: 16,
+          border: '1px solid rgba(255, 255, 255, 0.12)',
+          background: 'rgba(255, 255, 255, 0.03)',
+          padding: 20,
+        }}
+      >
         {questions.map((q) => (
           <fieldset
             key={q.key}
             style={{
-              border: '1px solid rgba(255,255,255,0.12)',
+              border: '1px solid rgba(255, 255, 255, 0.12)',
               borderRadius: 12,
               padding: 16,
+              margin: 0,
+              background: 'rgba(255, 255, 255, 0.03)',
             }}
           >
-            <legend style={{ padding: '0 8px', fontWeight: 600 }}>{q.title}</legend>
+            <legend style={{ padding: '0 8px', fontWeight: 700, opacity: 0.95 }}>{q.title}</legend>
             {q.options.map((opt) => (
-              <label key={opt.value} style={{ display: 'block', marginTop: 10 }}>
+              <label
+                key={opt.value}
+                style={{
+                  display: 'flex',
+                  gap: 10,
+                  alignItems: 'center',
+                  marginTop: 10,
+                  padding: '8px 10px',
+                  borderRadius: 10,
+                  border:
+                    answers[q.key] === opt.value
+                      ? '1px solid rgba(141, 84, 255, 0.7)'
+                      : '1px solid rgba(255, 255, 255, 0.1)',
+                  background:
+                    answers[q.key] === opt.value ? 'rgba(141, 84, 255, 0.15)' : 'transparent',
+                  cursor: 'pointer',
+                }}
+              >
                 <input
                   type="radio"
                   name={q.key}
                   value={opt.value}
                   checked={answers[q.key] === opt.value}
                   onChange={() => setAnswers((prev) => ({ ...prev, [q.key]: opt.value }))}
+                  style={{ width: 18, height: 18, accentColor: '#8d54ff' }}
                 />{' '}
-                {opt.label}
+                <span style={{ opacity: 0.95 }}>{opt.label}</span>
               </label>
             ))}
           </fieldset>
@@ -115,11 +145,19 @@ export default function StartQuizClient() {
         aria-disabled={!allAnswered}
         style={{
           marginTop: 16,
+          padding: '12px 18px',
+          borderRadius: 12,
+          border: 'none',
+          background: 'linear-gradient(135deg, #8d54ff, #58d6ff)',
+          color: '#0f091d',
+          fontWeight: 800,
+          boxShadow: '0 8px 20px rgba(88, 214, 255, 0.25)',
           opacity: allAnswered ? 1 : 0.55,
           cursor: allAnswered ? 'pointer' : 'not-allowed',
+          width: 'fit-content',
         }}
       >
-        <h3>Submit</h3>
+        Submit
       </button>
     </>
   )

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { redirect } from "next/navigation";
 import { getServerSession } from 'next-auth'
 import { authConfig } from '@/lib/auth'
 import type { CSSProperties } from 'react'
@@ -13,6 +14,13 @@ export default async function Home() {
 
   const email = session?.user?.email
   if (email) {
+    const customer = await prisma.customer.findFirst({
+    where: { email },
+    select: { doneStartQuiz: true },
+  });
+
+  if (!customer?.doneStartQuiz)
+    redirect("/startQuiz");
     const existing = await prisma.customer.findFirst({
       where: { email },
       select: { id: true, profilePictureUrl: true },
