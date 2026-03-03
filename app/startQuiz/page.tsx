@@ -45,3 +45,49 @@ export default async function Page() {
     </>
     );
 }
+/** 
+Question 1 : Which release era do you mostly want to play?
+Brand new (last 1–2 years)
+Modern (last 3–6 years)
+Classics (7–15 years ago)
+Retro/older (15+ years)
+
+QUestion 2 : What price range are you most comfortable with?
+Free‑to‑play
+Under $10
+$10–$30
+$30–$60
+Any price is fine
+
+QUeston 3 : Pick the genres you’re most interested in right now (choose one for MC, or convert to multi-select later):
+Action / Adventure
+RPG
+Shooter
+Strategy
+Simulation
+Puzzle / Casual
+Horror
+
+
+Question 4 : Do you prefer single-player or multiplayer?
+Single-player
+Co-op
+Competitive multiplayer
+Any
+
+Question 5 : How important is “latest and trending” to you?
+Very important
+Somewhat important
+Not important
+I actively prefer older games
+
+Question 6 : Is there a publisher in this list that interests you?
+- Ubisoft
+- Rockstar Games
+- Valve
+- Electronic Arts
+- 
+
+
+
+*/
