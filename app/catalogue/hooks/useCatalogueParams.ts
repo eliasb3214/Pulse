@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation'
 
 import { DEFAULT_PAGE_SIZE } from '../constants'
 
+const MAX_SEARCH_LENGTH = 200
+
 /**
  * Manages catalogue URL query params (pagination, sorting, filters) and helpers to update them.
  */
@@ -39,7 +41,9 @@ export function useCatalogueParams() {
     const nextParams = new URLSearchParams(searchParams.toString())
 
     if (value && value.trim().length > 0) {
-      nextParams.set(key, value)
+      // Enforce search query length limit
+      const limitedValue = key === 'q' && value.length > MAX_SEARCH_LENGTH ? value.slice(0, MAX_SEARCH_LENGTH) : value
+      nextParams.set(key, limitedValue)
     } else {
       nextParams.delete(key)
     }

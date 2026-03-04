@@ -384,3 +384,10 @@ I'm wondering, with how AI ask currently works, is it possible to add a button f
 	- [__tests__/catalogue/FilterSidebar.test.tsx](../__tests__/catalogue/FilterSidebar.test.tsx)
 - **Summary**: Added numeric validation for min/max price inputs to reject any non-numeric characters except one decimal point with up to 2 decimals. Invalid input is silently ignored (onChange not triggered). Added test coverage to ensure invalid characters are rejected.
 
+- **Date**: 2026-03-04
+- **Prompt**: "Website crashes when the search param is too long. When I search for a name that is too big, and then reload the page it fails to get it. Fix this. There should be a limit to the number of characters a search param can have. Both on the client side and on the server side."
+- **Files Modified**:
+	- [app/catalogue/hooks/useCatalogueParams.ts](../app/catalogue/hooks/useCatalogueParams.ts)
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+- **Summary**: Added 200-character limit on search queries (`MAX_SEARCH_LENGTH`) enforced on both client-side (truncate in `updateParam` before updating URL) and server-side (truncate in GET route) to prevent URL overflow and database crashes on page reload.
+

@@ -3,6 +3,8 @@ import { Prisma } from '@prisma/client'
 
 import prisma from '../../../lib/prisma'
 
+const MAX_SEARCH_LENGTH = 200
+
 /**
  * Returns paginated catalogue games with search, sorting, and filters.
  */
@@ -13,7 +15,11 @@ export async function GET(request: Request) {
     const limit = clamp(parsePositiveInt(url.searchParams.get('limit'), 24), 1, 60)
     const skip = (page - 1) * limit
 
-    const query = (url.searchParams.get('q') ?? '').trim()
+    let query = (url.searchParams.get('q') ?? '').trim()
+    // Enforce search query length limit to prevent database issues
+    if (query.length > MAX_SEARCH_LENGTH) {
+      query = query.slice(0, MAX_SEARCH_LENGTH)
+    }
     const sort = (url.searchParams.get('sort') ?? 'relevance').trim()
 
     const genres = readMultiValueParam(url.searchParams, 'genres')
