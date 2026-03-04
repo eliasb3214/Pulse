@@ -5,6 +5,7 @@
  * and displays questions with submit/score flow. Styled to match app theme.
  */
 import Link from 'next/link'
+import { Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import { useEffect, useRef } from 'react'
@@ -13,7 +14,7 @@ import { QuizGameSelector } from './QuizGameSelector'
 import { QuizQuestions } from './QuizQuestions'
 import { linkResetStyle, solidButtonStyle } from './quizStyles'
 
-export default function QuizPage() {
+function QuizContent() {
   const searchParams = useSearchParams()
   const { data: session, status } = useSession()
   const gameIdParam = searchParams.get('gameId')
@@ -175,5 +176,13 @@ export default function QuizPage() {
         )}
       </section>
     </main>
+  )
+}
+
+export default function QuizPage() {
+  return (
+    <Suspense fallback={<div style={{ padding: 32, textAlign: 'center', color: '#f5f2ff' }}>Loading quiz...</div>}>
+      <QuizContent />
+    </Suspense>
   )
 }
