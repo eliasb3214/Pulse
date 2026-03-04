@@ -3,6 +3,7 @@
 import { DEFAULT_PAGE_SIZE, SORT_OPTIONS } from '../constants'
 import { modeToggleButtonStyle } from '../styles'
 import type { CatalogueGame, GamesResponse } from '../types'
+import { useMemo, useState, useEffect } from 'react'
 import { CatalogueSkeletonGrid } from './CatalogueSkeletonGrid'
 import { GameCard } from './GameCard'
 import { Pagination } from './Pagination'
@@ -21,6 +22,8 @@ type CatalogueResultsPanelProps = {
   onPrevious: () => void
   onNext: () => void
   setSentinelNode: (node: HTMLDivElement | null) => void
+  searchParams?: URLSearchParams | null
+  updateParam?: (key: string, value?: string | undefined, resetPage?: boolean) => void
 }
 
 /**
@@ -40,19 +43,87 @@ export function CatalogueResultsPanel({
   onPrevious,
   onNext,
   setSentinelNode,
+  searchParams,
+  updateParam,
 }: CatalogueResultsPanelProps) {
+  const [shuffledSeed, setShuffledSeed] = useState<number | null>(null)
+
+  // Ensure we have a seed when sort mode is 'shuffle'. Persist seed in URL so shuffle is repeatable.
+  // Use an effect to avoid calling `updateParam` (router.replace) during render.
+  useEffect(() => {
+    if (currentSort !== 'shuffle') return
+    const existing = searchParams?.get('shuffle')
+    if (existing) {
+      setShuffledSeed(Number(existing))
+      return
+    }
+    const seed = Date.now()
+    setShuffledSeed(seed)
+    if (updateParam) updateParam('shuffle', String(seed))
+  }, [currentSort, searchParams, updateParam])
+
+  // If user switches away from shuffle, clear the seed and remove shuffle param from URL.
+  useEffect(() => {
+    if (currentSort === 'shuffle') return
+    if (shuffledSeed != null) setShuffledSeed(null)
+    if (searchParams?.get('shuffle') && updateParam) {
+      updateParam('shuffle', undefined)
+    }
+  }, [currentSort, searchParams, updateParam, shuffledSeed])
+
+  const displayCards = useMemo(() => {
+    const list = [...cards]
+    const shuffleRequested = currentSort === 'shuffle'
+    if (!shuffleRequested) return list
+    const seed = shuffledSeed ?? Number(searchParams?.get('shuffle') ?? Date.now())
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(((seed + i) * 9301) % (i + 1))
+      ;[list[i], list[j]] = [list[j], list[i]]
+    }
+    return list
+  }, [cards, currentSort, searchParams, shuffledSeed])
   return (
     <div style={{ display: 'grid', gap: 16 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
         <div style={{ display: 'grid', gap: 4 }}>
-          <h2 style={{ margin: 0, fontSize: 28 }}>Catalogue</h2>
-          <p style={{ margin: 0, opacity: 0.75 }}>
-            {isLoading
-              ? 'Loading games...'
-              : error
-                ? 'Failed to load catalogue.'
-                : `Showing page ${gamesState.page} of ${gamesState.totalPages} · ${gamesState.totalCount.toLocaleString()} results`}
-          </p>
+              <h2 style={{ margin: 0, fontSize: 28 }}>Catalogue</h2>
+              <div style={{ display: 'flex', gap: 12, alignItems: 'baseline' }} />
+              <p style={{ margin: 0, opacity: 0.75, fontSize: 14 }}>
+                {isLoading
+                  ? 'Loading games...'
+                  : error
+                    ? 'Failed to load catalogue.'
+                    : `Showing ${gamesState.totalCount.toLocaleString()} results matching your filters`}
+              </p>
+
+              {/* Active filter chips */}
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {['q', 'genres', 'categories', 'tags', 'excludeTags', 'minPrice', 'maxPrice'].map((key) => {
+                  const value = searchParams?.get(key)
+                  if (!value) return null
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      className="pulse-button"
+                      onClick={() => updateParam && updateParam(key, undefined)}
+                      style={{ padding: '6px 8px', borderRadius: 999, fontSize: 13 }}
+                    >
+                      <strong style={{ marginRight: 6 }}>{key}</strong>: {value}
+                    </button>
+                  )
+                })}
+                {['windows', 'mac', 'linux', 'discountOnly'].map((b) => {
+                  if (searchParams?.get(b) === 'true') {
+                    return (
+                      <button key={b} type="button" className="pulse-button" onClick={() => updateParam && updateParam(b, undefined)} style={{ padding: '6px 8px', borderRadius: 999, fontSize: 13 }}>
+                        {b}
+                      </button>
+                    )
+                  }
+                  return null
+                })}
+              </div>
         </div>
 
         <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -78,11 +149,11 @@ export function CatalogueResultsPanel({
       ) : hasNoResults ? (
         <div className="panel-box">No games matched your filters.</div>
       ) : (
-        <div className="catalogue-grid">
-          {cards.map((game) => (
+          <div className="catalogue-grid">
+          {displayCards.map((game) => (
             <GameCard key={game.id} game={game} />
           ))}
-        </div>
+          </div>
       )}
 
       {isInfiniteMode ? (

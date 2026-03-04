@@ -12,7 +12,6 @@ Each entry includes:
 - **Rule**: Never overwrite existing entries; always append new entries in order
 
 ---
-
 ## Entries
 
 - **Date**: 2026-02-13
@@ -200,3 +199,151 @@ Each entry includes:
 	- [__tests__/catalogue/FilterSidebar.test.tsx](__tests__/catalogue/FilterSidebar.test.tsx)
 	- [__tests__/catalogue/CatalogueResultsPanel.test.tsx](__tests__/catalogue/CatalogueResultsPanel.test.tsx)
 - **Summary**: Added comprehensive JSDoc comments and inline documentation to all test files. Each file header describes the component/hook being tested. Each test includes a detailed comment explaining what behavior is validated, why it matters, and what the expected outcome is.
+
+- **Date**: 2026-02-25
+- **Prompt**: "something i notice is that you used queryRaw... but we have prisma for a reason, don't we? so why do these long queries..."
+- **Files Modified**:
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
+- **Summary**: Requested replacing raw SQL ($queryRaw) usage with Prisma Client queries to leverage type-safety and avoid long raw SQL in the API route.
+
+- **Date**: 2026-02-25
+- **Prompt**: "you can replace now"
+- **Files Modified**:
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+- **Summary**: Approved the change; asked to proceed replacing raw SQL with Prisma queries.
+
+- **Date**: 2026-02-25
+- **Prompt**: "No, I'd like to understand the changes you made for this file"
+- **Files Modified**:
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+- **Summary**: Asked for a concise explanation of the modifications applied to the games API route.
+
+- **Date**: 2026-02-25
+- **Prompt**: "so basically from what I'm seeing, all you did was remove any instance in the file where we were putting raw sql queries"
+- **Files Modified**:
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+- **Summary**: Confirmed the nature of the change; assistant validated and expanded on improvements and fallbacks added.
+
+- **Date**: 2026-02-25
+- **Prompt**: "why is useCatalogueGames, I have an abortController? is this necessary?"
+- **Files Modified**:
+	- [app/catalogue/hooks/useCatalogueGames.ts](../app/catalogue/hooks/useCatalogueGames.ts)
+- **Summary**: Asked about the AbortController usage in the `useCatalogueGames` hook; assistant explained purpose (cancellation on unmount, avoid race conditions) and alternatives (React Query/SWR, isMounted flag, debouncing).
+
+- **Date**: 2026-02-25
+- **Prompt**: "what the hell is this\n\n⨯ Unable to acquire lock at C:\\Users\\2134380\\Desktop\\pulse\\.next\\dev\\lock, is another instance of next dev running?"
+- **Files Modified**:
+	- None
+- **Summary**: Reported Next.js dev server lock error; assistant provided steps to identify and kill the process or remove the lock file and restart the dev server. 
+
+- **Date**: 2026-02-25
+- **Prompt**: "Improve the existing /api/games catalogue in the Next.js + TypeScript + Prisma app without removing current features by adding support for an excludeTags query parameter using Prisma NOT conditions, enhancing the q search to match case-insensitively against name, description, and related tags, expanding the sort parameter to include highest_rated (rating desc + reviewCount desc), most_reviewed, hidden_gems (rating desc + reviewCount asc), and recently_updated, and returning an extended response shape that includes games, total, and optional filterMeta counts (genres and tags) computed dynamically based on active filters; on the frontend, sync all filters with URL query parameters using useSearchParams and useRouter, add removable filter chips above results, implement debounced search (300–500ms), show a “Showing X results matching…” summary, add a “Shuffle Results” button that preserves filters, and enhance game cards to display top 3 tags, rating, and a short description on hover so the catalogue feels faster, more powerful, and more transparent than Steam without introducing a recommendation engine. (See <attachments> above for file contents. You may not need to search or read the file again.)"
+- **Files Modified**:
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+	- [app/catalogue/types.ts](../app/catalogue/types.ts)
+	- [app/catalogue/components/GameCard.tsx](../app/catalogue/components/GameCard.tsx)
+	- [app/catalogue/components/FilterSidebar.tsx](../app/catalogue/components/FilterSidebar.tsx)
+	- [app/catalogue/components/CatalogueResultsPanel.tsx](../app/catalogue/components/CatalogueResultsPanel.tsx)
+	- [app/catalogue/hooks/useCatalogueGames.ts](../app/catalogue/hooks/useCatalogueGames.ts)
+	- [app/catalogue/hooks/useCatalogueParams.ts](../app/catalogue/hooks/useCatalogueParams.ts)
+	- [__tests__/api/games/games.test.ts](../__tests__/api/games/games.test.ts)
+	- [__tests__/catalogue/FilterSidebar.test.tsx](../__tests__/catalogue/FilterSidebar.test.tsx)
+	
+- **Summary**: Request to enhance catalogue backend and frontend: add `excludeTags` support (Prisma NOT), expand `q` search to include tags and description, add new sorts (highest_rated, most_reviewed, hidden_gems, recently_updated), extend API response (`games`, `total`, optional `filterMeta` counts), and improve frontend UX by syncing filters to URL, adding removable chips, debounced search, results summary, shuffle button, and enriched game cards (top tags, rating, hover description). 
+
+- **Date**: 2026-02-25
+- **Prompt**: "convert shuffle into a sort mode (See <attachments> above for file contents. You may not need to search or read the file again.)"
+- **Files Modified**:
+	- [app/catalogue/constants.ts](../app/catalogue/constants.ts)
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+	- [app/catalogue/components/CatalogueResultsPanel.tsx](../app/catalogue/components/CatalogueResultsPanel.tsx)
+- **Summary**: Converted shuffle into a supported `sort` option: added `shuffle` to UI sort options, accepted `sort=shuffle` server-side with a stable fallback ordering, and implemented client-side deterministic shuffling using a URL-persisted seed.
+
+- **Date**: 2026-02-25
+- **Prompt**: "I found this error\n\nConsole Error\nCannot update a component (`Router`) while rendering a different component (`CatalogueResultsPanel`). To locate the bad setState() call inside `CatalogueResultsPanel`, follow the stack trace as described in https://react.dev/link/setstate-in-render\n\napp/catalogue/hooks/useCatalogueParams.ts (48:12) @ updateParam\n\n  46 |     }\n  47 |\n> 48 |     router.replace(`/catalogue?${nextParams.toString()}`, { scroll: false })\n     |            ^\n  49 |   }\n  50 |\n  51 |   const updateBooleanParam = (key: string, enabled: boolean) => {\n\n\n    Also, remove the shuffle button, since it's useless now (See <attachments> above for file contents. You may not need to search or read the file again.)"
+- **Files Modified**:
+	- [app/catalogue/components/CatalogueResultsPanel.tsx](../app/catalogue/components/CatalogueResultsPanel.tsx)
+- **Summary**: Addressed the setState-in-render error by moving shuffle seed initialization into a `useEffect` (avoids calling `updateParam` during render) and removed the Shuffle Results button from the UI.
+
+- **Date**: 2026-02-25
+- **Prompt**: "there's a problem where shuffle is kept despite changing to another sort mode (See <attachments> above for file contents. You may not need to search or read the file again.)"
+- **Files Modified**:
+	- [app/catalogue/components/CatalogueResultsPanel.tsx](../app/catalogue/components/CatalogueResultsPanel.tsx)
+- **Summary**: Fixed shuffle persistence bug: the UI now only shuffles when `sort=shuffle`, and switching to any other sort clears the shuffle seed and removes the `shuffle` query parameter so results no longer remain shuffled unintentionally.
+
+---
+
+- **Date**: 2026-02-25
+- **Prompt**: "add dropdowns to filters"
+- **Files Modified**:
+	- [app/catalogue/components/FilterSidebar.tsx](../app/catalogue/components/FilterSidebar.tsx)
+	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
+	- [__tests__/catalogue/FilterSidebar.test.tsx](../__tests__/catalogue/FilterSidebar.test.tsx)
+- **Summary**: Added optional dropdown support for genres/categories/tags in the filter sidebar with a fallback to the existing debounced text inputs when no options are supplied.
+
+- **Date**: 2026-02-25
+- **Prompt**: "I don't see dropdowns at all for each filter"
+- **Files Modified**:
+	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
+	- [app/catalogue/hooks/useCatalogueParams.ts](../app/catalogue/hooks/useCatalogueParams.ts)
+- **Summary**: Wired server-provided `filterMeta` into the catalogue page and passed `genres`/`tags` options down to `FilterSidebar`. Also added `filterMeta=true` to the request query to fetch metadata.
+
+- **Date**: 2026-02-25
+- **Prompt**: "some problems\n\nthe user should be able to type in genre or tag, but see the dropdown at the same time. Also, the style should be kept in line with the style of the website, like how the sort has matching style (See <attachments> above for file contents. You may not need to search or read the file again.)"
+- **Files Modified**:
+	- [app/catalogue/components/FilterSidebar.tsx](../app/catalogue/components/FilterSidebar.tsx)
+- **Summary**: Replaced plain selects with a `ComboInput` control (input + dropdown) for `genres` and `tags` so users can type freely while also selecting from server-provided options. Preserved debounced URL updates.
+
+- **Date**: 2026-02-25
+- **Prompt**: "wow that's better, now make the style match the site, it shouldn't be white (See <attachments> above for file contents. You may not need to search or read the file again.)"
+- **Files Modified**:
+	- [app/catalogue/components/FilterSidebar.tsx](../app/catalogue/components/FilterSidebar.tsx)
+- **Summary**: Updated `ComboInput` styling to match the site's dark theme (background, border, hover, and focus states) so the control visually aligns with `.catalogue-select` and other catalogue UI elements.
+
+- **Date**: 2026-02-25
+- **Prompt**: "still looks white, well at first it matches the style, then turns white again (See <attachments> above for file contents. You may not need to search or read the file again.)"
+- **Files Modified**:
+	- [app/catalogue/components/FilterSidebar.tsx](../app/catalogue/components/FilterSidebar.tsx)
+- **Summary**: Fixed input flash by setting explicit dark `background`, `color`, and `border` styles on the combo input element to prevent it from rendering white due to browser/UA defaults or autofill behaviors.
+
+- **Date**: 2026-02-25
+- **Prompt**: "great, looks good, can we do the same for Categories (See <attachments> above for file contents. You may not need to search or read the file again.)"
+- **Files Modified**:
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+	- [app/catalogue/types.ts](../app/catalogue/types.ts)
+	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
+- **Summary**: Added `categories` to the `filterMeta` computation on the server, extended the `GamesResponse` type with `categories` metadata, and passed `categories` options into `FilterSidebar` so categories would also show as a combo control.
+
+- **Date**: 2026-02-25
+- **Prompt**: "wooooow holy crap there are so many categories it makes it lag, revert the categories change (See <attachments> above for file contents. You may not need to search or read the file again.)"
+- **Files Modified**:
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+	- [app/catalogue/types.ts](../app/catalogue/types.ts)
+	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
+- **Summary**: Reverted the categories metadata and dropdown wiring to avoid loading and rendering the huge categories list; restored previous `filterMeta` shape (genres and tags only).
+
+
+- **Date**: 2026-02-27
+- **Prompts**:
+	- "why the hell do I have a new promise set timeout in a test? can that be removed?"
+	- "how does this component have a 400 ms debounce?"
+	- "what makes it need a debounce I mean"
+	- "because thing is, if I delete that timeout promise, the test fails"
+	- "is the debouncing necessary?"
+	- "this is the test, not the original component"
+	- "yeah go ahead"
+	- "for some reason, on my website, it keeps compiling, over and over"
+	- "so now, theres NO debouncing, and NO excessive compiling?"
+	- "okay but i mean, is there now? im pretty sure there isnt any timeouts or anything anymore"
+	- "you can remove the timeout"
+	- "okay dont modify any code, just check my entire catalogue"
+	- "is it possible to go through my entire catalogue and check code that can be massively improved?"
+	- "you can remove the debouncing in page.tsx"
+- **Files Modified (this session)**:
+	- [app/catalogue/components/FilterSidebar.tsx](../app/catalogue/components/FilterSidebar.tsx)
+	- [__tests__/catalogue/FilterSidebar.test.tsx](../__tests__/catalogue/FilterSidebar.test.tsx)
+	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
+	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
+- **Summary**: Appended recent interactive prompts and notes related to removing debounces/timeouts, test adjustments, and a quick catalogue audit.
+
