@@ -146,7 +146,8 @@ model Movie {
   voteCount    Int          @default(0)
   voteAverage  Float        @default(0)
   createdAt    DateTime     @default(now())
-  movieGenres  MovieGenre[]
+  posterPath   String?
+  MovieGenre   MovieGenre[]
 
   @@unique([title, relDate])
 }
