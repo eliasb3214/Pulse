@@ -22,6 +22,48 @@ export function parseStorageCredentials(connectionString: string) {
   return { accountName: accountNameMatch[1], accountKey: accountKeyMatch[1] };
 }
 
+function safeDecodeURIComponent(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+function parseBlobUrl(blobUrl: string): {
+  containerName: string;
+  blobName: string;
+  baseUrl: string;
+} | null {
+  try {
+    const url = new URL(blobUrl);
+
+    const pathname = url.pathname.startsWith("/")
+      ? url.pathname.slice(1)
+      : url.pathname;
+    const firstSlashIndex = pathname.indexOf("/");
+    if (firstSlashIndex === -1) return null;
+
+    const containerName = pathname.slice(0, firstSlashIndex);
+    const blobNameEncoded = pathname.slice(firstSlashIndex + 1);
+    if (!containerName || !blobNameEncoded) return null;
+
+    // Important: blob URLs are percent-encoded; the SDK expects the original blob name.
+    // Decode so SAS signing matches the actual blob name, but preserve path separators.
+    const blobName = safeDecodeURIComponent(blobNameEncoded);
+
+    // Strip query/hash so we don't double-sign or keep an expired SAS.
+    url.search = "";
+    url.hash = "";
+
+    // Keep the original path exactly (including any double slashes) for the returned URL.
+    const baseUrl = url.toString();
+    return { containerName, blobName, baseUrl };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Extract blob name from full blob URL.
  */
@@ -30,10 +72,10 @@ export function getBlobNameFromUrl(
   containerName: string = storageContainer
 ) {
   try {
-    const url = new URL(blobUrl);
-    const parts = url.pathname.split("/").filter(Boolean);
-    if (parts[0] === containerName) return parts.slice(1).join("/");
-    return parts[parts.length - 1];
+    const parsed = parseBlobUrl(blobUrl);
+    if (parsed?.containerName === containerName) return parsed.blobName;
+    // If the container doesn't match, still return the blob name from the URL.
+    return parsed?.blobName ?? blobUrl;
   } catch {
     return blobUrl;
   }
@@ -68,24 +110,31 @@ export async function uploadBlob(
  */
 export function createSasUrl(blobUrl: string): string {
   if (!storageConnectionString) return blobUrl;
+  if (!blobUrl || typeof blobUrl !== "string") return blobUrl;
+  if (!blobUrl.includes(".blob.core.windows.net/")) return blobUrl;
+
   const credentials = parseStorageCredentials(storageConnectionString);
   if (!credentials) throw new Error("Storage credentials invalid");
   const sharedKeyCredential = new StorageSharedKeyCredential(
     credentials.accountName,
     credentials.accountKey
   );
-  const blobName = getBlobNameFromUrl(blobUrl);
+  const parsed = parseBlobUrl(blobUrl);
+  if (!parsed) return blobUrl;
+  const containerName = parsed?.containerName ?? storageContainer;
+  const blobName = parsed?.blobName ?? getBlobNameFromUrl(blobUrl, containerName);
   const expiresOn = new Date(
     Date.now() + sasExpiryMinutes * 60 * 1000
   );
   const sasToken = generateBlobSASQueryParameters(
     {
-      containerName: storageContainer,
+      containerName,
       blobName,
       permissions: BlobSASPermissions.parse("r"),
       expiresOn,
     },
     sharedKeyCredential
   ).toString();
-  return `${blobUrl}?${sasToken}`;
+
+  return `${parsed.baseUrl}?${sasToken}`;
 }

@@ -1,6 +1,4 @@
 "use client";
-import Image from "next/image";
-import googleLogo from "@/public/google.png";
 import { GoogleSignInButton } from "../components/authButtons";
 
 /**
