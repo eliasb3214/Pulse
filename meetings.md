@@ -44,3 +44,17 @@
 - Hasani, we factored his question feature code in the same way as discussed Merged tests
 
 - Abdelalim Merged Auth test
+
+## 3/2/2026
+- We discussed the bugs that the team encountered, which were mostly unimplemented features or out of sync prisma schema issue. We also discussed the progress that each teammate has made and how far we each were in each of our feature.
+
+- Elias: improving the sorting and filtering on the catalogue page
+- Hasani: seeded the db for movies, found Anime dataset that we might use
+- Abdelalim: start working on the startQuiz feature
+
+## 3/4/2026
+- We discussed how far we are and what do we have to get done in this sprint (fixing our issue board, assigning bug reports, etc). We got a hard warning from the teacher to fix our agile workfow. From now, we will be updating the issue board more frequenlty and be more active on git.
+
+- Elias: implement quiz for each game
+- Hasani: implement the movie recommendation system 
+- Abdelalim: finish client-side of the start quiz feature
