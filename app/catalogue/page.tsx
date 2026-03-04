@@ -49,19 +49,14 @@ function CatalogueContent() {
   }, [searchParams])
 
   useEffect(() => {
-    // Debounce URL updates to avoid excessive requests while typing.
-    const timeoutId = setTimeout(() => {
-      const currentQ = searchParams.get('q') ?? ''
-      const trimmedInput = searchInput.trim()
+    const currentQ = searchParams.get('q') ?? ''
+    const trimmedInput = searchInput.trim()
 
-      if (trimmedInput === currentQ) {
-        return
-      }
+    if (trimmedInput === currentQ) {
+      return
+    }
 
-      updateParam('q', trimmedInput || undefined)
-    }, 350)
-
-    return () => clearTimeout(timeoutId)
+    updateParam('q', trimmedInput || undefined)
   }, [searchInput, searchParams, updateParam])
 
   return (
@@ -106,6 +101,10 @@ function CatalogueContent() {
             }}
             onTextChange={updateParam}
             onBooleanChange={updateBooleanParam}
+            options={{
+              genres: gamesState.filterMeta?.genres ? Object.keys(gamesState.filterMeta.genres).sort() : undefined,
+              tags: gamesState.filterMeta?.tags ? Object.keys(gamesState.filterMeta.tags).sort() : undefined,
+            }}
           />
 
           <CatalogueResultsPanel
@@ -119,6 +118,8 @@ function CatalogueContent() {
             currentPage={currentPage}
             onSortChange={(value) => updateParam('sort', value)}
             onModeToggle={() => updateParam('mode', isInfiniteMode ? 'pagination' : 'infinite')}
+            searchParams={searchParams}
+            updateParam={updateParam}
             onPrevious={() => goToPage(currentPage - 1)}
             onNext={() => goToPage(currentPage + 1)}
             setSentinelNode={setSentinelNode}
