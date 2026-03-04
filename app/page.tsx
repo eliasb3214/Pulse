@@ -146,7 +146,7 @@ export default async function Home() {
               title="Smart Recommendations"
               description="Get personalized game suggestions based on your preferences and play style."
             />
-            <Link href="/quiz" style={{ ...linkResetStyle, display: 'block', cursor: 'pointer', color: 'inherit' }}>
+            <Link href="/quiz" style={{ ...linkResetStyle, display: 'grid', cursor: 'pointer', color: 'inherit' }}>
               <FeatureCard
                 title="Quick Quizzes"
                 description="Take fun quizzes to discover games you never knew you'd love."
@@ -156,6 +156,12 @@ export default async function Home() {
               <FeatureCard
                 title="Movie recommendations"
                 description="Pick a game (sorted by peak CCU) and get AI movie recommendations that match."
+            />
+            </Link>
+            <Link href="/community" style={{ ...linkResetStyle, display: 'grid', cursor: 'pointer', color: 'inherit' }}>
+              <FeatureCard
+                title="Community"
+                description="Join the community, share your favorite games, and discuss with other players."
               />
             </Link>
           </div>

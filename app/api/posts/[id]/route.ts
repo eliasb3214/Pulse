@@ -19,6 +19,28 @@ export async function GET(
 
   const post = await prisma.customerPost.findUnique({
     where: { id },
+    include: {
+      customer: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          profilePictureUrl: true,
+        },
+      },
+      comments: {
+        orderBy: { createdAt: 'desc' },
+        include: {
+          customer: {
+            select: {
+              id: true,
+              name: true,
+              profilePictureUrl: true,
+            },
+          },
+        },
+      },
+    },
   });
 
   if (!post) {

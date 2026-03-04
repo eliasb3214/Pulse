@@ -43,7 +43,31 @@ describe('GET /api/posts/[id]', () => {
     expect(res.status).toBe(404)
     const data = await res.json()
     expect(data.error).toBe('Post not found')
-    expect(mockFindUnique).toHaveBeenCalledWith({ where: { id: 'xyz' } })
+    expect(mockFindUnique).toHaveBeenCalledWith({
+      where: { id: 'xyz' },
+      include: {
+        customer: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            profilePictureUrl: true,
+          },
+        },
+        comments: {
+          orderBy: { createdAt: 'desc' },
+          include: {
+            customer: {
+              select: {
+                id: true,
+                name: true,
+                profilePictureUrl: true,
+              },
+            },
+          },
+        },
+      },
+    })
   })
 
   it('returns 200 with post object on success', async () => {

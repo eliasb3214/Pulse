@@ -8,6 +8,7 @@ datasource db {
 }
 
 model Comment {
+<<<<<<< HEAD
   id           String       @id
   postId       String
   customerId   String
@@ -18,6 +19,18 @@ model Comment {
 
   @@index([customerId])
   @@index([postId])
+=======
+  id        String   @id @default(cuid())
+  postId    String
+  customerId String
+  comment   String
+  createdAt DateTime @default(now())
+  post      CustomerPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  customer  Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+  @@index([customerId])
+>>>>>>> cf906cc (add community page with post page and fix box size (AI assisted))
 }
 
 model Customer {
@@ -38,6 +51,7 @@ model Customer {
   customLists        CustomerList[]
   customPosts        CustomerPost[]
   likedGames         UserGameLike[]
+  comments           Comment[]
 }
 
 model CustomerList {
@@ -71,9 +85,15 @@ model CustomerPost {
   description String
   imageUrl    String?
   imageMime   String?
+<<<<<<< HEAD
   createdAt   DateTime  @default(now())
   Comment     Comment[]
   customer    Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+=======
+  createdAt   DateTime @default(now())
+  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  comments    Comment[]
+>>>>>>> cf906cc (add community page with post page and fix box size (AI assisted))
 
   @@index([customerId])
 }

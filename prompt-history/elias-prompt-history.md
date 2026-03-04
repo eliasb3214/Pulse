@@ -391,6 +391,7 @@ I'm wondering, with how AI ask currently works, is it possible to add a button f
 	- [app/api/games/route.ts](../app/api/games/route.ts)
 - **Summary**: Added 200-character limit on search queries (`MAX_SEARCH_LENGTH`) enforced on both client-side (truncate in `updateParam` before updating URL) and server-side (truncate in GET route) to prevent URL overflow and database crashes on page reload.
 
+<<<<<<< HEAD
 - **Date**: 2026-03-05
 - **Prompt**: "relevance takes into account estimated owners. However, I'd like it to be peakCcu instead."
 - **Files Modified**:
@@ -398,3 +399,37 @@ I'm wondering, with how AI ask currently works, is it possible to add a button f
 	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
 - **Summary**: Switched the `relevance` sort to order by `peakCcu` (descending) instead of `estimatedOwners`. Also exposed `peakCcu` in the games API `select` and the catalogue response shape so clients can display/use the value.
 
+=======
+- **Date**: 2026-03-04
+- **Prompt**: "Make a community page accessible from the homepage that shows a list of posts made by ANY user. People can view other people's posts and comment on them (if they're logged in)"
+- **Files Modified**:
+	- [prisma/schema.prisma](../prisma/schema.prisma)
+	- [app/page.tsx](../app/page.tsx)
+	- [app/community/page.tsx](../app/community/page.tsx)
+	- [app/community/[id]/page.tsx](../app/community/%5Bid%5D/page.tsx)
+	- [app/api/posts-feed/route.ts](../app/api/posts-feed/route.ts)
+	- [app/api/posts/[id]/route.ts](../app/api/posts/%5Bid%5D/route.ts)
+	- [app/api/posts/[id]/comments/route.ts](../app/api/posts/%5Bid%5D/comments/route.ts)
+	- [__tests__/api/posts/[id]/route.test.ts](../__tests__/api/posts/%5Bid%5D/route.test.ts)
+	- [__tests__/catalogue/CatalogueResultsPanel.test.tsx](../__tests__/catalogue/CatalogueResultsPanel.test.tsx)
+	- [scripts/create-test-post.ts](../scripts/create-test-post.ts)
+- **Summary**: Implemented complete community feature with posts feed, post detail pages with comments, and API endpoints. Updated Prisma schema to add `@unique` constraint on `Customer.email` and proper Comment model relationships to `CustomerPost` and `Customer`. Created paginated posts feed, comment submission with authentication, and test data generation script. Fixed Next.js params async access in client components. All tests passing and production build successful.
+
+- **Date**: 2026-03-04
+- **Prompt**: Console error about params.id being accessed directly without React.use()
+- **Files Modified**:
+	- [app/community/[id]/page.tsx](../app/community/%5Bid%5D/page.tsx)
+- **Summary**: Fixed Next.js dynamic params error by using `useParams()` hook instead of accessing `params` prop directly in client component.
+
+- **Date**: 2026-03-04
+- **Prompt**: "getting this error" (post not found error screenshot)
+- **Files Modified**:
+	- [scripts/create-test-post.ts](../scripts/create-test-post.ts)
+- **Summary**: Created test post generation script and ran database migrations to initialize schema with Comment relationships. Database was empty after reset, so test data was needed.
+
+- **Date**: 2026-03-04
+- **Prompt**: "for some reason the quizzes and community boxes are smaller, fix"
+- **Files Modified**:
+	- [app/page.tsx](../app/page.tsx)
+- **Summary**: Fixed feature card sizing by changing Link wrapper from `display: 'block'` to `display: 'grid'` so cards stretch to full height within the grid layout.
+>>>>>>> cf906cc (add community page with post page and fix box size (AI assisted))
