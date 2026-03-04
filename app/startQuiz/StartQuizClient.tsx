@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { answerHandler } from './page'
 
 type Question = {
   key: string
@@ -141,6 +142,7 @@ export default function StartQuizClient() {
 
       <button
         type="button"
+        onClick={() => answerHandler(answers)}
         disabled={!allAnswered}
         aria-disabled={!allAnswered}
         style={{
