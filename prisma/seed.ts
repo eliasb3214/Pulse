@@ -1,9 +1,8 @@
-import { PrismaClient } from '@prisma/client';
 import { parse } from 'csv-parse/sync';
 import * as fs from 'fs';
 import * as path from 'path';
 
-const prisma = new PrismaClient();
+import prisma from '@/lib/prisma';
 
 const BATCH_SIZE = 1000;
 const MOVIE_BATCH_SIZE = 1000;
@@ -91,7 +90,7 @@ function mapMovieRow(row: Record<string, string>) {
   };
 }
 
-async function main() {
+export async function main() {
   // Ensure a test customer exists for local/login testing (id, email, name; schema has no password).
   await prisma.customer.upsert({
     where: { id: 'test-customer-id' },
@@ -246,12 +245,14 @@ async function main() {
   }
 }
 
-main()
-  .then(async () => {
-    await prisma.$disconnect();
-  })
-  .catch(async (e) => {
-    console.error(e);
-    await prisma.$disconnect();
-    process.exit(1);
-  });
+if (process.env.VITEST !== 'true') {
+  main()
+    .then(async () => {
+      await prisma.$disconnect();
+    })
+    .catch(async (e) => {
+      console.error(e);
+      await prisma.$disconnect();
+      process.exit(1);
+    });
+}
