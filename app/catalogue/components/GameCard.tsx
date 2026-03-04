@@ -92,6 +92,24 @@ export function GameCard({ game }: GameCardProps) {
             </span>
           ) : null}
         </div>
+        <Link
+          href={`/quiz?gameId=${game.id}`}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 8,
+            padding: '8px 10px',
+            fontSize: 12,
+            fontWeight: 700,
+            color: '#f5f2ff',
+            textDecoration: 'none',
+            background: 'linear-gradient(135deg, rgba(141, 84, 255, 0.9), rgba(88, 214, 255, 0.9))',
+          }}
+          aria-label={`Start quiz for ${game.name}`}
+        >
+          Quiz this game
+        </Link>
         <p style={{ margin: 0, opacity: 0.62, fontSize: 12 }}>
           {[game.windows && 'Win', game.mac && 'Mac', game.linux && 'Linux'].filter(Boolean).join(' · ') ||
             'Platform N/A'}

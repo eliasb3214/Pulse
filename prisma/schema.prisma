@@ -21,6 +21,7 @@ model Customer {
   profilePictureMime String?
   profilePictureUrl  String?
   name               String?
+  doneStartQuiz      Boolean        @default(false)
   customLists        CustomerList[]
   customPosts        CustomerPost[]
   likedGames         UserGameLike[]
