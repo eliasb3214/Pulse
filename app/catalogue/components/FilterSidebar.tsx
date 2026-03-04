@@ -22,6 +22,9 @@ type FilterSidebarProps = {
     tags?: string[]
   }
 }
+  function isValidPriceInput(value: string) {
+    return /^\d*\.?\d{0,2}$/.test(value)
+  }
 
 /**
  * Catalogue filter controls for text inputs and platform/discount toggles.
@@ -138,6 +141,7 @@ export function FilterSidebar({ values, onTextChange, onBooleanChange, options }
           value={localMinPrice}
           placeholder="0"
           onChange={(value) => {
+            if (!isValidPriceInput(value)) return
             setLocalMinPrice(value)
             onTextChange('minPrice', value || undefined)
           }}
@@ -148,6 +152,7 @@ export function FilterSidebar({ values, onTextChange, onBooleanChange, options }
           value={localMaxPrice}
           placeholder="60"
           onChange={(value) => {
+            if (!isValidPriceInput(value)) return
             setLocalMaxPrice(value)
             onTextChange('maxPrice', value || undefined)
           }}

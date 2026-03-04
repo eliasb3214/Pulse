@@ -377,3 +377,10 @@ I'm wondering, with how AI ask currently works, is it possible to add a button f
 	- [app/quiz/useQuiz.ts](../app/quiz/useQuiz.ts)
 - **Summary**: Implemented per-game quiz links from catalogue cards and URL-driven quiz preselection/auto-generation when opening the quiz page with a `gameId` query parameter.
 
+- **Date**: 2026-03-04
+- **Prompt**: "When selecting a max and min price for the games I can enter any character into the input fields. Fix this bug."
+- **Files Modified**:
+	- [app/catalogue/components/FilterSidebar.tsx](../app/catalogue/components/FilterSidebar.tsx)
+	- [__tests__/catalogue/FilterSidebar.test.tsx](../__tests__/catalogue/FilterSidebar.test.tsx)
+- **Summary**: Added numeric validation for min/max price inputs to reject any non-numeric characters except one decimal point with up to 2 decimals. Invalid input is silently ignored (onChange not triggered). Added test coverage to ensure invalid characters are rejected.
+

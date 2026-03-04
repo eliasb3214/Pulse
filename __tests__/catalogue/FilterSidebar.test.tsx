@@ -54,4 +54,23 @@ describe('FilterSidebar', () => {
 
     expect(onBooleanChange).toHaveBeenCalledWith('windows', true)
   })
+
+  it('rejects non-numeric input for price fields', () => {
+    const onTextChange = vi.fn()
+    const onBooleanChange = vi.fn()
+
+    render(<FilterSidebar values={defaultValues} onTextChange={onTextChange} onBooleanChange={onBooleanChange} />)
+
+    fireEvent.change(screen.getByPlaceholderText('0'), {
+      target: { value: '12a' },
+    })
+
+    expect(onTextChange).not.toHaveBeenCalledWith('minPrice', '12a')
+
+    fireEvent.change(screen.getByPlaceholderText('60'), {
+      target: { value: '9x.99' },
+    })
+
+    expect(onTextChange).not.toHaveBeenCalledWith('maxPrice', '9x.99')
+  })
 })
