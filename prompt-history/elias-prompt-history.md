@@ -362,3 +362,18 @@ Each entry includes:
 	- [app/catalogue/[id]/page.tsx](../app/catalogue/%5Bid%5D/page.tsx)
 - **Summary**: Added a server-rendered details page for individual games and wired the catalogue `GameCard` title to link to `/catalogue/[id]`. Handled `params` when it may be a Promise to avoid dev/runtime errors.
 
+- **Date**: 2026-03-04
+- **Prompt**: "Okay so don't write any code
+I'm wondering, with how AI ask currently works, is it possible to add a button for each game in the catalogue that redirects to a quiz based on that game?"
+- **Files Modified**:
+	- None (discussion only)
+- **Summary**: Confirmed feasibility with the existing architecture because quiz generation already accepts `gameId` and can be deep-linked from catalogue cards.
+
+- **Date**: 2026-03-04
+- **Prompt**: "Make this possible now, write the code for it."
+- **Files Modified**:
+	- [app/catalogue/components/GameCard.tsx](../app/catalogue/components/GameCard.tsx)
+	- [app/quiz/page.tsx](../app/quiz/page.tsx)
+	- [app/quiz/useQuiz.ts](../app/quiz/useQuiz.ts)
+- **Summary**: Implemented per-game quiz links from catalogue cards and URL-driven quiz preselection/auto-generation when opening the quiz page with a `gameId` query parameter.
+
