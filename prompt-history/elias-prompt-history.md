@@ -391,3 +391,10 @@ I'm wondering, with how AI ask currently works, is it possible to add a button f
 	- [app/api/games/route.ts](../app/api/games/route.ts)
 - **Summary**: Added 200-character limit on search queries (`MAX_SEARCH_LENGTH`) enforced on both client-side (truncate in `updateParam` before updating URL) and server-side (truncate in GET route) to prevent URL overflow and database crashes on page reload.
 
+- **Date**: 2026-03-05
+- **Prompt**: "relevance takes into account estimated owners. However, I'd like it to be peakCcu instead."
+- **Files Modified**:
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
+- **Summary**: Switched the `relevance` sort to order by `peakCcu` (descending) instead of `estimatedOwners`. Also exposed `peakCcu` in the games API `select` and the catalogue response shape so clients can display/use the value.
+

@@ -115,6 +115,7 @@ export async function GET(request: Request) {
             windows: true,
             mac: true,
             linux: true,
+            peakCcu: true,
           },
         }),
       ])
@@ -197,6 +198,7 @@ type CatalogueRow = {
   windows: boolean
   mac: boolean
   linux: boolean
+  peakCcu: number
 }
 
 /**
@@ -264,7 +266,7 @@ function resolveOrderBy(sort: string, query: string): Prisma.Enumerable<Prisma.G
     return [{ price: 'asc' }, { name: 'asc' }]
   }
   if (sort === 'relevance') {
-    return [{ estimatedOwners: 'desc' }, { name: 'asc' } as any]
+    return [{ peakCcu: 'desc' }, { name: 'asc' } as any]
   }
   if (sort === 'price_desc') {
     return [{ price: 'desc' }, { name: 'asc' }]
