@@ -98,56 +98,76 @@ export default function CommunityPage() {
         </Link>
 
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-          <Link href="/profile" style={{ textDecoration: 'none' }}>
-            <button
-              type="button"
-              style={{
-                background: 'linear-gradient(135deg, #8d54ff, #58d6ff)',
-                color: '#0f091d',
-                border: 'none',
-                padding: '10px 20px',
-                borderRadius: 10,
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              Profile
-            </button>
-          </Link>
           {session ? (
-            <Link href="/logout" style={{ textDecoration: 'none' }}>
-              <button
-                type="button"
-                style={{
-                  background: 'linear-gradient(135deg, #8d54ff, #58d6ff)',
-                  color: '#0f091d',
-                  border: 'none',
-                  padding: '10px 20px',
-                  borderRadius: 10,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
-              >
-                Logout
-              </button>
-            </Link>
+            <>
+              <Link href="/profile" style={{ textDecoration: 'none' }}>
+                <button
+                  type="button"
+                  style={{
+                    background: 'linear-gradient(135deg, #8d54ff, #58d6ff)',
+                    color: '#0f091d',
+                    border: 'none',
+                    padding: '10px 20px',
+                    borderRadius: 10,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Profile
+                </button>
+              </Link>
+              <Link href="/logout" style={{ textDecoration: 'none' }}>
+                <button
+                  type="button"
+                  style={{
+                    background: 'linear-gradient(135deg, #8d54ff, #58d6ff)',
+                    color: '#0f091d',
+                    border: 'none',
+                    padding: '10px 20px',
+                    borderRadius: 10,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Logout
+                </button>
+              </Link>
+            </>
           ) : (
-            <Link href="/signin" style={{ textDecoration: 'none' }}>
-              <button
-                type="button"
-                style={{
-                  background: 'linear-gradient(135deg, #8d54ff, #58d6ff)',
-                  color: '#0f091d',
-                  border: 'none',
-                  padding: '10px 20px',
-                  borderRadius: 10,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
-              >
-                Sign In
-              </button>
-            </Link>
+            <>
+              <Link href="/signin" style={{ textDecoration: 'none' }}>
+                <button
+                  type="button"
+                  style={{
+                    background: 'linear-gradient(135deg, #8d54ff, #58d6ff)',
+                    color: '#0f091d',
+                    border: 'none',
+                    padding: '10px 20px',
+                    borderRadius: 10,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Sign in
+                </button>
+              </Link>
+              <Link href="/login" style={{ textDecoration: 'none' }}>
+                <button
+                  type="button"
+                  style={{
+                    background: 'linear-gradient(135deg, #8d54ff, #58d6ff)',
+                    color: '#0f091d',
+                    border: 'none',
+                    padding: '10px 20px',
+                    borderRadius: 10,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Login
+                </button>
+              </Link>
+            </>
           )}
         </div>
       </nav>

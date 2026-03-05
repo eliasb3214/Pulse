@@ -432,4 +432,14 @@ I'm wondering, with how AI ask currently works, is it possible to add a button f
 - **Files Modified**:
 	- [app/page.tsx](../app/page.tsx)
 - **Summary**: Fixed feature card sizing by changing Link wrapper from `display: 'block'` to `display: 'grid'` so cards stretch to full height within the grid layout.
+<<<<<<< HEAD
 >>>>>>> cf906cc (add community page with post page and fix box size (AI assisted))
+=======
+
+- **Date**: 2026-03-05
+- **Prompt**: "For the community page, show the Profile button only when the user is authenticated and show Logout. If unauthenticated, show Sign up and Login (also fix the 'Sign in' typo across the community nav)."
+- **Files Modified**:
+	- [app/community/page.tsx](../app/community/page.tsx)
+	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
+- **Summary**: Updated community navigation to render `Profile` + `Logout` for authenticated users and `Sign up` + `Login` for guests. Fixed the "Sign in" typo in the community nav.
+>>>>>>> bdb62eb (fix buttons and session check (AI Assisted))
