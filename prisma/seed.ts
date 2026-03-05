@@ -1,11 +1,11 @@
-import { PrismaClient } from '@prisma/client';
 import { parse } from 'csv-parse/sync';
 import * as fs from 'fs';
 import * as path from 'path';
 
-const prisma = new PrismaClient();
+import prisma from '@/lib/prisma';
 
 const BATCH_SIZE = 1000;
+const MOVIE_BATCH_SIZE = 1000;
 
 function parseBool(value: string): boolean {
   if (value === undefined || value === null || value === '') return false;
@@ -22,7 +22,7 @@ function parseFloatSafe(value: string): number {
   return Number.isNaN(n) ? 0 : n;
 }
 
-function mapRow(row: Record<string, string>) {
+function mapGameRow(row: Record<string, string>) {
   const discountDlc = (row['DiscountDLC count'] ?? '').split(',').map((s) => s.trim());
   const discount = parseIntSafe(discountDlc[0]);
   const dlcCount = discountDlc.length > 1 ? parseIntSafe(discountDlc[1]) : 0;
@@ -77,57 +77,182 @@ function mapRow(row: Record<string, string>) {
   };
 }
 
-async function main() {
-  const csvPath = path.join(process.cwd(), 'data', 'games.csv');
-  const fileContent = fs.readFileSync(csvPath, 'utf-8');
+/** Maps a row from movies_tmdb_popular.csv to the Movie model (title, overview, originalLang, relDate, popularity, voteCount, voteAverage). */
+function mapMovieRow(row: Record<string, string>) {
+  return {
+    title: row['title'] ?? '',
+    overview: row['overview'] || null,
+    originalLang: row['original_lang'] || null,
+    relDate: row['rel_date'] || null,
+    popularity: parseFloatSafe(row['popularity']),
+    voteCount: parseIntSafe(row['vote_count']),
+    voteAverage: parseFloatSafe(row['vote_average']),
+  };
+}
 
-  const records = parse(fileContent, {
-    columns: true,
-    skip_empty_lines: true,
-    relax_column_count: true,
-    trim: true,
-  }) as Record<string, string>[];
+export async function main() {
+  // Ensure a test customer exists for local/login testing (id, email, name; schema has no password).
+  await prisma.customer.upsert({
+    where: { id: 'test-customer-id' },
+    create: {
+      id: 'test-customer-id',
+      email: 'test@example.com',
+      name: 'Test User',
+    },
+    update: {},
+  });
+  console.log('Created test customer: test-customer-id (test@example.com)');
 
-  let inserted = 0;
-  for (let i = 0; i < records.length; i += BATCH_SIZE) {
-    const batch = records.slice(i, i + BATCH_SIZE).map(mapRow);
-    const result = await prisma.game.createMany({
-      data: batch,
-      skipDuplicates: true,
-    });
-    inserted += result.count;
-    console.log(`Seeded batch ${Math.floor(i / BATCH_SIZE) + 1}, total so far: ${inserted}`);
+  // Seed genres from data/genres(1).csv (id = TMDB genre id, genre = name). Skips rows already in DB.
+  const genresPath = path.join(process.cwd(), 'data', 'genres(1).csv');
+  if (fs.existsSync(genresPath)) {
+    const genresContent = fs.readFileSync(genresPath, 'utf-8');
+    const genreRecords = parse(genresContent, {
+      columns: true,
+      skip_empty_lines: true,
+      trim: true,
+    }) as Record<string, string>[];
+
+    const genreData = genreRecords
+      .filter((r) => r['id'] != null && r['genre'] != null)
+      .map((r) => ({
+        id: parseIntSafe(r['id']),
+        name: r['genre'] ?? '',
+      }));
+
+    if (genreData.length > 0) {
+      const result = await prisma.genre.createMany({
+        data: genreData,
+        skipDuplicates: true,
+      });
+      console.log(`Seeded ${result.count} genres (${result.count} new, duplicates skipped).`);
+    }
+  } else {
+    console.log('No data/genres(1).csv found, skipping genres.');
   }
 
-  console.log(`Done. Inserted ${inserted} games.`);
+  // Seed movies from data/movies_tmdb_popular.csv in batches. Duplicates (same title+relDate) are skipped.
+  const moviesPath = path.join(process.cwd(), 'data', 'movies_tmdb_popular.csv');
+  if (fs.existsSync(moviesPath)) {
+    const moviesContent = fs.readFileSync(moviesPath, 'utf-8');
+    const movieRecords = parse(moviesContent, {
+      columns: true,
+      skip_empty_lines: true,
+      relax_column_count: true,
+      trim: true,
+    }) as Record<string, string>[];
 
-  const firstFiveGames = await prisma.game.findMany({
-    take: 5,
-    orderBy: { id: 'asc' },
-  });
-  if (firstFiveGames.length === 0) {
-    console.warn('No games in DB — run full seed with games first. Skipping liked games for test customer.');
+    let moviesInserted = 0;
+    for (let i = 0; i < movieRecords.length; i += MOVIE_BATCH_SIZE) {
+      const batch = movieRecords
+        .slice(i, i + MOVIE_BATCH_SIZE)
+        .map(mapMovieRow)
+        .filter((r) => r.title !== '');
+      const result = await prisma.movie.createMany({
+        data: batch,
+        skipDuplicates: true,
+      });
+      moviesInserted += result.count;
+      console.log(`Movies batch ${Math.floor(i / MOVIE_BATCH_SIZE) + 1}, new so far: ${moviesInserted}`);
+    }
+    console.log(`Done. Inserted ${moviesInserted} movies total.`);
+
+    // Link movies to genres: populate MovieGenre so each movie has at least one genre. Uses CSV column genre_ids (comma-separated) or genre_id if present; otherwise assigns default genre (Drama, id 18).
+    const genreIdsInDb = new Set((await prisma.genre.findMany({ select: { id: true } })).map((g) => g.id));
+    const defaultGenreId = 18;
+    const moviesByKey = new Map<string, { id: number }>(
+      (await prisma.movie.findMany({ select: { id: true, title: true, relDate: true } })).map((m) => [
+        `${m.title}|${m.relDate ?? ''}`,
+        { id: m.id },
+      ])
+    );
+    const movieGenreRows: { movieId: number; genreId: number }[] = [];
+    for (const row of movieRecords) {
+      const title = row['title']?.trim();
+      const relDate = row['rel_date']?.trim() ?? '';
+      if (!title) continue;
+      const movie = moviesByKey.get(`${title}|${relDate}`);
+      if (!movie) continue;
+      let ids: number[] = [];
+      if (row['genre_ids'] != null && row['genre_ids'] !== '') {
+        ids = row['genre_ids']
+          .split(',')
+          .map((s) => parseIntSafe(s.trim()))
+          .filter((id) => genreIdsInDb.has(id));
+      } else if (row['genre_id'] != null && row['genre_id'] !== '') {
+        const id = parseIntSafe(row['genre_id'].trim());
+        if (genreIdsInDb.has(id)) ids = [id];
+      }
+      if (ids.length === 0) ids = [defaultGenreId];
+      for (const genreId of ids) {
+        movieGenreRows.push({ movieId: movie.id, genreId });
+      }
+    }
+    if (movieGenreRows.length > 0) {
+      const inserted = await prisma.movieGenre.createMany({
+        data: movieGenreRows,
+        skipDuplicates: true,
+      });
+      console.log(`Linked movies to genres: ${inserted.count} MovieGenre rows.`);
+    }
   } else {
-    await prisma.userGameLike.deleteMany({
-      where: { customerId: 'test-customer-id' },
+    console.log('No data/movies_tmdb_popular.csv found, skipping movies.');
+  }
+
+  // Seed games only if data/games.csv exists. Uses createMany(skipDuplicates: true) so games already in DB are not re-inserted.
+  const gamesPath = path.join(process.cwd(), 'data', 'games.csv');
+  if (!fs.existsSync(gamesPath)) {
+    console.log('No data/games.csv found, skipping games.');
+  } else {
+    const fileContent = fs.readFileSync(gamesPath, 'utf-8');
+    const records = parse(fileContent, {
+      columns: true,
+      skip_empty_lines: true,
+      relax_column_count: true,
+      trim: true,
+    }) as Record<string, string>[];
+
+    let inserted = 0;
+    for (let i = 0; i < records.length; i += BATCH_SIZE) {
+      const batch = records.slice(i, i + BATCH_SIZE).map(mapGameRow);
+      const result = await prisma.game.createMany({
+        data: batch,
+        skipDuplicates: true,
+      });
+      inserted += result.count;
+      console.log(`Games batch ${Math.floor(i / BATCH_SIZE) + 1}, total so far: ${inserted}`);
+    }
+    console.log(`Done. Inserted ${inserted} games.`);
+
+    // Link the first 5 games as liked for the test customer (resets their likes each seed run).
+    const firstFiveGames = await prisma.game.findMany({
+      take: 5,
+      orderBy: { id: 'asc' },
     });
-    await prisma.userGameLike.createMany({
-      data: firstFiveGames.map((g) => ({
-        customerId: 'test-customer-id',
-        gameId: g.id,
-      })),
-      skipDuplicates: true,
-    });
-    console.log(`Added ${firstFiveGames.length} liked games for test customer (game ids: ${firstFiveGames.map((g) => g.id).join(', ')}).`);
+    if (firstFiveGames.length > 0) {
+      await prisma.userGameLike.deleteMany({
+        where: { customerId: 'test-customer-id' },
+      });
+      await prisma.userGameLike.createMany({
+        data: firstFiveGames.map((g) => ({
+          customerId: 'test-customer-id',
+          gameId: g.id,
+        })),
+        skipDuplicates: true,
+      });
+      console.log(`Added ${firstFiveGames.length} liked games for test customer.`);
+    }
   }
 }
 
-main()
-  .then(async () => {
-    await prisma.$disconnect();
-  })
-  .catch(async (e) => {
-    console.error(e);
-    await prisma.$disconnect();
-    process.exit(1);
-  });
+if (process.env.VITEST !== 'true') {
+  main()
+    .then(async () => {
+      await prisma.$disconnect();
+    })
+    .catch(async (e) => {
+      console.error(e);
+      await prisma.$disconnect();
+      process.exit(1);
+    });
+}
