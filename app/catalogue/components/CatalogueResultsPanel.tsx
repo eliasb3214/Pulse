@@ -1,12 +1,12 @@
 'use client'
 
 import { DEFAULT_PAGE_SIZE, SORT_OPTIONS } from '../constants'
-import { modeToggleButtonStyle } from '../styles'
 import type { CatalogueGame, GamesResponse } from '../types'
 import { useMemo, useState, useEffect } from 'react'
 import { CatalogueSkeletonGrid } from './CatalogueSkeletonGrid'
 import { GameCard } from './GameCard'
 import { Pagination } from './Pagination'
+import styles from './CatalogueResultsPanel.module.css'
 
 type CatalogueResultsPanelProps = {
   isLoading: boolean
@@ -83,52 +83,41 @@ export function CatalogueResultsPanel({
     return list
   }, [cards, currentSort, searchParams, shuffledSeed])
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-        <div style={{ display: 'grid', gap: 4 }}>
-              <h2 style={{ margin: 0, fontSize: 28 }}>Catalogue</h2>
-              <div style={{ display: 'flex', gap: 12, alignItems: 'baseline' }} />
-              <p style={{ margin: 0, opacity: 0.75, fontSize: 14 }}>
-                {isLoading
-                  ? 'Loading games...'
-                  : error
-                    ? 'Failed to load catalogue.'
-                    : `Showing ${gamesState.totalCount.toLocaleString()} results matching your filters`}
-              </p>
+    <div className={styles.container}>
+      <div className={styles.headerRow}>
+        <div className={styles.leftColumn}>
+          <h2 className={styles.title}>Catalogue</h2>
+          <div className={styles.statsRow} />
+          <p className={styles.subtext}>
+            {isLoading ? 'Loading games...' : error ? 'Failed to load catalogue.' : `Showing ${gamesState.totalCount.toLocaleString()} results matching your filters`}
+          </p>
 
-              {/* Active filter chips */}
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                {['q', 'genres', 'categories', 'tags', 'excludeTags', 'minPrice', 'maxPrice'].map((key) => {
-                  const value = searchParams?.get(key)
-                  if (!value) return null
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      className="pulse-button"
-                      onClick={() => updateParam && updateParam(key, undefined)}
-                      style={{ padding: '6px 8px', borderRadius: 999, fontSize: 13 }}
-                    >
-                      <strong style={{ marginRight: 6 }}>{key}</strong>: {value}
-                    </button>
-                  )
-                })}
-                {['windows', 'mac', 'linux', 'discountOnly'].map((b) => {
-                  if (searchParams?.get(b) === 'true') {
-                    return (
-                      <button key={b} type="button" className="pulse-button" onClick={() => updateParam && updateParam(b, undefined)} style={{ padding: '6px 8px', borderRadius: 999, fontSize: 13 }}>
-                        {b}
-                      </button>
-                    )
-                  }
-                  return null
-                })}
-              </div>
+          <div className={styles.chipsRow}>
+            {['q', 'genres', 'categories', 'tags', 'excludeTags', 'minPrice', 'maxPrice'].map((key) => {
+              const value = searchParams?.get(key)
+              if (!value) return null
+              return (
+                <button key={key} type="button" className={styles.chipButton} onClick={() => updateParam && updateParam(key, undefined)}>
+                  <strong className={styles.chipKey}>{key}</strong>: {value}
+                </button>
+              )
+            })}
+            {['windows', 'mac', 'linux', 'discountOnly'].map((b) => {
+              if (searchParams?.get(b) === 'true') {
+                return (
+                  <button key={b} type="button" className={styles.chipButton} onClick={() => updateParam && updateParam(b, undefined)}>
+                    {b}
+                  </button>
+                )
+              }
+              return null
+            })}
+          </div>
         </div>
 
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ opacity: 0.8 }}>Sort</span>
-          <select value={currentSort} onChange={(event) => onSortChange(event.target.value)} className="catalogue-select" aria-label="Sort catalogue">
+        <label className={styles.selectLabel}>
+          <span className={styles.sortLabel}>Sort</span>
+          <select value={currentSort} onChange={(event) => onSortChange(event.target.value)} className={styles.catalogueSelect} aria-label="Sort catalogue">
             {SORT_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
@@ -137,7 +126,7 @@ export function CatalogueResultsPanel({
           </select>
         </label>
 
-        <button type="button" className="pulse-button" style={modeToggleButtonStyle} onClick={onModeToggle}>
+        <button type="button" className={styles.pulseButton} onClick={onModeToggle}>
           {isInfiniteMode ? 'One page at a time' : 'Infinite scroll'}
         </button>
       </div>
@@ -145,100 +134,30 @@ export function CatalogueResultsPanel({
       {isLoading ? (
         <CatalogueSkeletonGrid itemCount={DEFAULT_PAGE_SIZE} />
       ) : error ? (
-        <div className="panel-box">{error}</div>
+        <div className={styles.panelBox}>{error}</div>
       ) : hasNoResults ? (
-        <div className="panel-box">No games matched your filters.</div>
+        <div className={styles.panelBox}>No games matched your filters.</div>
       ) : (
-          <div className="catalogue-grid">
+        <div className={styles.catalogueGrid}>
           {displayCards.map((game) => (
             <GameCard key={game.id} game={game} />
           ))}
-          </div>
+        </div>
       )}
 
       {isInfiniteMode ? (
-        <div style={{ display: 'grid', gap: 10 }}>
-          <p style={{ margin: 0, textAlign: 'center', opacity: 0.8, fontSize: 13 }}>
-            Loaded {cards.length} of {gamesState.totalCount.toLocaleString()} games
-          </p>
+        <div className={styles.statsRow}>
+          <p className={styles.statsText}>Loaded {cards.length} of {gamesState.totalCount.toLocaleString()} games</p>
           {currentPage < gamesState.totalPages ? (
-            <div
-              ref={setSentinelNode}
-              style={{ height: 4, borderRadius: 999, background: 'rgba(255,255,255,0.14)' }}
-              aria-hidden="true"
-            />
+            <div ref={setSentinelNode} className={styles.sentinel} aria-hidden="true" />
           ) : (
-            <p style={{ margin: 0, textAlign: 'center', opacity: 0.7, fontSize: 13 }}>
-              You reached the end of this result set.
-            </p>
+            <p className={styles.endMessage}>You reached the end of this result set.</p>
           )}
         </div>
       ) : (
-        <Pagination
-          page={currentPage}
-          totalPages={gamesState.totalPages}
-          disabled={isLoading || !!error}
-          onPrevious={onPrevious}
-          onNext={onNext}
-        />
+        <Pagination page={currentPage} totalPages={gamesState.totalPages} disabled={isLoading || !!error} onPrevious={onPrevious} onNext={onNext} />
       )}
 
-      <style jsx>{`
-        .catalogue-select {
-          background: rgba(26, 16, 43, 0.95);
-          color: #f5f2ff;
-          border: 1px solid rgba(255, 255, 255, 0.24);
-          border-radius: 10px;
-          padding: 10px 12px;
-          min-width: 190px;
-          outline: none;
-          box-sizing: border-box;
-          transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-          appearance: none;
-          -webkit-appearance: none;
-          -moz-appearance: none;
-        }
-
-        .catalogue-select:hover {
-          background: rgba(34, 21, 55, 0.98);
-          border-color: rgba(255, 255, 255, 0.34);
-        }
-
-        .catalogue-select:focus {
-          border-color: rgba(141, 84, 255, 0.92);
-          box-shadow: 0 0 0 3px rgba(141, 84, 255, 0.26);
-          background: rgba(34, 21, 55, 0.98);
-        }
-
-        .catalogue-select option {
-          background: #26173f;
-          color: #f5f2ff;
-        }
-
-        .catalogue-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-          gap: 16px;
-        }
-
-        .pulse-button {
-          transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease,
-            background 0.2s ease, color 0.2s ease;
-          transform: translateY(0);
-        }
-
-        .pulse-button:hover {
-          transform: translateY(-2px) scale(1.01);
-        }
-
-        .panel-box {
-          border-radius: 12px;
-          border: 1px solid rgba(255, 255, 255, 0.12);
-          background: rgba(255, 255, 255, 0.05);
-          padding: 16px;
-          color: rgba(245, 242, 255, 0.88);
-        }
-      `}</style>
     </div>
   )
 }

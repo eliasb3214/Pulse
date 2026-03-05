@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
+import styles from './styles.module.css'
 
 import { CatalogueHero } from './components/CatalogueHero'
 import { CatalogueNav } from './components/CatalogueNav'
@@ -60,33 +61,12 @@ function CatalogueContent() {
   }, [searchInput, searchParams, updateParam])
 
   return (
-    <main
-      style={{
-        minHeight: '100vh',
-        background:
-          'radial-gradient(1200px 600px at 20% -10%, rgba(141, 84, 255, 0.25), transparent), #1b102c',
-      }}
-    >
+    <main className={styles.catalogueMain}>
       <CatalogueNav session={session} status={status} />
       <CatalogueHero searchInput={searchInput} onSearchChange={setSearchInput} />
 
-      <section
-        id="catalogue"
-        style={{
-          padding: '0 32px 96px',
-        }}
-      >
-        <div
-          style={{
-            maxWidth: 1200,
-            margin: '0 auto',
-            display: 'grid',
-            gap: 20,
-            gridTemplateColumns: '280px 1fr',
-            alignItems: 'start',
-          }}
-          className="catalogue-layout"
-        >
+      <section id="catalogue" className={styles.sectionPadding}>
+        <div className={`${styles.catalogueLayout} catalogue-layout`}>
           <FilterSidebar
             values={{
               genres: searchParams.get('genres') ?? '',
@@ -126,14 +106,6 @@ function CatalogueContent() {
           />
         </div>
       </section>
-
-      <style jsx>{`
-        @media (max-width: 1020px) {
-          .catalogue-layout {
-            grid-template-columns: 1fr !important;
-          }
-        }
-      `}</style>
     </main>
   )
 }
@@ -143,7 +115,7 @@ function CatalogueContent() {
  */
 export default function CataloguePage() {
   return (
-    <Suspense fallback={<div style={{ padding: 32, textAlign: 'center', color: '#f5f2ff' }}>Loading catalogue...</div>}>
+    <Suspense fallback={<div className={`visually-center ${styles.centerPadding} ${styles.textEmphasis}`}>Loading catalogue...</div>}>
       <CatalogueContent />
     </Suspense>
   )

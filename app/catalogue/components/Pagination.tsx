@@ -1,6 +1,7 @@
 'use client'
 
 import { paginationButtonStyle } from '../styles'
+import pageStyles from '../styles.module.css'
 
 type PaginationProps = {
   page: number
@@ -15,11 +16,11 @@ type PaginationProps = {
  */
 export function Pagination({ page, totalPages, disabled, onPrevious, onNext }: PaginationProps) {
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', gap: 10, alignItems: 'center', paddingTop: 6 }}>
+    <div className={pageStyles.paginationWrap}>
       <button type="button" onClick={onPrevious} disabled={disabled || page <= 1} style={paginationButtonStyle}>
         Previous
       </button>
-      <span style={{ fontSize: 14, opacity: 0.8 }}>
+      <span className={pageStyles.pageInfo}>
         Page {Math.min(page, totalPages)} of {totalPages}
       </span>
       <button type="button" onClick={onNext} disabled={disabled || page >= totalPages} style={paginationButtonStyle}>

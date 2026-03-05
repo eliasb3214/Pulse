@@ -2,6 +2,7 @@ import Image from 'next/image'
 import { notFound } from 'next/navigation'
 
 import prisma from '@/lib/prisma'
+import styles from '../styles.module.css'
 
 type Props = {
   params: Promise<{ id: string }> | { id: string }
@@ -17,18 +18,18 @@ export default async function GameDetails({ params }: Props) {
   if (!game) return notFound()
 
   return (
-    <main style={{ padding: 24, maxWidth: 980, margin: '0 auto' }}>
-      <h1 style={{ marginTop: 0 }}>{game.name}</h1>
+    <main className={styles.gameDetailMain}>
+      <h1 className={styles.gameTitle}>{game.name}</h1>
 
       {game.website ? (
-        <div style={{ width: '100%', maxWidth: 720, aspectRatio: '16 / 9', position: 'relative', marginBottom: 16 }}>
+        <div className={styles.gameMediaWrap}>
           <Image src={game.website} alt={game.name} fill style={{ objectFit: 'cover', borderRadius: 8 }} />
         </div>
       ) : null}
 
-      <p style={{ opacity: 0.9 }}>{game.aboutTheGame ?? 'No description available.'}</p>
+      <p className={styles.gameDesc}>{game.aboutTheGame ?? 'No description available.'}</p>
 
-      <section style={{ marginTop: 18, display: 'grid', gap: 8 }}>
+      <section className={styles.gameDetailSection}>
         <div>
           <strong>Release date:</strong> {game.releaseDate ?? 'Unknown'}
         </div>

@@ -1,0 +1,51 @@
+/* Styles for catalogue page components */
+.catalogueMain {
+  min-height: 100vh;
+  background: radial-gradient(1200px 600px at 20% -10%, rgba(141, 84, 255, 0.25), transparent), var(--bg);
+}
+.catalogueLayout {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: 280px 1fr;
+  align-items: start;
+}
+@media (max-width: 1020px) {
+  .catalogueLayout { grid-template-columns: 1fr !important }
+}
+.sectionPadding { padding: 0 32px 96px }
+.primaryButton { background: linear-gradient(135deg, var(--accent-2), var(--accent)); color: #0f091d; border: none; padding: 10px 20px; border-radius: 10px; font-weight:600 }
+
+/* shared utilities for catalogue */
+.linkReset { text-decoration: none; color: inherit }
+.centerPadding { padding: 32px }
+.textEmphasis { color: var(--fg) }
+
+/* skeleton animation used by CatalogueSkeletonGrid */
+.skeleton-item { 
+  background: linear-gradient(90deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.06) 50%, rgba(255,255,255,0.03) 100%);
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  border-radius: 12px;
+  aspect-ratio: 16/9;
+  width: 100%;
+  min-height: 80px;
+  animation: pulse 1.6s infinite linear;
+}
+@keyframes pulse { 
+  0% { background-position: 0% 0% }
+  50% { background-position: 100% 0% }
+  100% { background-position: 0% 0% }
+}
+
+/* pagination wrapper */
+.paginationWrap { display:flex; justify-content:center; gap:10px; align-items:center; padding-top:6px }
+.pageInfo { font-size:14px; opacity:0.8 }
+
+/* game detail page helpers */
+.gameDetailMain { padding: 24px; max-width: 980px; margin: 0 auto }
+.gameTitle { margin-top: 0 }
+.gameMediaWrap { width: 100%; max-width: 720px; aspect-ratio: 16 / 9; position: relative; margin-bottom: 16px }
+.gameDesc { opacity: 0.9 }
+.gameDetailSection { margin-top: 18px; display: grid; gap: 8px }
