@@ -442,4 +442,51 @@ I'm wondering, with how AI ask currently works, is it possible to add a button f
 	- [app/community/page.tsx](../app/community/page.tsx)
 	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
 - **Summary**: Updated community navigation to render `Profile` + `Logout` for authenticated users and `Sign up` + `Login` for guests. Fixed the "Sign in" typo in the community nav.
+<<<<<<< HEAD
 >>>>>>> bdb62eb (fix buttons and session check (AI Assisted))
+=======
+
+- **Date**: 2026-03-05
+- **Prompt**: "right now, there are a lot of lines where you just insert styles into stuff like buttons. Is it possible to put all this style stuff in a css file so there arent so many lines?"
+- **Files Modified**:
+	- [app/globals.css](../app/globals.css)
+	- [app/layout.tsx](../app/layout.tsx)
+	- [app/catalogue/styles.module.css](../app/catalogue/styles.module.css)
+	- [app/catalogue/components/CatalogueNav.module.css](../app/catalogue/components/CatalogueNav.module.css)
+	- [app/catalogue/components/CatalogueResultsPanel.module.css](../app/catalogue/components/CatalogueResultsPanel.module.css)
+	- [app/catalogue/components/GameCard.module.css](../app/catalogue/components/GameCard.module.css)
+	- [app/catalogue/components/FilterSidebar.module.css](../app/catalogue/components/FilterSidebar.module.css)
+	- [app/community/styles.module.css](../app/community/styles.module.css)
+- **Summary**: Requested moving presentational inline styles out of TSX and into CSS modules/global CSS. Planned a catalogue-first refactor to convert components to .module.css and centralize base styles in `app/globals.css`.
+
+- **Date**: 2026-03-05
+- **Prompt**: "yes"
+- **Files Modified**:
+	- (applied multiple edits across catalogue components; see following entries)
+- **Summary**: Approved the refactor. Assistant proceeded to convert many catalogue components to CSS modules, add shared utilities, and prepare for a sweep replacing remaining inline style props.
+
+- **Date**: 2026-03-05
+- **Prompt**: "Continue to iterate?"
+- **Files Modified**:
+	- [app/catalogue/components/CatalogueNav.module.css](../app/catalogue/components/CatalogueNav.module.css)
+	- [app/catalogue/components/CatalogueNav.tsx](../app/catalogue/components/CatalogueNav.tsx)
+	- [app/catalogue/components/CatalogueResultsPanel.module.css](../app/catalogue/components/CatalogueResultsPanel.module.css)
+	- [app/catalogue/components/CatalogueResultsPanel.tsx](../app/catalogue/components/CatalogueResultsPanel.tsx)
+	- [app/catalogue/components/GameCard.module.css](../app/catalogue/components/GameCard.module.css)
+	- [app/catalogue/components/GameCard.tsx](../app/catalogue/components/GameCard.tsx)
+	- [app/catalogue/components/FilterSidebar.module.css](../app/catalogue/components/FilterSidebar.module.css)
+	- [app/catalogue/components/FilterSidebar.tsx](../app/catalogue/components/FilterSidebar.tsx)
+	- [app/catalogue/styles.module.css](../app/catalogue/styles.module.css)
+	- [app/catalogue/[id]/page.tsx](../app/catalogue/[id]/page.tsx)
+	- [app/catalogue/components/Pagination.tsx](../app/catalogue/components/Pagination.tsx)
+	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
+- **Summary**: Performed a sweep to replace remaining inline style props (link resets, chip strong spacing, select label opacity, pagination wrapper, detail page layout). Added shared .linkReset and skeleton animation in `app/catalogue/styles.module.css`.
+
+- **Date**: 2026-03-05
+- **Prompt**: "where's the loading animation thing for the catalogue now though? it just shows this now"
+- **Files Modified**:
+	- [app/catalogue/components/CatalogueSkeletonGrid.tsx](../app/catalogue/components/CatalogueSkeletonGrid.tsx)
+	- [app/catalogue/styles.module.css](../app/catalogue/styles.module.css)
+	- [app/catalogue/components/CatalogueResultsPanel.module.css](../app/catalogue/components/CatalogueResultsPanel.module.css)
+- **Summary**: Investigated skeleton visibility. Updated `CatalogueSkeletonGrid` to use component and shared module classes and improved `.skeleton-item` rules (background-size, border-radius, aspect-ratio, animation timing) in `app/catalogue/styles.module.css` so the pulsing shimmer is clearly visible on the dark theme.
+>>>>>>> 06fff64 (Add missing prompts for previous commit (AI Assisted))
