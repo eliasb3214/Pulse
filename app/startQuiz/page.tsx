@@ -4,16 +4,92 @@ import prisma from '@/lib/prisma'
 import Link from "next/link";
 import NavBar from "../components/NavBar"
 import StartQuizClient from "./StartQuizClient";
+import { uploadBlob } from "@/lib/blob";
 
 export default async function Page() {
-  const session = await getServerSession(authConfig);
 
-  const email = session?.user?.email;
+  const session = await getServerSession(authConfig)
 
-    const customer = await prisma.customer.findFirst({
+  const email = session?.user?.email
+  let customer: { doneStartQuiz: boolean | null } | null = null
+  if (email) {
+    customer = await prisma.customer.findFirst({
         where: { email },
         select: { doneStartQuiz: true },
     });
+
+    const existing = await prisma.customer.findFirst({
+        where: { email },
+        select: { id: true, profilePictureUrl: true },
+    })
+
+    if (!existing) {
+        let blobUrl: string | null = null
+        let profilePictureMime: string | null = null
+        const name = session.user?.name?.trim() || email.split('@')[0] || 'User'
+        const imgUrl = session.user?.image ?? null
+        if (imgUrl) {
+        const res = await fetch(imgUrl)
+        if (res.ok) {
+            const buffer = Buffer.from(await res.arrayBuffer())
+            const contentType = res.headers.get("content-type") ?? "image/jpeg"
+            const safeEmail = email.replace(/[^a-zA-Z0-9._-]/g, "_")
+            const extension = contentType === "image/jpeg"
+            ? "jpg"
+            : contentType === "image/png"
+                ? "png"
+                : contentType === "image/webp"
+                ? "webp"
+                : "bin"
+            const blobName = `customers/google/${safeEmail}-${Date.now()}.${extension}`
+            blobUrl = await uploadBlob(buffer, blobName, contentType)
+            profilePictureMime = contentType
+        }
+        }
+        
+        await prisma.customer.create({
+        data: {
+            email,
+            name,
+            profilePictureMime,
+            profilePictureUrl: blobUrl,
+        },
+        })
+    } else {
+        const currentUrl = existing.profilePictureUrl
+        const hasAzureBlobUrl =
+        typeof currentUrl === 'string' &&
+        currentUrl.includes('.blob.core.windows.net/')
+
+        const imgUrl = session.user?.image ?? null
+        if (!hasAzureBlobUrl && imgUrl) {
+            const res = await fetch(imgUrl)
+            if (res.ok) {
+                const buffer = Buffer.from(await res.arrayBuffer())
+                const contentType = res.headers.get('content-type') ?? 'image/jpeg'
+                const safeEmail = email.replace(/[^a-zA-Z0-9._-]/g, '_')
+                const extension = contentType === 'image/jpeg'
+                ? 'jpg'
+                : contentType === 'image/png'
+                    ? 'png'
+                    : contentType === 'image/webp'
+                    ? 'webp'
+                    : 'bin'
+                const blobName = `customers/google/${safeEmail}-${Date.now()}.${extension}`
+                const blobUrl = await uploadBlob(buffer, blobName, contentType)
+
+                await prisma.customer.update({
+                    where: { id: existing.id },
+                    data: {
+                        profilePictureUrl: blobUrl,
+                        profilePictureMime: contentType,
+                    },
+                })
+            }
+        }
+    }
+}
+  
   
     return (
         <main
@@ -79,23 +155,4 @@ export default async function Page() {
             </section>
         </main>
     );
-}
-
-export async function answerHandler(answers: Record<string, string>) {
-    const session = await getServerSession(authConfig);
-
-    const email = session?.user?.email;
-
-    await prisma.customer.update({
-        where: { email },
-        data: {
-            doneStartQuiz: true,
-            favReleaseEra: answers.releaseEra,
-            favPriceRange: answers.priceRange,
-            favGenre: answers.genre,
-            favMode: answers.mode,
-            favTrend: answers.trending,
-            favPublisher: answers.publisher,
-        },
-    })
 }

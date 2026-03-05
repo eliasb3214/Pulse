@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { answerHandler } from './page'
+import { answerHandler } from './actions'
 
 type Question = {
   key: string
