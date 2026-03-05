@@ -489,4 +489,19 @@ I'm wondering, with how AI ask currently works, is it possible to add a button f
 	- [app/catalogue/styles.module.css](../app/catalogue/styles.module.css)
 	- [app/catalogue/components/CatalogueResultsPanel.module.css](../app/catalogue/components/CatalogueResultsPanel.module.css)
 - **Summary**: Investigated skeleton visibility. Updated `CatalogueSkeletonGrid` to use component and shared module classes and improved `.skeleton-item` rules (background-size, border-radius, aspect-ratio, animation timing) in `app/catalogue/styles.module.css` so the pulsing shimmer is clearly visible on the dark theme.
+<<<<<<< HEAD
 >>>>>>> 06fff64 (Add missing prompts for previous commit (AI Assisted))
+=======
+
+- **Date**: 2026-03-05
+- **Prompt**: "can you make the \"quiz this game\" button more.. interactive, in a way, like when you hover and stuff"
+- **Files Modified**:
+	- [app/catalogue/components/GameCard.module.css](../app/catalogue/components/GameCard.module.css)
+- **Summary**: Added hover, active, and focus-visible interactions to the "Quiz this game" link: lift and scale on hover, subtle shadow, active press state, and an accessible focus ring so the call-to-action feels tactile.
+
+- **Date**: 2026-03-05
+- **Prompt**: "Looks great. Can each game in the catalogue look interactive as well?"
+- **Files Modified**:
+	- [app/catalogue/components/GameCard.module.css](../app/catalogue/components/GameCard.module.css)
+- **Summary**: Added interactive card behaviors: whole-card lift and shadow on hover, subtle media scaling, focus-within ring, and title underline on hover to make each game feel tactile and clearly clickable.
+>>>>>>> 9461e4c (Add more style and interactivity to the catalogue (AI Assisted))
