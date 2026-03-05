@@ -77,11 +77,12 @@ function mapGameRow(row: Record<string, string>) {
   };
 }
 
-/** Maps a row from movies_tmdb_popular.csv to the Movie model (title, overview, originalLang, relDate, popularity, voteCount, voteAverage). */
+/** Maps a row from movies_tmdb_popular.csv to the Movie model (title, overview, posterPath, originalLang, relDate, popularity, voteCount, voteAverage). */
 function mapMovieRow(row: Record<string, string>) {
   return {
     title: row['title'] ?? '',
     overview: row['overview'] || null,
+    posterPath: row['poster_path']?.trim() || null,
     originalLang: row['original_lang'] || null,
     relDate: row['rel_date'] || null,
     popularity: parseFloatSafe(row['popularity']),
@@ -92,6 +93,10 @@ function mapMovieRow(row: Record<string, string>) {
 
 export async function main() {
   // Ensure a test customer exists for local/login testing (id, email, name; schema has no password).
+  // If another row has test@example.com with a different id, remove it so upsert by id doesn't hit unique on email.
+  await prisma.customer.deleteMany({
+    where: { email: 'test@example.com', id: { not: 'test-customer-id' } },
+  });
   await prisma.customer.upsert({
     where: { id: 'test-customer-id' },
     create: {
@@ -156,7 +161,6 @@ export async function main() {
       console.log(`Movies batch ${Math.floor(i / MOVIE_BATCH_SIZE) + 1}, new so far: ${moviesInserted}`);
     }
     console.log(`Done. Inserted ${moviesInserted} movies total.`);
-<<<<<<< HEAD
 
     // Link movies to genres: populate MovieGenre so each movie has at least one genre. Uses CSV column genre_ids (comma-separated) or genre_id if present; otherwise assigns default genre (Drama, id 18).
     const genreIdsInDb = new Set((await prisma.genre.findMany({ select: { id: true } })).map((g) => g.id));
@@ -196,8 +200,35 @@ export async function main() {
       });
       console.log(`Linked movies to genres: ${inserted.count} MovieGenre rows.`);
     }
-=======
->>>>>>> 198a8c5 (Add Genre, Movie, MovieGenre schema and seed (genres, movies, conditional games))
+
+    // Backfill posterPath for existing movies when CSV has poster_path (re-run seed to update)
+    const posterPathColumn = movieRecords[0] && 'poster_path' in movieRecords[0];
+    if (posterPathColumn) {
+      const moviesByKey = new Map<string, { id: number }>(
+        (await prisma.movie.findMany({ select: { id: true, title: true, relDate: true } })).map((m) => [
+          `${m.title}|${m.relDate ?? ''}`,
+          { id: m.id },
+        ])
+      );
+      let posterUpdates = 0;
+      for (const row of movieRecords) {
+        const posterPath = row['poster_path']?.trim();
+        if (!posterPath) continue;
+        const title = row['title']?.trim();
+        const relDate = row['rel_date']?.trim() ?? '';
+        if (!title) continue;
+        const movie = moviesByKey.get(`${title}|${relDate}`);
+        if (!movie) continue;
+        await prisma.movie.update({
+          where: { id: movie.id },
+          data: { posterPath },
+        });
+        posterUpdates += 1;
+      }
+      if (posterUpdates > 0) {
+        console.log(`Backfilled posterPath for ${posterUpdates} movies.`);
+      }
+    }
   } else {
     console.log('No data/movies_tmdb_popular.csv found, skipping movies.');
   }
