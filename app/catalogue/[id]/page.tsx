@@ -17,6 +17,10 @@ export default async function GameDetails({ params }: Props) {
   const game = await prisma.game.findUnique({ where: { id } })
   if (!game) return notFound()
 
+  const rawDesc = game.aboutTheGame ?? ''
+  const trimmedDesc = rawDesc.trim()
+  const showDesc = trimmedDesc.length > 0 && !/^\s*\d+\s*$/.test(trimmedDesc)
+
   return (
     <main className={styles.gameDetailMain}>
       <h1 className={styles.gameTitle}>{game.name}</h1>
@@ -27,31 +31,40 @@ export default async function GameDetails({ params }: Props) {
         </div>
       ) : null}
 
-      <p className={styles.gameDesc}>{game.aboutTheGame ?? 'No description available.'}</p>
+      {showDesc ? <p className={styles.gameDesc}>{trimmedDesc}</p> : null}
 
       <section className={styles.gameDetailSection}>
-        <div>
-          <strong>Release date:</strong> {game.releaseDate ?? 'Unknown'}
+        <div className={styles.metaGrid}>
+          <div className={styles.metaItem}>
+            <div className={styles.metaLabel}><strong>Release date</strong></div>
+            <div className={styles.metaValue}>{game.releaseDate ?? 'Unknown'}</div>
+          </div>
+
+          <div className={styles.metaItem}>
+            <div className={styles.metaLabel}><strong>Price</strong></div>
+            <div className={styles.metaValue}>${game.price.toFixed(2)} {game.discount ? `(-${game.discount}%)` : ''}</div>
+          </div>
+
+          <div className={styles.metaItem}>
+            <div className={styles.metaLabel}><strong>Estimated owners</strong></div>
+            <div className={styles.metaValue}>{game.estimatedOwners ?? 'N/A'}</div>
+          </div>
+
+          <div className={styles.metaItem}>
+            <div className={styles.metaLabel}><strong>Platforms</strong></div>
+            <div className={styles.metaValue}>{[game.windows && 'Windows', game.mac && 'Mac', game.linux && 'Linux'].filter(Boolean).join(', ') || 'N/A'}</div>
+          </div>
+
+          <div className={styles.metaItem}>
+            <div className={styles.metaLabel}><strong>Publishers</strong></div>
+            <div className={styles.metaValue}>{game.publishers ?? 'N/A'}</div>
+          </div>
         </div>
-        <div>
-          <strong>Price:</strong> ${game.price.toFixed(2)} {game.discount ? `(-${game.discount}%)` : ''}
-        </div>
-        <div>
-          <strong>Estimated owners:</strong> {game.estimatedOwners ?? 'N/A'}
-        </div>
-        <div>
-          <strong>Platforms:</strong>{' '}
-          {[game.windows && 'Windows', game.mac && 'Mac', game.linux && 'Linux'].filter(Boolean).join(', ') || 'N/A'}
-        </div>
-        <div>
-          <strong>Developers:</strong> {game.developers ?? 'N/A'}
-        </div>
-        <div>
-          <strong>Publishers:</strong> {game.publishers ?? 'N/A'}
-        </div>
+
         {game.tags ? (
-          <div>
-            <strong>Tags:</strong> {game.tags}
+          <div className={styles.tags}>
+            <strong>Tags:</strong>
+            <div className={styles.tagList}>{game.tags}</div>
           </div>
         ) : null}
       </section>

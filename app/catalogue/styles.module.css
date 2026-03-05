@@ -47,5 +47,17 @@
 .gameDetailMain { padding: 24px; max-width: 980px; margin: 0 auto }
 .gameTitle { margin-top: 0 }
 .gameMediaWrap { width: 100%; max-width: 720px; aspect-ratio: 16 / 9; position: relative; margin-bottom: 16px }
-.gameDesc { opacity: 0.9 }
-.gameDetailSection { margin-top: 18px; display: grid; gap: 8px }
+.gameDesc { opacity: 0.9; white-space: pre-wrap; line-height: 1.6; margin-bottom: 12px }
+.gameDetailSection { margin-top: 18px; display: grid; gap: 12px }
+
+/* metadata grid for details */
+.metaGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 520px) { .metaGrid { grid-template-columns: 1fr } }
+.metaItem { background: rgba(255,255,255,0.02); padding: 10px; border-radius: 8px }
+.metaLabel { font-size: 13px; color: var(--muted); margin-bottom: 6px }
+.metaValue { font-weight: 600 }
+
+/* tags */
+.tags { display:flex; gap:10px; align-items:flex-start; flex-wrap:wrap }
+.tagList { display:flex; gap:8px; flex-wrap:wrap }
+.tag { background: rgba(255,255,255,0.03); padding: 6px 10px; border-radius: 999px; font-size: 13px }
