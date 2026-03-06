@@ -10,6 +10,7 @@ import CreateListForm from "../components/CreateListForm";
 import ListCard from "../components/ListCard";
 import CreatePostForm from "../components/CreatePostForm";
 import PostCard from "../components/PostCard";
+import { redirect } from "next/navigation";
 
 /**
  * Placeholder customer id for local/demo profile rendering.
@@ -48,6 +49,17 @@ const sectionCardStyle: CSSProperties = {
 export default async function ProfilePage() {
   const session = await getServerSession(authConfig)
   const email = session?.user?.email
+  
+  if (email) {
+    const c = await prisma.customer.findFirst({
+      where: { email },
+      select: { doneStartQuiz: true },
+    });
+  
+    if (!c?.doneStartQuiz)
+      redirect("/startQuiz");
+  }
+  
   if (!email) {
     return (
       <main
