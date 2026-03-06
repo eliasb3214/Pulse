@@ -7,6 +7,7 @@ export const DEFAULT_PAGE_SIZE = 24
  * Supported sort options for the catalogue UI and API queries.
  */
 export const SORT_OPTIONS = [
+  { value: 'relevance', label: 'Relevance' },
   { value: 'shuffle', label: 'Shuffle Results' },
   { value: 'price_asc', label: 'Price: Low to High' },
   { value: 'price_desc', label: 'Price: High to Low' },

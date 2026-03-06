@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation'
 
 import { DEFAULT_PAGE_SIZE } from '../constants'
 
+const MAX_SEARCH_LENGTH = 200
+
 /**
  * Manages catalogue URL query params (pagination, sorting, filters) and helpers to update them.
  */
@@ -13,7 +15,7 @@ export function useCatalogueParams() {
   const searchParams = useSearchParams()
 
   const currentPage = Math.max(1, Number.parseInt(searchParams.get('page') ?? '1', 10) || 1)
-  const currentSort = searchParams.get('sort') ?? 'price_asc'
+  const currentSort = searchParams.get('sort') ?? 'relevance'
   const isInfiniteMode = searchParams.get('mode') !== 'pagination'
 
   const requestQuery = useMemo(() => {
@@ -26,7 +28,7 @@ export function useCatalogueParams() {
       params.set('limit', String(DEFAULT_PAGE_SIZE))
     }
     if (!params.get('sort')) {
-      params.set('sort', 'price_asc')
+      params.set('sort', 'relevance')
     }
 
     // Request server-side filter metadata (genres/tags) to enable dropdown options
@@ -39,7 +41,9 @@ export function useCatalogueParams() {
     const nextParams = new URLSearchParams(searchParams.toString())
 
     if (value && value.trim().length > 0) {
-      nextParams.set(key, value)
+      // Enforce search query length limit
+      const limitedValue = key === 'q' && value.length > MAX_SEARCH_LENGTH ? value.slice(0, MAX_SEARCH_LENGTH) : value
+      nextParams.set(key, limitedValue)
     } else {
       nextParams.delete(key)
     }

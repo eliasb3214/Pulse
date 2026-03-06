@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import Link from 'next/link'
 
 import type { CatalogueGame } from '../types'
 
@@ -62,7 +63,11 @@ export function GameCard({ game }: GameCardProps) {
       )}
 
       <div style={{ padding: 12, display: 'grid', gap: 7 }}>
-        <h4 style={{ margin: 0, fontSize: 15, lineHeight: 1.25 }}>{game.name}</h4>
+        <h4 style={{ margin: 0, fontSize: 15, lineHeight: 1.25 }}>
+          <Link href={`/catalogue/${game.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+            {game.name}
+          </Link>
+        </h4>
         <p style={{ margin: 0, opacity: 0.7, fontSize: 12 }}>
           {game.developers || game.publishers || 'Unknown studio'}
         </p>
@@ -87,6 +92,24 @@ export function GameCard({ game }: GameCardProps) {
             </span>
           ) : null}
         </div>
+        <Link
+          href={`/quiz?gameId=${game.id}`}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 8,
+            padding: '8px 10px',
+            fontSize: 12,
+            fontWeight: 700,
+            color: '#f5f2ff',
+            textDecoration: 'none',
+            background: 'linear-gradient(135deg, rgba(141, 84, 255, 0.9), rgba(88, 214, 255, 0.9))',
+          }}
+          aria-label={`Start quiz for ${game.name}`}
+        >
+          Quiz this game
+        </Link>
         <p style={{ margin: 0, opacity: 0.62, fontSize: 12 }}>
           {[game.windows && 'Win', game.mac && 'Mac', game.linux && 'Linux'].filter(Boolean).join(' · ') ||
             'Platform N/A'}

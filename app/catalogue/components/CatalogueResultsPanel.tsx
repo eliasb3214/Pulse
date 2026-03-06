@@ -138,7 +138,7 @@ export function CatalogueResultsPanel({
         </label>
 
         <button type="button" className="pulse-button" style={modeToggleButtonStyle} onClick={onModeToggle}>
-          {isInfiniteMode ? 'Use pagination' : 'Use infinite scroll'}
+          {isInfiniteMode ? 'One page at a time' : 'Infinite scroll'}
         </button>
       </div>
 
