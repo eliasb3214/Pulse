@@ -66,3 +66,25 @@ Each entry includes:
 	- app/lib/blob.ts
 	- app/page.tsx
 	**Summary:** Corrected the blobUrl formatting and uploading of the blob image in the blob storage.
+
+- **Date:** March 2, 2026
+	**Prompt:** "can you add a condition in this nav component so that the nav bar will show all the Link buttons like it does right now, except the curentPage route. also, if the session exists, display all the routes except currentPage and the "/profile" and "logout". If the session does not exist, display all except currentPage and "/signin". also dont deal with css, just deal with the Links and the correct loop logic"
+	**Files Modified:**
+	- prompt-history/Abdel-prompt-history.md
+	- app/components/NavBar.tsx
+	**Summary:** Updated the NavBar to use a single routes loop and apply the filtering rules (no CSS changes).
+
+- **Date:** March 3, 2026
+	**Prompt:** "Question 1 : Which release era do you mostly want to play? ... can you add these question in the 3rd else block in the jsx session condition, and make sure the questions are multiple choice but single select aswell"
+	**Files Modified:**
+	- prompt-history/Abdel-prompt-history.md
+	- app/startQuiz/page.tsx
+	**Summary:** Added 6 starter quiz questions as single-select radio groups in the signed-in "not doneStartQuiz" JSX branch.
+
+- **Date:** March 3, 2026
+	**Prompt:** "can you add a button in the quiz page that is unclickable if all the questions are not answered and make sure the button is clickable only when all questions have been answered"
+	**Files Modified:**
+	- prompt-history/Abdel-prompt-history.md
+	- app/startQuiz/page.tsx
+	- app/startQuiz/StartQuizClient.tsx
+	**Summary:** Moved the “is every question answered?” logic into a Client Component that tracks selected radio values in React state (no DOM access needed).
