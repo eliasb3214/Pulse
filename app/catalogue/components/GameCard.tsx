@@ -14,6 +14,8 @@ type GameCardProps = {
  * Renders a single game card with image fallback and pricing details.
  */
 export function GameCard({ game }: GameCardProps) {
+  const isFree = game.price <= 0
+
   return (
     <article title={game.aboutTheGame ?? ''} className={styles.card}>
       {game.website ? (
@@ -41,8 +43,8 @@ export function GameCard({ game }: GameCardProps) {
           <span className={styles.reviews}>({(game.positive ?? 0) + (game.negative ?? 0)} reviews)</span>
         </div>
         <div className={styles.priceRow}>
-          <span className={styles.price}>${game.price.toFixed(2)}</span>
-          {game.discount > 0 ? <span className={styles.discount}>-{game.discount}%</span> : null}
+          <span className={styles.price}>{isFree ? 'Free' : `$${game.price.toFixed(2)}`}</span>
+          {!isFree && game.discount > 0 ? <span className={styles.discount}>-{game.discount}%</span> : null}
         </div>
         <Link href={`/quiz?gameId=${game.id}`} className={styles.quizLink} aria-label={`Start quiz for ${game.name}`}>Quiz this game</Link>
         <p className={styles.platform}>{[game.windows && 'Win', game.mac && 'Mac', game.linux && 'Linux'].filter(Boolean).join(' · ') || 'Platform N/A'}</p>

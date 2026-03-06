@@ -45,6 +45,8 @@
 
 /* game detail page helpers */
 .gameDetailMain { padding: 24px; max-width: 980px; margin: 0 auto }
+.backToCatalogueLink { display: inline-block; margin-bottom: 16px; color: #58d6ff; text-decoration: none; font-weight: 600; font-size: 14px }
+.backToCatalogueLink:hover { text-decoration: underline }
 .gameTitle { margin-top: 0 }
 .gameMediaWrap { width: 100%; max-width: 720px; aspect-ratio: 16 / 9; position: relative; margin-bottom: 16px }
 .gameDesc { opacity: 0.9; white-space: pre-wrap; line-height: 1.6; margin-bottom: 12px }

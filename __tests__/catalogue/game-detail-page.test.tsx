@@ -4,6 +4,16 @@ import { render, screen } from '@testing-library/react'
 
 import GameDetails from '@/app/catalogue/[id]/page'
 
+const mockGetServerSession = vi.fn()
+
+vi.mock('next-auth', () => ({
+  getServerSession: (...args: unknown[]) => mockGetServerSession(...args),
+}))
+
+vi.mock('@/lib/auth', () => ({
+  authConfig: {},
+}))
+
 const mockNotFound = vi.fn(() => {
   throw new Error('NEXT_NOT_FOUND')
 })
@@ -34,7 +44,8 @@ const baseGame = {
   estimatedOwners: '100000-200000',
   price: 19.99,
   discount: 25,
-  aboutTheGame: 'A co-op space adventure.',
+  supportedLanguages: 'A co-op space adventure.',
+  aboutTheGame: 'Legacy description should not be displayed when supportedLanguages exists.',
   windows: true,
   mac: false,
   linux: true,
@@ -45,6 +56,7 @@ const baseGame = {
 describe('Catalogue game detail page', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockGetServerSession.mockResolvedValue(null)
   })
 
   it('renders game details for a valid id', async () => {
@@ -55,14 +67,20 @@ describe('Catalogue game detail page', () => {
 
     expect(screen.getByText('Star Voyage')).toBeTruthy()
     expect(screen.getByText('A co-op space adventure.')).toBeTruthy()
+    expect(
+      screen.queryByText('Legacy description should not be displayed when supportedLanguages exists.')
+    ).toBeNull()
     expect(screen.getByText('2026-01-10')).toBeTruthy()
     expect(screen.getByText('$19.99 (-25%)')).toBeTruthy()
     expect(screen.getByText('Windows, Linux')).toBeTruthy()
     expect(screen.getByText('Pulse Studio')).toBeTruthy()
     expect(screen.getByText('Co-op, Space')).toBeTruthy()
     expect(screen.getByRole('img', { name: 'Star Voyage' })).toBeTruthy()
+    expect(screen.getByRole('navigation', { name: 'Primary' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: '← Back to catalogue' })).toBeTruthy()
 
     expect(mockFindUnique).toHaveBeenCalledWith({ where: { id: 7 } })
+    expect(mockGetServerSession).toHaveBeenCalledTimes(1)
   })
 
   it('calls notFound for non-numeric ids', async () => {
@@ -80,12 +98,28 @@ describe('Catalogue game detail page', () => {
   it('hides numeric-only descriptions', async () => {
     mockFindUnique.mockResolvedValue({
       ...baseGame,
-      aboutTheGame: '12345',
+      supportedLanguages: '12345',
+      aboutTheGame: 'Fallback description',
     })
 
     const ui = await GameDetails({ params: { id: '7' } })
     render(ui)
 
     expect(screen.queryByText('12345')).toBeNull()
+    expect(screen.queryByText('Fallback description')).toBeNull()
+  })
+
+  it('shows Free when game price is zero', async () => {
+    mockFindUnique.mockResolvedValue({
+      ...baseGame,
+      price: 0,
+      discount: 0,
+    })
+
+    const ui = await GameDetails({ params: { id: '7' } })
+    render(ui)
+
+    expect(screen.getByText('Free')).toBeTruthy()
+    expect(screen.queryByText('$0.00')).toBeNull()
   })
 })

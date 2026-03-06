@@ -517,3 +517,27 @@ I'm wondering, with how AI ask currently works, is it possible to add a button f
 	- [__tests__/api/posts-feed/route.test.ts](../__tests__/api/posts-feed/route.test.ts)
 	- [__tests__/catalogue/game-detail-page.test.tsx](../__tests__/catalogue/game-detail-page.test.tsx)
 - **Summary**: Added dedicated API tests for `/api/posts-feed` (pagination, URL signing, invalid params, and 500 handling) and page-level tests for `catalogue/[id]` game details (rendering and notFound paths).
+
+- **Date**: 2026-03-06
+- **Prompt**: "we should add the nav bar to the details page..."
+- **Files Modified**:
+	- [app/catalogue/[id]/page.tsx](../app/catalogue/[id]/page.tsx)
+	- [__tests__/catalogue/game-detail-page.test.tsx](../__tests__/catalogue/game-detail-page.test.tsx)
+- **Summary**: Added the shared catalogue navbar to the game details page using server session data and updated tests to verify the primary navigation renders there.
+
+- **Date**: 2026-03-06
+- **Prompt**: "great, now, add a \"back to catalogue\" in the details page, AND, add supportedLanguages. It's actually the game description for some reason, in the database. So obviously, in the UI, it would show description"
+- **Files Modified**:
+	- [app/catalogue/[id]/page.tsx](../app/catalogue/[id]/page.tsx)
+	- [app/catalogue/styles.module.css](../app/catalogue/styles.module.css)
+	- [__tests__/catalogue/game-detail-page.test.tsx](../__tests__/catalogue/game-detail-page.test.tsx)
+- **Summary**: Added a "Back to catalogue" link on the game details page and switched description rendering to prefer `supportedLanguages` (with fallback), including test updates for the new behavior.
+
+- **Date**: 2026-03-06
+- **Prompt**: "great, last thing, for games that are $0, it should probably show Free instead."
+- **Files Modified**:
+	- [app/catalogue/components/GameCard.tsx](../app/catalogue/components/GameCard.tsx)
+	- [app/catalogue/[id]/page.tsx](../app/catalogue/[id]/page.tsx)
+	- [__tests__/catalogue/GameCard.test.tsx](../__tests__/catalogue/GameCard.test.tsx)
+	- [__tests__/catalogue/game-detail-page.test.tsx](../__tests__/catalogue/game-detail-page.test.tsx)
+- **Summary**: Updated catalogue pricing display so zero-priced games show "Free" instead of "$0.00" on cards and detail view, with dedicated tests for both contexts.
