@@ -122,19 +122,13 @@ export default async function Home() {
               Browse Catalogue
             </button>
           </Link>
-          {session ? (
-            <Link href="/profile" style={linkResetStyle}>
-              <button type="button" style={ghostButtonStyle} className={`${styles.homeButton} ${styles.homeGhostButton}`}>
-                Profile
-              </button>
-            </Link>
-          ) : (
+          {!session ? (
             <Link href="/signin" style={linkResetStyle}>
               <button type="button" style={ghostButtonStyle} className={`${styles.homeButton} ${styles.homeGhostButton}`}>
-                Get Started
+                Get started
               </button>
             </Link>
-          )}
+          ) : null}
         </div>
 
         <div style={{ marginTop: 64, display: 'grid', gap: 40 }}>
