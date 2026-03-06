@@ -4,18 +4,11 @@ import { notFound } from 'next/navigation'
 import prisma from '@/lib/prisma'
 
 type Props = {
-  params: {
-    id: string
-  }
+  params: Promise<{ id: string }> | { id: string }
 }
 
 export default async function GameDetails({ params }: Props) {
-  // In some Next/React versions the `params` prop may be a Promise when
-  // passed through a client boundary. Safely await it if necessary.
-  // This keeps the component resilient across dev/prod and avoids the
-  // runtime error: "`params` is a Promise and must be unwrapped with `await`."
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const resolvedParams = (params as any)?.then ? await (params as any) : params
+  const resolvedParams = await Promise.resolve(params)
 
   const id = parseInt(resolvedParams.id, 10)
   if (Number.isNaN(id)) return notFound()
