@@ -481,3 +481,17 @@ I'm wondering, with how AI ask currently works, is it possible to add a button f
 	- [app/api/games/query.ts](../app/api/games/query.ts)
 	- [app/api/games/filterMeta.ts](../app/api/games/filterMeta.ts)
 - **Summary**: Refactored the large games route into smaller modules by extracting query parsing/filter construction/sort logic into `query.ts` and filter metadata aggregation/caching into `filterMeta.ts`, leaving `route.ts` as a compact request orchestrator.
+
+- **Date**: 2026-03-06
+- **Prompt**: "there's a bug I found, if I do infinite scroll, scroll down, then refresh, it gives a way different thing for relevance...."
+- **Files Modified**:
+	- [app/catalogue/hooks/useCatalogueParams.ts](../app/catalogue/hooks/useCatalogueParams.ts)
+	- [__tests__/catalogue/useCatalogueParams.test.tsx](../__tests__/catalogue/useCatalogueParams.test.tsx)
+- **Summary**: Added an initial refresh-normalization guard that reset deep `mode=infinite&page>1` URLs to page 1 on first load, plus regression coverage for explicit infinite mode deep links.
+
+- **Date**: 2026-03-06
+- **Prompt**: "nope, didn't work, still get different games when refreshing after scrolling in infinite scroll mode"
+- **Files Modified**:
+	- [app/catalogue/hooks/useCatalogueParams.ts](../app/catalogue/hooks/useCatalogueParams.ts)
+	- [__tests__/catalogue/useCatalogueParams.test.tsx](../__tests__/catalogue/useCatalogueParams.test.tsx)
+- **Summary**: Extended the normalization logic to also handle implicit infinite mode (no `mode` query param), while preserving deep links in pagination mode, and added tests for both scenarios.
