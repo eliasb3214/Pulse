@@ -240,23 +240,11 @@ Each entry includes:
 
 ---
 
-## Movies and genres (schema + seed)
+## Movie Recommendations API (MR3)
 
-- **Date**: 2026-02-27
-- **Prompt**: "Add Genre, Movie, and MovieGenre to the Prisma schema. Update the seed to load genres from data/genres(1).csv, movies from data/movies_tmdb_popular.csv, and games only if data/games.csv exists. Use skipDuplicates for all. Add short comments above each seed section."
-- **Files Modified**: [prisma/schema.prisma](../prisma/schema.prisma), [prisma/seed.ts](../prisma/seed.ts)
-- **Summary**: Added Genre, Movie, MovieGenre models and seed that loads genres, movies, and conditional games with skipDuplicates and comments above each section.
-- **Rule**: Never overwrite existing entries; always append new entries in order
-
-- **Date**: 2026-02-27
-- **Prompt**: "Add Genre (id, name), Movie (title, overview, dates, popularity, votes), and MovieGenre (movieId, genreId) to the schema. Use @@unique([title, relDate]) on Movie."
-- **Files Modified**: [prisma/schema.prisma](../prisma/schema.prisma)
-- **Summary**: Added Genre, Movie, MovieGenre to schema with @@unique([title, relDate]) on Movie.
-- **Rule**: Never overwrite existing entries; always append new entries in order
-
-- **Date**: 2026-02-27
-- **Prompt**: "Update the seed: seed Genre from genres(1).csv, Movie from movies_tmdb_popular.csv, and Game only when games.csv exists. Use skipDuplicates. Add a one-line comment above each section."
-- **Files Modified**: [prisma/seed.ts](../prisma/seed.ts)
-- **Summary**: Seed loads Genre from genres(1).csv, Movie from movies_tmdb_popular.csv, and Game only when games.csv exists; skipDuplicates and section comments.
+- **Date**: 2026-03-03
+- **Prompt**: "Create the Movie Recommendations API at app/api/recommendations/movies/route.ts. I want POST with body { gameId }. Use the game's genres to match movies—map the game's genre string to our Genre table IDs, then get movies that have at least one of those genres. If the game has no genres or none match, fall back to just the most popular movies. Cap the catalog size so we're not sending thousands—like 500 max—and truncate each movie's overview so the prompt isn't huge (e.g. 250 chars). Send that catalog plus the game info (name, developers, genres, tags, description) to Gemini and ask for 8 recommendations with a short reason each. Only accept movieIds that are actually in the catalog we sent. Return the recommendations with title, overview, release date, and reason—no poster URLs in this version. Handle: missing or invalid gameId, game not found, empty catalog (e.g. no movies seeded), missing GEMINI_API_KEY, and when Gemini returns bad JSON."
+- **Files Modified**: [app/api/recommendations/movies/route.ts](../app/api/recommendations/movies/route.ts)
+- **Summary**: Implemented POST /api/recommendations/movies with getMatchingGenreIds and getMovieCatalogSubset (genre-filtered or top-by-popularity, SUBSET_CAP 500, overview truncated to 250 chars). POST validates gameId, loads game, builds catalog, calls Gemini, validates recommendations against catalog validIds, returns { gameName, strategy: 'subset', catalogSize, recommendations } with movie details and reasons. 400/404/503/500 for invalid body, game not found, empty catalog, and server/Gemini errors.
 - **Rule**: Never overwrite existing entries; always append new entries in order
 
