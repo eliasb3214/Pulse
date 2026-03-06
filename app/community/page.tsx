@@ -108,6 +108,13 @@ export default function CommunityPage() {
         <p className={styles.subtitle}>
            Explore posts from the community.
          </p>
+        <p className={styles.postHint}>
+          Want to create a post? Use your{' '}
+          <Link href="/profile" className={styles.postHintLink}>
+            Profile page
+          </Link>
+          .
+        </p>
 
         {isLoading && <div className={styles.loading}>Loading posts...</div>}
 

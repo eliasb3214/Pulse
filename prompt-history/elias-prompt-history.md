@@ -495,3 +495,10 @@ I'm wondering, with how AI ask currently works, is it possible to add a button f
 	- [app/catalogue/hooks/useCatalogueParams.ts](../app/catalogue/hooks/useCatalogueParams.ts)
 	- [__tests__/catalogue/useCatalogueParams.test.tsx](../__tests__/catalogue/useCatalogueParams.test.tsx)
 - **Summary**: Extended the normalization logic to also handle implicit infinite mode (no `mode` query param), while preserving deep links in pagination mode, and added tests for both scenarios.
+
+- **Date**: 2026-03-06
+- **Prompt**: "currently, a user can create a post by going to their profile. So, the community page should tell the user this technically"
+- **Files Modified**:
+	- [app/community/page.tsx](../app/community/page.tsx)
+	- [app/community/styles.module.css](../app/community/styles.module.css)
+- **Summary**: Added a visible Community page hint that tells users post creation happens from the Profile page, including a direct link to `/profile` and matching callout styling.
