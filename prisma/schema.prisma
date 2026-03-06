@@ -8,16 +8,16 @@ datasource db {
 }
 
 model Comment {
-  id           String       @id
-  postId       String
-  customerId   String
-  comment      String
-  createdAt    DateTime     @default(now())
-  Customer     Customer     @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  CustomerPost CustomerPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  id        String   @id @default(cuid())
+  postId    String
+  customerId String
+  comment   String
+  createdAt DateTime @default(now())
+  post      CustomerPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  customer  Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
 
-  @@index([customerId])
   @@index([postId])
+  @@index([customerId])
 }
 
 model Customer {
@@ -71,9 +71,9 @@ model CustomerPost {
   description String
   imageUrl    String?
   imageMime   String?
-  createdAt   DateTime  @default(now())
-  Comment     Comment[]
-  customer    Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  comments    Comment[]
 
   @@index([customerId])
 }

@@ -1,6 +1,7 @@
- 'use client'
+'use client'
 
 import { useEffect, useState } from 'react'
+import styles from './FilterSidebar.module.css'
 
 type FilterSidebarProps = {
   values: {
@@ -44,54 +45,30 @@ export function FilterSidebar({ values, onTextChange, onBooleanChange, options }
 
 
   return (
-    <aside
-      className="filter-card"
-      style={{
-        borderRadius: 14,
-        border: '1px solid rgba(255, 255, 255, 0.12)',
-        background: 'rgba(255, 255, 255, 0.05)',
-        padding: 16,
-        display: 'grid',
-        gap: 12,
-        boxSizing: 'border-box',
-        overflowX: 'hidden',
-      }}
-    >
-      <h3 style={{ margin: 0, fontSize: 18 }}>Filters</h3>
+    <aside className={styles.filterCard}>
+      <h3 className={styles.heading}>Filters</h3>
 
-      {options?.genres && options.genres.length > 0 ? (
-        <ComboInput
-          label="Genres"
-          value={localGenres}
-          onChange={(v) => {
-            setLocalGenres(v)
-            onTextChange('genres', v || undefined)
-          }}
-          options={options.genres}
-          placeholder="Single-Player, Multi-Player"
-        />
-      ) : (
-        <LabeledInput
-          label="Genres"
-          value={localGenres}
-          placeholder="Single-Player, Multi-Player"
-          onChange={(value) => {
-            setLocalGenres(value)
-            onTextChange('genres', value || undefined)
-          }}
-        />
-      )}
+      <ComboInput
+        label="Genres"
+        value={localGenres}
+        onChange={(v) => {
+          setLocalGenres(v)
+          onTextChange('genres', v || undefined)
+        }}
+        options={options?.genres ?? []}
+        isLoadingOptions={options !== undefined && options.genres === undefined}
+        placeholder="Single-Player, Multi-Player"
+      />
       {options?.categories && options.categories.length > 0 ? (
-        <label style={{ display: 'grid', gap: 6, fontSize: 13 }}>
-          <span style={{ opacity: 0.82 }}>Categories</span>
+        <label className={styles.labeled}>
+          <span className={styles.labelText}>Categories</span>
           <select
-            className="filter-select"
+            className={styles.filterSelect}
             value={localCategories}
             onChange={(e) => {
               setLocalCategories(e.target.value)
               onTextChange('categories', e.target.value || undefined)
             }}
-            style={{ height: 36, borderRadius: 10, padding: '0 12px' }}
           >
             <option value="">— any —</option>
             {options.categories.map((c: string) => (
@@ -112,30 +89,19 @@ export function FilterSidebar({ values, onTextChange, onBooleanChange, options }
           }}
         />
       )}
-      {options?.tags && options.tags.length > 0 ? (
-        <ComboInput
-          label="Tags"
-          value={localTags}
-          onChange={(v) => {
-            setLocalTags(v)
-            onTextChange('tags', v || undefined)
-          }}
-          options={options.tags}
-          placeholder="Indie, Sports"
-        />
-      ) : (
-        <LabeledInput
-          label="Tags"
-          value={localTags}
-          placeholder="Indie, Sports"
-          onChange={(value) => {
-            setLocalTags(value)
-            onTextChange('tags', value || undefined)
-          }}
-        />
-      )}
+      <ComboInput
+        label="Tags"
+        value={localTags}
+        onChange={(v) => {
+          setLocalTags(v)
+          onTextChange('tags', v || undefined)
+        }}
+        options={options?.tags ?? []}
+        isLoadingOptions={options !== undefined && options.tags === undefined}
+        placeholder="Indie, Sports"
+      />
 
-      <div className="price-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+      <div className={styles.priceGrid}>
         <LabeledInput
           label="Min Price"
           value={localMinPrice}
@@ -176,22 +142,7 @@ export function FilterSidebar({ values, onTextChange, onBooleanChange, options }
         label="Linux"
         onChange={(checked) => onBooleanChange('linux', checked)}
       />
-
-      <style jsx>{`
-        .filter-card {
-          min-width: 0;
-          width: 100%;
-          max-width: 100%;
-        }
-
-        .price-grid {
-          min-width: 0;
-          width: 100%;
-          max-width: 100%;
-          box-sizing: border-box;
-          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-        }
-      `}</style>
+      
     </aside>
   )
 }
@@ -209,48 +160,9 @@ type LabeledInputProps = {
  */
 function LabeledInput({ label, value, placeholder, onChange, inputMode = 'text' }: LabeledInputProps) {
   return (
-    <label className="filter-label" style={{ display: 'grid', gap: 6, fontSize: 13 }}>
-      <span style={{ opacity: 0.82 }}>{label}</span>
-      <input
-        className="filter-input"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        placeholder={placeholder}
-        inputMode={inputMode}
-        style={{
-          height: 36,
-          borderRadius: 10,
-          border: '1px solid rgba(255, 255, 255, 0.16)',
-          background: 'rgba(10, 8, 21, 0.52)',
-          color: '#f5f2ff',
-          padding: '0 12px',
-          width: '100%',
-          maxWidth: '100%',
-          boxSizing: 'border-box',
-        }}
-      />
-
-      <style jsx>{`
-        .filter-label {
-          min-width: 0;
-          width: 100%;
-          max-width: 100%;
-          box-sizing: border-box;
-        }
-
-        .filter-input {
-          min-width: 0;
-          width: 100%;
-          max-width: 100%;
-          box-sizing: border-box;
-        }
-
-        .filter-input:focus {
-          outline: none;
-          border-color: rgba(141, 84, 255, 0.92);
-          box-shadow: 0 0 0 3px rgba(141, 84, 255, 0.22);
-        }
-      `}</style>
+    <label className={styles.filterLabel}>
+      <span className={styles.labelText}>{label}</span>
+      <input className={styles.filterInput} value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} inputMode={inputMode} />
     </label>
   )
 }
@@ -266,19 +178,9 @@ type FilterCheckboxProps = {
  */
 function FilterCheckbox({ checked, label, onChange }: FilterCheckboxProps) {
   return (
-    <label
-      style={{
-        display: 'flex',
-        gap: 8,
-        alignItems: 'center',
-        fontSize: 14,
-        width: '100%',
-        minWidth: 0,
-        boxSizing: 'border-box',
-      }}
-    >
+    <label className={styles.filterCheckboxRow}>
       <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
-      <span>{label}</span>
+      <span className={styles.labelText}>{label}</span>
     </label>
   )
 }
@@ -289,13 +191,20 @@ type ComboInputProps = {
   onChange: (v: string) => void
   options: string[]
   placeholder?: string
+  isLoadingOptions?: boolean
 }
 
-function ComboInput({ label, value, onChange, options, placeholder = '' }: ComboInputProps) {
+function ComboInput({ label, value, onChange, options, placeholder = '', isLoadingOptions = false }: ComboInputProps) {
   const [open, setOpen] = useState(false)
   const [local, setLocal] = useState(value)
+  const hasOptions = options.length > 0
 
   useEffect(() => setLocal(value), [value])
+  useEffect(() => {
+    if (!hasOptions) {
+      setOpen(false)
+    }
+  }, [hasOptions])
 
   // Choose option and close
   const pick = (v: string) => {
@@ -305,109 +214,28 @@ function ComboInput({ label, value, onChange, options, placeholder = '' }: Combo
   }
 
   // Close dropdown if focus leaves the component
-  const handleBlur = (e: any) => {
+  const handleBlur = (e: React.FocusEvent<HTMLLabelElement>) => {
     const related = e.relatedTarget as Node | null
     if (!related || !e.currentTarget.contains(related)) setOpen(false)
   }
 
   return (
-    <label onBlur={handleBlur} style={{ display: 'grid', gap: 6, fontSize: 13, position: 'relative' }}>
-      <span style={{ opacity: 0.82 }}>{label}</span>
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-        <input
-          className="filter-input"
-          value={local}
-          onChange={(e) => {
-            setLocal(e.target.value)
-            onChange(e.target.value)
-          }}
-          onFocus={() => setOpen(true)}
-          
-          placeholder={placeholder}
-          style={{
-            height: 36,
-            borderRadius: 10,
-            padding: '0 12px',
-            flex: 1,
-            background: 'rgba(26, 16, 43, 0.95)',
-            color: '#f5f2ff',
-            border: '1px solid rgba(255, 255, 255, 0.16)',
-            boxSizing: 'border-box',
-            outline: 'none',
-            appearance: 'none',
-          }}
-        />
-        <button
-          type="button"
-          aria-label="Toggle options"
-          onClick={() => setOpen((s) => !s)}
-          className="filter-select-toggle"
-          style={{ height: 36, borderRadius: 10, padding: '0 10px' }}
-        >
-          ▾
-        </button>
+    <label onBlur={handleBlur} className={styles.labeled}>
+      <span className={styles.labelText}>{label}</span>
+      <div className={styles.comboRow}>
+        <input className={styles.filterInput} value={local} onChange={(e) => { setLocal(e.target.value); onChange(e.target.value) }} onFocus={() => { if (hasOptions) setOpen(true) }} placeholder={placeholder} />
+        <button type="button" aria-label="Toggle options" onClick={() => { if (hasOptions) setOpen((s) => !s) }} className={styles.filterSelectToggle} disabled={!hasOptions}>▾</button>
       </div>
+      {isLoadingOptions && !hasOptions ? <span className={styles.comboHint}>Loading options...</span> : null}
 
-      {open && (
-        <div className="combo-dropdown" role="listbox">
-          <button type="button" className="combo-item" onMouseDown={() => pick('')}>— any —</button>
+      {open && hasOptions && (
+        <div className={styles.comboDropdown} role="listbox">
+          <button type="button" className={styles.comboItem} onMouseDown={() => pick('')}>— any —</button>
           {options.map((o) => (
-            <button key={o} type="button" className="combo-item" onMouseDown={() => pick(o)}>
-              {o}
-            </button>
+            <button key={o} type="button" className={styles.comboItem} onMouseDown={() => pick(o)}>{o}</button>
           ))}
         </div>
       )}
-
-      <style jsx>{`
-        .filter-select-toggle {
-          background: rgba(26, 16, 43, 0.95);
-          color: #f5f2ff;
-          border: 1px solid rgba(255, 255, 255, 0.24);
-          cursor: pointer;
-          transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-          padding: 0 10px;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-        }
-        .filter-select-toggle:hover {
-          background: rgba(34, 21, 55, 0.98);
-          border-color: rgba(255,255,255,0.34);
-        }
-        .filter-select-toggle:focus {
-          outline: none;
-          border-color: rgba(141, 84, 255, 0.92);
-          box-shadow: 0 0 0 3px rgba(141, 84, 255, 0.26);
-        }
-
-        .combo-dropdown {
-          position: absolute;
-          z-index: 40;
-          top: calc(100% + 6px);
-          left: 0;
-          right: 0;
-          max-height: 220px;
-          overflow: auto;
-          border-radius: 10px;
-          border: 1px solid rgba(255,255,255,0.12);
-          background: #26173f;
-          box-shadow: 0 6px 18px rgba(0,0,0,0.6);
-          padding: 6px;
-          display: grid;
-        }
-        .combo-item {
-          text-align: left;
-          background: transparent;
-          color: #f5f2ff;
-          border: none;
-          padding: 8px 10px;
-          border-radius: 8px;
-          cursor: pointer;
-        }
-        .combo-item:hover { background: rgba(34, 21, 55, 0.9); }
-        .combo-item:active { background: rgba(141,84,255,0.12); }
-      `}</style>
     </label>
   )
 }
