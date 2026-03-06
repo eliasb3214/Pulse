@@ -52,12 +52,12 @@ async function getMovieCatalogSubset(
     where: whereFilter,
     orderBy: { popularity: 'desc' },
     take: SUBSET_CAP,
-    include: { movieGenres: { include: { genre: true } } },
+    include: { MovieGenre: { include: { genre: true } } },
   })
   for (const m of movies) {
     validIds.add(m.id)
     const overview = (m.overview ?? '').slice(0, OVERVIEW_TRUNCATE_SUBSET)
-    const genres = m.movieGenres.map((mg) => mg.genre.name).join(', ')
+    const genres = m.MovieGenre.map((mg) => mg.genre.name).join(', ')
     lines.push(`${m.id}\t${m.title}\t${overview}\t${genres}`)
   }
   return { lines, validIds }

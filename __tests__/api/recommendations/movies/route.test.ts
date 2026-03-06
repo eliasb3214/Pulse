@@ -48,7 +48,7 @@ const sampleCatalogMovie = {
   id: 10,
   title: 'Sample Movie',
   overview: 'A great film.',
-  movieGenres: [{ genre: { name: 'Action' } }],
+  MovieGenre: [{ genre: { name: 'Action' } }],
 }
 
 const sampleMovieDetails = {
