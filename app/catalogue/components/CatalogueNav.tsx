@@ -30,15 +30,15 @@ export function CatalogueNav({ session, status }: CatalogueNavProps) {
           <span className={styles.loadingText}>Loading...</span>
         ) : session ? (
           <Link href="/logout" className={styles.linkReset}>
-            <button type="button" className={styles.primaryButton}>Logout</button>
+            <button type="button" className={`${styles.primaryButton} nav-btn-interactive nav-btn-solid`}>Logout</button>
           </Link>
         ) : (
           <>
             <Link href="/signin" className={styles.linkReset}>
-              <button type="button" className={styles.primaryButton}>Sign In</button>
+              <button type="button" className={`${styles.primaryButton} nav-btn-interactive nav-btn-solid`}>Sign In</button>
             </Link>
             <Link href="/login" className={styles.linkReset}>
-              <button type="button" className={styles.primaryButton}>Login</button>
+              <button type="button" className={`${styles.primaryButton} nav-btn-interactive nav-btn-solid`}>Login</button>
             </Link>
           </>
         )}

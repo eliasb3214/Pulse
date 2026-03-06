@@ -78,19 +78,19 @@ export default function CommunityPage() {
           {session ? (
             <>
               <Link href="/profile" style={{ textDecoration: 'none' }}>
-                <button type="button" className={styles.primaryButton}>Profile</button>
+                <button type="button" className={`${styles.primaryButton} nav-btn-interactive nav-btn-solid`}>Profile</button>
               </Link>
               <Link href="/logout" style={{ textDecoration: 'none' }}>
-                <button type="button" className={styles.primaryButton}>Logout</button>
+                <button type="button" className={`${styles.primaryButton} nav-btn-interactive nav-btn-solid`}>Logout</button>
               </Link>
             </>
           ) : (
             <>
               <Link href="/signin" style={{ textDecoration: 'none' }}>
-                <button type="button" className={styles.primaryButton}>Sign up</button>
+                <button type="button" className={`${styles.primaryButton} nav-btn-interactive nav-btn-solid`}>Sign up</button>
               </Link>
               <Link href="/login" style={{ textDecoration: 'none' }}>
-                <button type="button" className={styles.primaryButton}>Login</button>
+                <button type="button" className={`${styles.primaryButton} nav-btn-interactive nav-btn-solid`}>Login</button>
               </Link>
             </>
           )}

@@ -18,3 +18,28 @@ a{ color: var(--accent); }
 button{ font-family: inherit }
 .container-xxl{ max-width: 1200px; margin: 0 auto; }
 .visually-center{ display:flex; align-items:center; justify-content:center }
+
+/* Shared navbar button interactions used across pages */
+.nav-btn-interactive {
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease,
+    border-color 180ms ease, background 180ms ease;
+  will-change: transform, box-shadow;
+}
+
+.nav-btn-interactive:hover {
+  transform: translateY(-4px) scale(1.02);
+}
+
+.nav-btn-interactive:active {
+  transform: translateY(-1px) scale(0.99);
+}
+
+.nav-btn-interactive:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(88, 214, 255, 0.34), 0 14px 28px rgba(10, 6, 20, 0.34);
+}
+
+.nav-btn-solid:hover {
+  box-shadow: 0 18px 34px rgba(88, 214, 255, 0.34) !important;
+  filter: brightness(1.05);
+}
