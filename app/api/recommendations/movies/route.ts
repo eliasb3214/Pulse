@@ -105,7 +105,6 @@ export async function POST(request: Request) {
         { status: 503 }
       )
     }
-
     const name = game.name ?? 'Unknown'
     const developers = game.developers ?? ''
     const description = (game.aboutTheGame ?? '').slice(0, 2000)
@@ -113,16 +112,17 @@ export async function POST(request: Request) {
     const tags = (game.tags ?? '').slice(0, 400)
     const header = 'id\ttitle\toverview\tgenres'
     const catalogBlob = [header, ...catalog.lines].join('\n')
-    const prompt = `You recommend movies from the following catalog. The user likes this video game:
-Name: ${name}${developers ? `\nDeveloper(s): ${developers}` : ''}
-Genres: ${genres}
-Tags: ${tags}
-Description: ${description}
-Rules: Recommend movies that match the game's themes, tone, genre. Only recommend from the catalog. Each movieId must be from the catalog. Return exactly 8 recommendations.
-Catalog (tab-separated):
-${catalogBlob}
-Return valid JSON only: {"recommendations":[{"movieId":<number>,"reason":"<short reason>"}]}`
-
+    const prompt = [
+      'You recommend movies from the following catalog. The user likes this video game:',
+      `Name: ${name}${developers ? `\nDeveloper(s): ${developers}` : ''}`,
+      `Genres: ${genres}`,
+      `Tags: ${tags}`,
+      `Description: ${description}`,
+      "Rules: Recommend movies that match the game's themes, tone, genre. Only recommend from the catalog. Each movieId must be from the catalog. Return exactly 8 recommendations.",
+      'Catalog (tab-separated):',
+      catalogBlob,
+      'Return valid JSON only: {"recommendations":[{"movieId":<number>,"reason":"<short reason>"}]}',
+    ].join('\n')
     const ai = new GoogleGenAI({ apiKey })
     let response: Awaited<ReturnType<typeof ai.models.generateContent>>
     try {
