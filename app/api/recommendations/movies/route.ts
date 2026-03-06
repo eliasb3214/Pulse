@@ -8,7 +8,7 @@ import { GoogleGenAI } from '@google/genai'
 import { NextResponse } from 'next/server'
 import prisma from '../../../../lib/prisma'
 
-const SUBSET_CAP = 300
+const SUBSET_CAP = 100
 const OVERVIEW_TRUNCATE_SUBSET = 250
 
 /**
