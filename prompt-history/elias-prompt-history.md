@@ -456,3 +456,28 @@ I'm wondering, with how AI ask currently works, is it possible to add a button f
 	- [app/catalogue/components/FilterSidebar.tsx](../app/catalogue/components/FilterSidebar.tsx)
 	- [app/catalogue/components/FilterSidebar.module.css](../app/catalogue/components/FilterSidebar.module.css)
 - **Summary**: Added a small loading-state hint (`Loading options...`) to Genres/Tags combo fields while filter metadata is still being fetched, so users understand why the dropdown toggle is temporarily disabled.
+
+- **Date**: 2026-03-06
+- **Prompt**: "our catalogue takes some time to generate all the games... any way we can make it way faster?"
+- **Files Modified**:
+	- [app/catalogue/hooks/useCatalogueParams.ts](../app/catalogue/hooks/useCatalogueParams.ts)
+	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+	- [__tests__/api/games/games.test.ts](../__tests__/api/games/games.test.ts)
+- **Summary**: Reduced catalogue load latency by removing always-on filter metadata from normal game fetches, adding a metadata-only API path with short in-memory caching, fetching metadata separately in the background, and debouncing search-triggered requests.
+
+- **Date**: 2026-03-06
+- **Prompt**: "great, but there's a slight problem, when i scroll down in infinite scrolling mode, it like, gets me to the top again, it can be annoying for a user"
+- **Files Modified**:
+	- [app/catalogue/components/CatalogueResultsPanel.tsx](../app/catalogue/components/CatalogueResultsPanel.tsx)
+	- [app/catalogue/components/CatalogueResultsPanel.module.css](../app/catalogue/components/CatalogueResultsPanel.module.css)
+	- [__tests__/catalogue/CatalogueResultsPanel.test.tsx](../__tests__/catalogue/CatalogueResultsPanel.test.tsx)
+- **Summary**: Fixed infinite-scroll jump behavior by keeping existing cards rendered while loading additional pages (instead of swapping to full skeleton state), adding a lightweight "Loading more games..." indicator, and covering the scenario with a regression test.
+
+- **Date**: 2026-03-06
+- **Prompt**: "thats a LOT of lines for games route, can it be divided?"
+- **Files Modified**:
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+	- [app/api/games/query.ts](../app/api/games/query.ts)
+	- [app/api/games/filterMeta.ts](../app/api/games/filterMeta.ts)
+- **Summary**: Refactored the large games route into smaller modules by extracting query parsing/filter construction/sort logic into `query.ts` and filter metadata aggregation/caching into `filterMeta.ts`, leaving `route.ts` as a compact request orchestrator.

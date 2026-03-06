@@ -127,4 +127,19 @@ describe('CatalogueResultsPanel', () => {
 
     expect(screen.getByText('You reached the end of this result set.')).toBeTruthy()
   })
+
+  it('keeps cards visible while loading next page in infinite mode', () => {
+    render(
+      <CatalogueResultsPanel
+        {...baseProps}
+        isInfiniteMode
+        isLoading
+        currentPage={2}
+        gamesState={{ ...baseProps.gamesState, page: 2 }}
+      />
+    )
+
+    expect(screen.getByText('Sample')).toBeTruthy()
+    expect(screen.getByText('Loading more games...')).toBeTruthy()
+  })
 })

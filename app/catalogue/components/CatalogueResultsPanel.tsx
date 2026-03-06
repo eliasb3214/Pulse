@@ -47,6 +47,7 @@ export function CatalogueResultsPanel({
   updateParam,
 }: CatalogueResultsPanelProps) {
   const [shuffledSeed, setShuffledSeed] = useState<number | null>(null)
+  const isLoadingMoreInInfiniteMode = isInfiniteMode && isLoading && currentPage > 1 && cards.length > 0
 
   // Ensure we have a seed when sort mode is 'shuffle'. Persist seed in URL so shuffle is repeatable.
   // Use an effect to avoid calling `updateParam` (router.replace) during render.
@@ -131,7 +132,7 @@ export function CatalogueResultsPanel({
         </button>
       </div>
 
-      {isLoading ? (
+      {isLoading && !isLoadingMoreInInfiniteMode ? (
         <CatalogueSkeletonGrid itemCount={DEFAULT_PAGE_SIZE} />
       ) : error ? (
         <div className={styles.panelBox}>{error}</div>
@@ -148,6 +149,7 @@ export function CatalogueResultsPanel({
       {isInfiniteMode ? (
         <div className={styles.statsRow}>
           <p className={styles.statsText}>Loaded {cards.length} of {gamesState.totalCount.toLocaleString()} games</p>
+          {isLoadingMoreInInfiniteMode ? <p className={styles.loadingMoreText}>Loading more games...</p> : null}
           {currentPage < gamesState.totalPages ? (
             <div ref={setSentinelNode} className={styles.sentinel} aria-hidden="true" />
           ) : (

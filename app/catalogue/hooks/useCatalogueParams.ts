@@ -31,9 +31,6 @@ export function useCatalogueParams() {
       params.set('sort', 'relevance')
     }
 
-    // Request server-side filter metadata (genres/tags) to enable dropdown options
-    params.set('filterMeta', 'true')
-
     return params.toString()
   }, [searchParams])
 

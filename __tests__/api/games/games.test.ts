@@ -145,4 +145,31 @@ describe('GET /api/games', () => {
 
     consoleErrorSpy.mockRestore()
   })
+
+  it('supports metadata-only mode without running pagination queries', async () => {
+    mockedPrisma.game.findMany.mockResolvedValueOnce([
+      {
+        genres: 'Action, Indie',
+        tags: 'RPG',
+      },
+    ])
+
+    const response = await GET(new Request('http://localhost:3000/api/games?filterMeta=true&metaOnly=true'))
+    const body = await response.json()
+
+    expect(response.status).toBe(200)
+    expect(mockedPrisma.game.count).not.toHaveBeenCalled()
+    expect(mockedPrisma.game.findMany).toHaveBeenCalledTimes(1)
+    expect(body).toEqual({
+      filterMeta: {
+        genres: {
+          Action: 1,
+          Indie: 1,
+        },
+        tags: {
+          RPG: 1,
+        },
+      },
+    })
+  })
 })
