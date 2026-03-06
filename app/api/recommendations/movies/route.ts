@@ -37,32 +37,23 @@ async function getMovieCatalogSubset(
 ): Promise<{ lines: string[]; validIds: Set<number> }> {
   const validIds = new Set<number>()
   const lines: string[] = []
-  let movies: Array<{
-    id: number
-    title: string
-    overview: string | null
-    movieGenres: Array<{ genre: { name: string } }>
-  }>
+
+  let whereFilter: { id?: { in: number[] } } = {}
   if (gameGenreIds.length > 0) {
     const movieIds = await prisma.movieGenre.findMany({
       where: { genreId: { in: gameGenreIds } },
       select: { movieId: true },
       distinct: ['movieId'],
     })
-    const ids = movieIds.map((x) => x.movieId)
-    movies = await prisma.movie.findMany({
-      where: { id: { in: ids } },
-      orderBy: { popularity: 'desc' },
-      take: SUBSET_CAP,
-      include: { movieGenres: { include: { genre: true } } },
-    })
-  } else {
-    movies = await prisma.movie.findMany({
-      orderBy: { popularity: 'desc' },
-      take: SUBSET_CAP,
-      include: { movieGenres: { include: { genre: true } } },
-    })
+    whereFilter = { id: { in: movieIds.map((x) => x.movieId) } }
   }
+
+  const movies = await prisma.movie.findMany({
+    where: whereFilter,
+    orderBy: { popularity: 'desc' },
+    take: SUBSET_CAP,
+    include: { movieGenres: { include: { genre: true } } },
+  })
   for (const m of movies) {
     validIds.add(m.id)
     const overview = (m.overview ?? '').slice(0, OVERVIEW_TRUNCATE_SUBSET)
@@ -133,10 +124,42 @@ ${catalogBlob}
 Return valid JSON only: {"recommendations":[{"movieId":<number>,"reason":"<short reason>"}]}`
 
     const ai = new GoogleGenAI({ apiKey })
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
-      contents: prompt,
-    })
+    let response: Awaited<ReturnType<typeof ai.models.generateContent>>
+    try {
+      response = await ai.models.generateContent({
+        model: 'gemini-2.5-flash',
+        contents: prompt,
+      })
+    } catch (geminiErr) {
+      const msg = geminiErr instanceof Error ? geminiErr.message : String(geminiErr)
+      const lower = msg.toLowerCase()
+      if (
+        lower.includes('429') ||
+        lower.includes('quota') ||
+        lower.includes('rate limit') ||
+        lower.includes('resource exhausted') ||
+        lower.includes('resource_exhausted')
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              'Gemini API rate limit or quota exceeded. Try again in a few minutes or check your quota in Google AI Studio.',
+          },
+          { status: 429 }
+        )
+      }
+      if (lower.includes('api key') || lower.includes('invalid') || lower.includes('401')) {
+        return NextResponse.json(
+          { error: 'Invalid or missing Gemini API key. Check GEMINI_API_KEY in your environment.' },
+          { status: 500 }
+        )
+      }
+      console.error('Gemini API error:', geminiErr)
+      return NextResponse.json(
+        { error: `AI service error: ${msg}` },
+        { status: 500 }
+      )
+    }
     const raw = (response.text ?? '').trim()
     const jsonStr = raw.replace(/^```json\s*/i, '').replace(/\s*```$/i, '').trim()
     let parsed: { recommendations?: unknown }
@@ -179,6 +202,7 @@ Return valid JSON only: {"recommendations":[{"movieId":<number>,"reason":"<short
     })
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unknown error'
+    console.error('Recommendations API error:', err)
     return NextResponse.json({ error: message }, { status: 500 })
   }
 }
