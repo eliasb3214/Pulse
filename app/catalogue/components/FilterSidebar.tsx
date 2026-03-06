@@ -48,28 +48,17 @@ export function FilterSidebar({ values, onTextChange, onBooleanChange, options }
     <aside className={styles.filterCard}>
       <h3 className={styles.heading}>Filters</h3>
 
-      {options?.genres && options.genres.length > 0 ? (
-        <ComboInput
-          label="Genres"
-          value={localGenres}
-          onChange={(v) => {
-            setLocalGenres(v)
-            onTextChange('genres', v || undefined)
-          }}
-          options={options.genres}
-          placeholder="Single-Player, Multi-Player"
-        />
-      ) : (
-        <LabeledInput
-          label="Genres"
-          value={localGenres}
-          placeholder="Single-Player, Multi-Player"
-          onChange={(value) => {
-            setLocalGenres(value)
-            onTextChange('genres', value || undefined)
-          }}
-        />
-      )}
+      <ComboInput
+        label="Genres"
+        value={localGenres}
+        onChange={(v) => {
+          setLocalGenres(v)
+          onTextChange('genres', v || undefined)
+        }}
+        options={options?.genres ?? []}
+        isLoadingOptions={options !== undefined && options.genres === undefined}
+        placeholder="Single-Player, Multi-Player"
+      />
       {options?.categories && options.categories.length > 0 ? (
         <label className={styles.labeled}>
           <span className={styles.labelText}>Categories</span>
@@ -100,28 +89,17 @@ export function FilterSidebar({ values, onTextChange, onBooleanChange, options }
           }}
         />
       )}
-      {options?.tags && options.tags.length > 0 ? (
-        <ComboInput
-          label="Tags"
-          value={localTags}
-          onChange={(v) => {
-            setLocalTags(v)
-            onTextChange('tags', v || undefined)
-          }}
-          options={options.tags}
-          placeholder="Indie, Sports"
-        />
-      ) : (
-        <LabeledInput
-          label="Tags"
-          value={localTags}
-          placeholder="Indie, Sports"
-          onChange={(value) => {
-            setLocalTags(value)
-            onTextChange('tags', value || undefined)
-          }}
-        />
-      )}
+      <ComboInput
+        label="Tags"
+        value={localTags}
+        onChange={(v) => {
+          setLocalTags(v)
+          onTextChange('tags', v || undefined)
+        }}
+        options={options?.tags ?? []}
+        isLoadingOptions={options !== undefined && options.tags === undefined}
+        placeholder="Indie, Sports"
+      />
 
       <div className={styles.priceGrid}>
         <LabeledInput
@@ -213,13 +191,20 @@ type ComboInputProps = {
   onChange: (v: string) => void
   options: string[]
   placeholder?: string
+  isLoadingOptions?: boolean
 }
 
-function ComboInput({ label, value, onChange, options, placeholder = '' }: ComboInputProps) {
+function ComboInput({ label, value, onChange, options, placeholder = '', isLoadingOptions = false }: ComboInputProps) {
   const [open, setOpen] = useState(false)
   const [local, setLocal] = useState(value)
+  const hasOptions = options.length > 0
 
   useEffect(() => setLocal(value), [value])
+  useEffect(() => {
+    if (!hasOptions) {
+      setOpen(false)
+    }
+  }, [hasOptions])
 
   // Choose option and close
   const pick = (v: string) => {
@@ -229,7 +214,7 @@ function ComboInput({ label, value, onChange, options, placeholder = '' }: Combo
   }
 
   // Close dropdown if focus leaves the component
-  const handleBlur = (e: any) => {
+  const handleBlur = (e: React.FocusEvent<HTMLLabelElement>) => {
     const related = e.relatedTarget as Node | null
     if (!related || !e.currentTarget.contains(related)) setOpen(false)
   }
@@ -238,11 +223,12 @@ function ComboInput({ label, value, onChange, options, placeholder = '' }: Combo
     <label onBlur={handleBlur} className={styles.labeled}>
       <span className={styles.labelText}>{label}</span>
       <div className={styles.comboRow}>
-        <input className={styles.filterInput} value={local} onChange={(e) => { setLocal(e.target.value); onChange(e.target.value) }} onFocus={() => setOpen(true)} placeholder={placeholder} />
-        <button type="button" aria-label="Toggle options" onClick={() => setOpen((s) => !s)} className={styles.filterSelectToggle}>▾</button>
+        <input className={styles.filterInput} value={local} onChange={(e) => { setLocal(e.target.value); onChange(e.target.value) }} onFocus={() => { if (hasOptions) setOpen(true) }} placeholder={placeholder} />
+        <button type="button" aria-label="Toggle options" onClick={() => { if (hasOptions) setOpen((s) => !s) }} className={styles.filterSelectToggle} disabled={!hasOptions}>▾</button>
       </div>
+      {isLoadingOptions && !hasOptions ? <span className={styles.comboHint}>Loading options...</span> : null}
 
-      {open && (
+      {open && hasOptions && (
         <div className={styles.comboDropdown} role="listbox">
           <button type="button" className={styles.comboItem} onMouseDown={() => pick('')}>— any —</button>
           {options.map((o) => (

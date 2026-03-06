@@ -442,3 +442,17 @@ I'm wondering, with how AI ask currently works, is it possible to add a button f
 	- [app/quiz/page.tsx](../app/quiz/page.tsx)
 	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
 - **Summary**: Added shared navbar button interaction classes and applied them to nav action buttons across homepage, catalogue, community, profile, and quiz for consistent hover, active, and focus-visible behavior.
+
+- **Date**: 2026-03-06
+- **Prompt**: "I figured a bug, it takes some time to load the data right, if you click a filter box text before then, it just bugs out the thing, u wont be able to access the dropdown for whatever reason"
+- **Files Modified**:
+	- [app/catalogue/components/FilterSidebar.tsx](../app/catalogue/components/FilterSidebar.tsx)
+	- [app/catalogue/components/FilterSidebar.module.css](../app/catalogue/components/FilterSidebar.module.css)
+- **Summary**: Fixed the timing-related dropdown bug by keeping Genres/Tags as stable combo components before options load, disabling toggle behavior until options are available, and anchoring the absolute dropdown to the correct field container.
+
+- **Date**: 2026-03-06
+- **Prompt**: "yeah sure"
+- **Files Modified**:
+	- [app/catalogue/components/FilterSidebar.tsx](../app/catalogue/components/FilterSidebar.tsx)
+	- [app/catalogue/components/FilterSidebar.module.css](../app/catalogue/components/FilterSidebar.module.css)
+- **Summary**: Added a small loading-state hint (`Loading options...`) to Genres/Tags combo fields while filter metadata is still being fetched, so users understand why the dropdown toggle is temporarily disabled.
