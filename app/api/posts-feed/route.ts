@@ -1,11 +1,10 @@
 /**
  * GET /api/posts-feed
  * Returns paginated list of all posts.
- * NOTE: Comments functionality requires the database schema to be updated
- * to link Comment model to CustomerPost and Customer.
  */
 import { NextResponse } from 'next/server'
 import prisma from '../../../lib/prisma'
+import { createSasUrl } from '../../../lib/blob'
 
 export async function GET(request: Request) {
   try {
@@ -33,12 +32,23 @@ export async function GET(request: Request) {
       },
     })
 
+    const postsWithSignedUrls = posts.map((post) => ({
+      ...post,
+      imageUrl: post.imageUrl ? createSasUrl(post.imageUrl) : null,
+      customer: {
+        ...post.customer,
+        profilePictureUrl: post.customer.profilePictureUrl
+          ? createSasUrl(post.customer.profilePictureUrl)
+          : null,
+      },
+    }))
+
     return NextResponse.json({
       page,
       limit,
       totalCount,
       totalPages,
-      posts,
+      posts: postsWithSignedUrls,
     })
   } catch (error) {
     console.error('Posts feed API error', { error })

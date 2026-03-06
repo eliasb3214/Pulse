@@ -34,6 +34,11 @@ export default function CommunityPage() {
   const [totalPages, setTotalPages] = useState(1)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [brokenAuthorAvatars, setBrokenAuthorAvatars] = useState<Record<string, boolean>>({})
+  const [brokenPostImages, setBrokenPostImages] = useState<Record<string, boolean>>({})
+
+  const getInitial = (value: string | null | undefined) =>
+    value?.trim().charAt(0).toUpperCase() || 'U'
 
   useEffect(() => {
     const fetchPosts = async () => {
@@ -45,6 +50,8 @@ export default function CommunityPage() {
         const data = (await res.json()) as PostsResponse
         setPosts(data.posts)
         setTotalPages(data.totalPages)
+        setBrokenAuthorAvatars({})
+        setBrokenPostImages({})
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Failed to load posts')
       } finally {
@@ -114,9 +121,25 @@ export default function CommunityPage() {
               <article className={styles.postCard}>
                 {/* Author info */}
                 <div className={styles.authorInfo}>
-                  {post.customer.profilePictureUrl && (
-                    <img src={post.customer.profilePictureUrl} alt={post.customer.name || 'User'} className={styles.avatar} />
-                  )}
+                  <div className={styles.avatarShell}>
+                    {post.customer.profilePictureUrl && !brokenAuthorAvatars[post.id] ? (
+                      <img
+                        src={post.customer.profilePictureUrl}
+                        alt={post.customer.name || 'User'}
+                        className={styles.avatar}
+                        onError={() =>
+                          setBrokenAuthorAvatars((prev) => ({
+                            ...prev,
+                            [post.id]: true,
+                          }))
+                        }
+                      />
+                    ) : (
+                      <span className={styles.avatarInitial}>
+                        {getInitial(post.customer.name || post.customer.email)}
+                      </span>
+                    )}
+                  </div>
                   <div>
                     <p style={{ margin: 0, fontWeight: 600 }}>{post.customer.name || post.customer.email}</p>
                     <p style={{ margin: 0, fontSize: 12, opacity: 0.6 }}>
@@ -130,7 +153,22 @@ export default function CommunityPage() {
                 <p className={styles.postDesc}>{post.description.slice(0, 200)}{post.description.length > 200 ? '...' : ''}</p>
 
                 {/* Post image */}
-                {post.imageUrl && <img src={post.imageUrl} alt={post.title || 'Post image'} className={styles.postImage} />}
+                {post.imageUrl && !brokenPostImages[post.id] && (
+                  <img
+                    src={post.imageUrl}
+                    alt={post.title || 'Post image'}
+                    className={styles.postImage}
+                    onError={() =>
+                      setBrokenPostImages((prev) => ({
+                        ...prev,
+                        [post.id]: true,
+                      }))
+                    }
+                  />
+                )}
+                {post.imageUrl && brokenPostImages[post.id] && (
+                  <div className={styles.postImageFallback}>Image unavailable</div>
+                )}
 
                 {/* View more link */}
                 <div className={styles.viewMore}>View post →</div>

@@ -9,6 +9,7 @@ datasource db {
 
 model Comment {
 <<<<<<< HEAD
+<<<<<<< HEAD
   id           String       @id
   postId       String
   customerId   String
@@ -22,11 +23,15 @@ model Comment {
 =======
   id        String   @id @default(cuid())
   postId    String
+=======
+  id         String       @id @default(cuid())
+  postId     String
+>>>>>>> 1339afe (Implement comment posting (AI Assisted))
   customerId String
-  comment   String
-  createdAt DateTime @default(now())
-  post      CustomerPost @relation(fields: [postId], references: [id], onDelete: Cascade)
-  customer  Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  comment    String
+  createdAt  DateTime     @default(now())
+  customer   Customer     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  post       CustomerPost @relation(fields: [postId], references: [id], onDelete: Cascade)
 
   @@index([postId])
   @@index([customerId])
@@ -47,11 +52,14 @@ model Customer {
   favPublisher       String?
   favReleaseEra      String?
   favTrend           String?
+<<<<<<< HEAD
   Comment            Comment[]
+=======
+  comments           Comment[]
+>>>>>>> 1339afe (Implement comment posting (AI Assisted))
   customLists        CustomerList[]
   customPosts        CustomerPost[]
   likedGames         UserGameLike[]
-  comments           Comment[]
 }
 
 model CustomerList {
@@ -86,6 +94,7 @@ model CustomerPost {
   imageUrl    String?
   imageMime   String?
 <<<<<<< HEAD
+<<<<<<< HEAD
   createdAt   DateTime  @default(now())
   Comment     Comment[]
   customer    Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
@@ -94,6 +103,11 @@ model CustomerPost {
   customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
   comments    Comment[]
 >>>>>>> cf906cc (add community page with post page and fix box size (AI assisted))
+=======
+  createdAt   DateTime  @default(now())
+  comments    Comment[]
+  customer    Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+>>>>>>> 1339afe (Implement comment posting (AI Assisted))
 
   @@index([customerId])
 }

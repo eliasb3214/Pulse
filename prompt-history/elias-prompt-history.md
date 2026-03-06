@@ -504,4 +504,37 @@ I'm wondering, with how AI ask currently works, is it possible to add a button f
 - **Files Modified**:
 	- [app/catalogue/components/GameCard.module.css](../app/catalogue/components/GameCard.module.css)
 - **Summary**: Added interactive card behaviors: whole-card lift and shadow on hover, subtle media scaling, focus-within ring, and title underline on hover to make each game feel tactile and clearly clickable.
+<<<<<<< HEAD
 >>>>>>> 9461e4c (Add more style and interactivity to the catalogue (AI Assisted))
+=======
+
+- **Date**: 2026-03-05
+- **Prompt**: "okay so currently, a user can't create a post. Implement this. Also, make sure a user can comment on a post."
+- **Files Modified**:
+	- [app/api/posts/[id]/comments/route.ts](../app/api/posts/%5Bid%5D/comments/route.ts)
+	- [app/api/posts/[id]/route.ts](../app/api/posts/%5Bid%5D/route.ts)
+	- [app/community/[id]/page.tsx](../app/community/%5Bid%5D/page.tsx)
+	- [__tests__/api/posts/[id]/route.test.ts](../__tests__/api/posts/%5Bid%5D/route.test.ts)
+	- [__tests__/api/posts/[id]/comments/route.test.ts](../__tests__/api/posts/%5Bid%5D/comments/route.test.ts)
+- **Summary**: Implemented post commenting end-to-end: replaced the placeholder 501 comments route with authenticated Prisma comment creation, added post existence and input validation checks, signed avatar URLs in responses, and added dedicated API tests.
+
+- **Date**: 2026-03-05
+- **Prompt**: "implement the comments feature, and fix whatever is appearing on the left of Elias and the date"
+- **Files Modified**:
+	- [app/api/posts/[id]/comments/route.ts](../app/api/posts/%5Bid%5D/comments/route.ts)
+	- [app/api/posts/[id]/route.ts](../app/api/posts/%5Bid%5D/route.ts)
+	- [app/community/[id]/page.tsx](../app/community/%5Bid%5D/page.tsx)
+	- [__tests__/api/posts/[id]/comments/route.test.ts](../__tests__/api/posts/%5Bid%5D/comments/route.test.ts)
+- **Summary**: Finished comments API implementation and fixed broken avatar rendering on the post detail page by adding resilient avatar fallbacks when profile images fail to load.
+
+- **Date**: 2026-03-05
+- **Prompt**: "having these problems"
+- **Files Modified**:
+	- [app/api/posts-feed/route.ts](../app/api/posts-feed/route.ts)
+	- [app/community/page.tsx](../app/community/page.tsx)
+	- [app/community/styles.module.css](../app/community/styles.module.css)
+	- [app/providers.tsx](../app/providers.tsx)
+	- [app/layout.tsx](../app/layout.tsx)
+	- [next.config.js](../next.config.js)
+- **Summary**: Fixed community feed issues shown in screenshots by signing blob URLs in the feed API, adding avatar/image fallbacks on community cards, hydrating `SessionProvider` from server session to reduce `next-auth` client fetch noise, and cleaning invalid Next config entries/warnings.
+>>>>>>> 1339afe (Implement comment posting (AI Assisted))

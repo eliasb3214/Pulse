@@ -78,6 +78,13 @@ describe('GET /api/posts/[id]', () => {
       imageUrl: null,
       imageMime: null,
       createdAt: new Date(),
+      customer: {
+        id: 'cust-1',
+        name: 'Alice',
+        email: 'alice@example.com',
+        profilePictureUrl: null,
+      },
+      comments: [],
     }
     mockFindUnique.mockResolvedValue(post)
 
@@ -97,6 +104,13 @@ describe('GET /api/posts/[id]', () => {
       imageUrl: 'https://blob.core.windows.net/container/post.png',
       imageMime: 'image/png',
       createdAt: new Date(),
+      customer: {
+        id: 'cust-1',
+        name: 'Alice',
+        email: 'alice@example.com',
+        profilePictureUrl: null,
+      },
+      comments: [],
     }
     mockFindUnique.mockResolvedValue(post)
     mockCreateSasUrl.mockReturnValue('https://blob.core.windows.net/container/post.png?sas=token')

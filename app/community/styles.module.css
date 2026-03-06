@@ -130,6 +130,22 @@
   border-radius: 50%;
   object-fit: cover;
 }
+.avatarShell {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(141, 84, 255, 0.9), rgba(88, 214, 255, 0.85));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.avatarInitial {
+  font-size: 16px;
+  font-weight: 700;
+  color: #13081f;
+}
 .postTitle {
   margin: 0 0 8px;
   font-size: 20px;
@@ -146,6 +162,18 @@
   object-fit: cover;
   border-radius: 10px;
   margin-top: 16px;
+}
+.postImageFallback {
+  margin-top: 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  opacity: 0.7;
 }
 .viewMore {
   margin-top: 16px;

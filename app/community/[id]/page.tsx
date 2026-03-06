@@ -42,6 +42,11 @@ export default function PostDetailPage() {
   const [newComment, setNewComment] = useState('')
   const [isSubmittingComment, setIsSubmittingComment] = useState(false)
   const [commentError, setCommentError] = useState<string | null>(null)
+  const [isAuthorAvatarBroken, setIsAuthorAvatarBroken] = useState(false)
+  const [brokenCommentAvatars, setBrokenCommentAvatars] = useState<Record<string, boolean>>({})
+
+  const getInitial = (value: string | null | undefined) =>
+    value?.trim().charAt(0).toUpperCase() || 'U'
 
   useEffect(() => {
     const fetchPost = async () => {
@@ -51,6 +56,8 @@ export default function PostDetailPage() {
         if (!res.ok) throw new Error('Post not found')
         const data = await res.json()
         setPost(data)
+        setIsAuthorAvatarBroken(false)
+        setBrokenCommentAvatars({})
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Failed to load post')
       } finally {
@@ -165,18 +172,37 @@ export default function PostDetailPage() {
 
         {/* Author info */}
         <div style={{ display: 'flex', gap: 16, marginTop: 32, marginBottom: 24 }}>
-          {post.customer.profilePictureUrl && (
-            <img
-              src={post.customer.profilePictureUrl}
-              alt={post.customer.name || 'User'}
-              style={{
-                width: 64,
-                height: 64,
-                borderRadius: '50%',
-                objectFit: 'cover',
-              }}
-            />
-          )}
+          <div
+            style={{
+              width: 64,
+              height: 64,
+              borderRadius: '50%',
+              overflow: 'hidden',
+              background: 'linear-gradient(135deg, rgba(141, 84, 255, 0.9), rgba(88, 214, 255, 0.85))',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontWeight: 700,
+              fontSize: 22,
+              color: '#13081f',
+              flexShrink: 0,
+            }}
+          >
+            {post.customer.profilePictureUrl && !isAuthorAvatarBroken ? (
+              <img
+                src={post.customer.profilePictureUrl}
+                alt={post.customer.name || 'User'}
+                onError={() => setIsAuthorAvatarBroken(true)}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                }}
+              />
+            ) : (
+              <span>{getInitial(post.customer.name || post.customer.email)}</span>
+            )}
+          </div>
           <div>
             <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>
               {post.customer.name || post.customer.email}
@@ -315,18 +341,42 @@ export default function PostDetailPage() {
                   }}
                 >
                   <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 8 }}>
-                    {comment.customer.profilePictureUrl && (
-                      <img
-                        src={comment.customer.profilePictureUrl}
-                        alt={comment.customer.name || 'User'}
-                        style={{
-                          width: 40,
-                          height: 40,
-                          borderRadius: '50%',
-                          objectFit: 'cover',
-                        }}
-                      />
-                    )}
+                    <div
+                      style={{
+                        width: 40,
+                        height: 40,
+                        borderRadius: '50%',
+                        overflow: 'hidden',
+                        background: 'linear-gradient(135deg, rgba(141, 84, 255, 0.9), rgba(88, 214, 255, 0.85))',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontWeight: 700,
+                        fontSize: 14,
+                        color: '#13081f',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {comment.customer.profilePictureUrl && !brokenCommentAvatars[comment.id] ? (
+                        <img
+                          src={comment.customer.profilePictureUrl}
+                          alt={comment.customer.name || 'User'}
+                          onError={() =>
+                            setBrokenCommentAvatars((prev) => ({
+                              ...prev,
+                              [comment.id]: true,
+                            }))
+                          }
+                          style={{
+                            width: '100%',
+                            height: '100%',
+                            objectFit: 'cover',
+                          }}
+                        />
+                      ) : (
+                        <span>{getInitial(comment.customer.name || 'Anonymous')}</span>
+                      )}
+                    </div>
                     <div>
                       <p style={{ margin: 0, fontWeight: 600, fontSize: 14 }}>
                         {comment.customer.name || 'Anonymous'}

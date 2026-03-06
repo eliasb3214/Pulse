@@ -47,9 +47,25 @@ export async function GET(
     return Response.json({ error: "Post not found" }, { status: 404 });
   }
 
-  const result = post.imageUrl
-    ? { ...post, imageUrl: createSasUrl(post.imageUrl) }
-    : post;
+  const result = {
+    ...post,
+    imageUrl: post.imageUrl ? createSasUrl(post.imageUrl) : null,
+    customer: {
+      ...post.customer,
+      profilePictureUrl: post.customer.profilePictureUrl
+        ? createSasUrl(post.customer.profilePictureUrl)
+        : null,
+    },
+    comments: post.comments.map((comment) => ({
+      ...comment,
+      customer: {
+        ...comment.customer,
+        profilePictureUrl: comment.customer.profilePictureUrl
+          ? createSasUrl(comment.customer.profilePictureUrl)
+          : null,
+      },
+    })),
+  };
 
   return Response.json(result);
 }
