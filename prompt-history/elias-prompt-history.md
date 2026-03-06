@@ -541,3 +541,23 @@ I'm wondering, with how AI ask currently works, is it possible to add a button f
 	- [__tests__/catalogue/GameCard.test.tsx](../__tests__/catalogue/GameCard.test.tsx)
 	- [__tests__/catalogue/game-detail-page.test.tsx](../__tests__/catalogue/game-detail-page.test.tsx)
 - **Summary**: Updated catalogue pricing display so zero-priced games show "Free" instead of "$0.00" on cards and detail view, with dedicated tests for both contexts.
+
+- **Date**: 2026-03-06
+- **Prompt**: "hm, community id route thing still uses inline styling..."
+- **Files Modified**:
+	- [app/community/[id]/page.tsx](../app/community/[id]/page.tsx)
+	- [app/community/[id]/styles.module.css](../app/community/[id]/styles.module.css)
+- **Summary**: Refactored the community post detail route to remove inline style objects and use a dedicated CSS module while preserving the same layout and interaction behavior.
+
+- **Date**: 2026-03-06
+- **Prompt**: "the page.tsx for community id is still nearly 300 lines, can we separate things?"
+- **Files Modified**:
+	- [app/community/[id]/page.tsx](../app/community/[id]/page.tsx)
+	- [app/community/[id]/types.ts](../app/community/[id]/types.ts)
+	- [app/community/[id]/utils.ts](../app/community/[id]/utils.ts)
+	- [app/community/[id]/hooks/usePostDetail.ts](../app/community/[id]/hooks/usePostDetail.ts)
+	- [app/community/[id]/components/CommunityDetailNav.tsx](../app/community/[id]/components/CommunityDetailNav.tsx)
+	- [app/community/[id]/components/PostDetailStates.tsx](../app/community/[id]/components/PostDetailStates.tsx)
+	- [app/community/[id]/components/PostDetailContent.tsx](../app/community/[id]/components/PostDetailContent.tsx)
+	- [app/community/[id]/components/PostCommentsSection.tsx](../app/community/[id]/components/PostCommentsSection.tsx)
+- **Summary**: Split the community post detail page into a small orchestrator plus dedicated hook and UI components, reducing `page.tsx` complexity while preserving behavior and test coverage.
