@@ -502,3 +502,18 @@ I'm wondering, with how AI ask currently works, is it possible to add a button f
 	- [app/community/page.tsx](../app/community/page.tsx)
 	- [app/community/styles.module.css](../app/community/styles.module.css)
 - **Summary**: Added a visible Community page hint that tells users post creation happens from the Profile page, including a direct link to `/profile` and matching callout styling.
+
+- **Date**: 2026-03-06
+- **Prompt**: "we should probably make tests for the community page, the details and post pages right?"
+- **Files Modified**:
+	- [__tests__/community/page.test.tsx](../__tests__/community/page.test.tsx)
+	- [__tests__/community/post-detail-page.test.tsx](../__tests__/community/post-detail-page.test.tsx)
+	- [__tests__/components/CreatePostForm.test.tsx](../__tests__/components/CreatePostForm.test.tsx)
+- **Summary**: Added community list-page and post-detail page UI tests plus CreatePostForm tests to cover loading, empty/error states, auth-aware commenting behavior, and post-creation submit flow.
+
+- **Date**: 2026-03-06
+- **Prompt**: "what about the API routes yeah, for community and post also, detail page for a game"
+- **Files Modified**:
+	- [__tests__/api/posts-feed/route.test.ts](../__tests__/api/posts-feed/route.test.ts)
+	- [__tests__/catalogue/game-detail-page.test.tsx](../__tests__/catalogue/game-detail-page.test.tsx)
+- **Summary**: Added dedicated API tests for `/api/posts-feed` (pagination, URL signing, invalid params, and 500 handling) and page-level tests for `catalogue/[id]` game details (rendering and notFound paths).
