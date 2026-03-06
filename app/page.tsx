@@ -152,6 +152,12 @@ export default async function Home() {
                 description="Take fun quizzes to discover games you never knew you'd love."
               />
             </Link>
+            <Link href="/recommendations" style={{ ...linkResetStyle, display: 'block', cursor: 'pointer', color: 'inherit' }}>
+              <FeatureCard
+                title="Movie recommendations"
+                description="Pick a game (sorted by peak CCU) and get AI movie recommendations that match."
+              />
+            </Link>
           </div>
         </div>
       </section>
