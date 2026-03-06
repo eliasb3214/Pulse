@@ -7,7 +7,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const gamesCsvExists = vi.hoisted(() => ({ value: true }));
 
 const mockPrisma = vi.hoisted(() => ({
-  customer: { upsert: vi.fn().mockResolvedValue({}) },
+  customer: {
+    deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
+    upsert: vi.fn().mockResolvedValue({}),
+  },
   genre: {
     createMany: vi.fn().mockResolvedValue({ count: 2 }),
     findMany: vi.fn().mockResolvedValue([{ id: 18 }]),

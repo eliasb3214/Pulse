@@ -34,6 +34,10 @@ export async function GET(request: Request) {
     const mac = parseOptionalBoolean(url.searchParams.get('mac'))
     const linux = parseOptionalBoolean(url.searchParams.get('linux'))
     const discountOnly = parseOptionalBoolean(url.searchParams.get('discountOnly'))
+    const minMetacritic = parseOptionalNumber(url.searchParams.get('minMetacritic'))
+    const minRecommendations = parseOptionalNumber(url.searchParams.get('minRecommendations'))
+    const minPeakCcu = parseOptionalNumber(url.searchParams.get('minPeakCcu'))
+    const hasEstimatedOwners = parseOptionalBoolean(url.searchParams.get('hasEstimatedOwners'))
 
     const andConditions: Prisma.GameWhereInput[] = []
 
@@ -82,6 +86,23 @@ export async function GET(request: Request) {
     if (discountOnly === true) {
       andConditions.push({ discount: { gt: 0 } })
     }
+    if (minMetacritic !== undefined) {
+      andConditions.push({ metacriticScore: { gte: Math.round(minMetacritic) } })
+    }
+    if (minRecommendations !== undefined) {
+      andConditions.push({ recommendations: { gte: Math.round(minRecommendations) } })
+    }
+    if (minPeakCcu !== undefined) {
+      andConditions.push({ peakCcu: { gte: Math.round(minPeakCcu) } })
+    }
+    if (hasEstimatedOwners === true) {
+      andConditions.push({
+        AND: [
+          { estimatedOwners: { not: null } },
+          { NOT: { estimatedOwners: '' } },
+        ],
+      })
+    }
 
     const where = andConditions.length > 0 ? { AND: andConditions } : {}
 
@@ -103,6 +124,7 @@ export async function GET(request: Request) {
             appId: true,
             name: true,
             website: true,
+            headerImage: true,
             releaseDate: true,
             userScore: true,
             positive: true,
@@ -190,6 +212,7 @@ type CatalogueRow = {
   appId: number
   name: string
   website: string | null
+  headerImage: string | null
   releaseDate: string | null
   price: number
   discount: number
@@ -302,6 +325,15 @@ function resolveOrderBy(sort: string, query: string): Prisma.Enumerable<Prisma.G
   }
   if (sort === 'discount_desc') {
     return [{ discount: 'desc' }, { price: 'asc' }]
+  }
+  if (sort === 'metacritic_desc') {
+    return [{ metacriticScore: 'desc' }, { recommendations: 'desc' }, { name: 'asc' }]
+  }
+  if (sort === 'recommendations_desc' || sort === 'popular') {
+    return [{ recommendations: 'desc' }, { metacriticScore: 'desc' }, { name: 'asc' }]
+  }
+  if (sort === 'peak_ccu_desc') {
+    return [{ peakCcu: 'desc' }, { name: 'asc' }]
   }
   // textual search fallback
   return [{ name: 'asc' }]

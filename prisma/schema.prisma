@@ -154,13 +154,13 @@ model Movie {
   id           Int          @id @default(autoincrement())
   title        String
   overview     String?
+  posterPath   String?
   originalLang String?
   relDate      String?
   popularity   Float        @default(0)
   voteCount    Int          @default(0)
   voteAverage  Float        @default(0)
   createdAt    DateTime     @default(now())
-  posterPath   String?
   MovieGenre   MovieGenre[]
 
   @@unique([title, relDate])
