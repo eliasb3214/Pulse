@@ -323,7 +323,6 @@ Each entry includes:
 	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
 - **Summary**: Reverted the categories metadata and dropdown wiring to avoid loading and rendering the huge categories list; restored previous `filterMeta` shape (genres and tags only).
 
-
 - **Date**: 2026-02-27
 - **Prompts**:
 	- "why the hell do I have a new promise set timeout in a test? can that be removed?"
@@ -346,4 +345,56 @@ Each entry includes:
 	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
 	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
 - **Summary**: Appended recent interactive prompts and notes related to removing debounces/timeouts, test adjustments, and a quick catalogue audit.
+
+- **Date**: 2026-02-27
+- **Prompt**: "A Game contains an estimated owners. I'd like for you to add a new sort that's called relevance (or better fitting name you can find, just a suggestion), which is based on estimated owners. Make it the default." 
+- **Files Modified**:
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+	- [app/catalogue/constants.ts](../app/catalogue/constants.ts)
+	- [app/catalogue/hooks/useCatalogueParams.ts](../app/catalogue/hooks/useCatalogueParams.ts)
+	- [__tests__/catalogue/useCatalogueParams.test.tsx](../__tests__/catalogue/useCatalogueParams.test.tsx)
+- **Summary**: Added a new `relevance` sort (default) which orders results by `estimatedOwners` descending as a practical fallback; updated UI sort options and client defaults, and adjusted tests to expect the new default. Recommended normalizing `estimatedOwners` to a numeric column for accurate ordering in future.
+
+- **Date**: 2026-02-27
+- **Prompt**: "Let's add a Details page!\nEssentially, right now, in the catalogue, we have a bunch of games list. When a user clicks on a game (it could be the title of the game honestly), it should redirect them to details page about this specific games.  (See <attachments> above for file contents. You may not need to search or read the file again.)"
+- **Files Modified**:
+	- [app/catalogue/components/GameCard.tsx](../app/catalogue/components/GameCard.tsx)
+	- [app/catalogue/[id]/page.tsx](../app/catalogue/%5Bid%5D/page.tsx)
+- **Summary**: Added a server-rendered details page for individual games and wired the catalogue `GameCard` title to link to `/catalogue/[id]`. Handled `params` when it may be a Promise to avoid dev/runtime errors.
+
+- **Date**: 2026-03-04
+- **Prompt**: "Okay so don't write any code
+I'm wondering, with how AI ask currently works, is it possible to add a button for each game in the catalogue that redirects to a quiz based on that game?"
+- **Files Modified**:
+	- None (discussion only)
+- **Summary**: Confirmed feasibility with the existing architecture because quiz generation already accepts `gameId` and can be deep-linked from catalogue cards.
+
+- **Date**: 2026-03-04
+- **Prompt**: "Make this possible now, write the code for it."
+- **Files Modified**:
+	- [app/catalogue/components/GameCard.tsx](../app/catalogue/components/GameCard.tsx)
+	- [app/quiz/page.tsx](../app/quiz/page.tsx)
+	- [app/quiz/useQuiz.ts](../app/quiz/useQuiz.ts)
+- **Summary**: Implemented per-game quiz links from catalogue cards and URL-driven quiz preselection/auto-generation when opening the quiz page with a `gameId` query parameter.
+
+- **Date**: 2026-03-04
+- **Prompt**: "When selecting a max and min price for the games I can enter any character into the input fields. Fix this bug."
+- **Files Modified**:
+	- [app/catalogue/components/FilterSidebar.tsx](../app/catalogue/components/FilterSidebar.tsx)
+	- [__tests__/catalogue/FilterSidebar.test.tsx](../__tests__/catalogue/FilterSidebar.test.tsx)
+- **Summary**: Added numeric validation for min/max price inputs to reject any non-numeric characters except one decimal point with up to 2 decimals. Invalid input is silently ignored (onChange not triggered). Added test coverage to ensure invalid characters are rejected.
+
+- **Date**: 2026-03-04
+- **Prompt**: "Website crashes when the search param is too long. When I search for a name that is too big, and then reload the page it fails to get it. Fix this. There should be a limit to the number of characters a search param can have. Both on the client side and on the server side."
+- **Files Modified**:
+	- [app/catalogue/hooks/useCatalogueParams.ts](../app/catalogue/hooks/useCatalogueParams.ts)
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+- **Summary**: Added 200-character limit on search queries (`MAX_SEARCH_LENGTH`) enforced on both client-side (truncate in `updateParam` before updating URL) and server-side (truncate in GET route) to prevent URL overflow and database crashes on page reload.
+
+- **Date**: 2026-03-05
+- **Prompt**: "relevance takes into account estimated owners. However, I'd like it to be peakCcu instead."
+- **Files Modified**:
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
+- **Summary**: Switched the `relevance` sort to order by `peakCcu` (descending) instead of `estimatedOwners`. Also exposed `peakCcu` in the games API `select` and the catalogue response shape so clients can display/use the value.
 

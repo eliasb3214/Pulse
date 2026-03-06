@@ -3,6 +3,8 @@ import { Prisma } from '@prisma/client'
 
 import prisma from '../../../lib/prisma'
 
+const MAX_SEARCH_LENGTH = 200
+
 /**
  * Returns paginated catalogue games with search, sorting, and filters.
  */
@@ -13,8 +15,12 @@ export async function GET(request: Request) {
     const limit = clamp(parsePositiveInt(url.searchParams.get('limit'), 24), 1, 60)
     const skip = (page - 1) * limit
 
-    const query = (url.searchParams.get('q') ?? '').trim()
-    const sort = (url.searchParams.get('sort') ?? 'price_asc').trim()
+    let query = (url.searchParams.get('q') ?? '').trim()
+    // Enforce search query length limit to prevent database issues
+    if (query.length > MAX_SEARCH_LENGTH) {
+      query = query.slice(0, MAX_SEARCH_LENGTH)
+    }
+    const sort = (url.searchParams.get('sort') ?? 'relevance').trim()
 
     const genres = readMultiValueParam(url.searchParams, 'genres')
     const categories = readMultiValueParam(url.searchParams, 'categories')
@@ -109,6 +115,7 @@ export async function GET(request: Request) {
             windows: true,
             mac: true,
             linux: true,
+            peakCcu: true,
           },
         }),
       ])
@@ -191,6 +198,7 @@ type CatalogueRow = {
   windows: boolean
   mac: boolean
   linux: boolean
+  peakCcu: number
 }
 
 /**
@@ -256,6 +264,9 @@ function readMultiValueParam(searchParams: URLSearchParams, key: string) {
 function resolveOrderBy(sort: string, query: string): Prisma.Enumerable<Prisma.GameOrderByWithRelationInput> {
   if (sort === 'price_asc') {
     return [{ price: 'asc' }, { name: 'asc' }]
+  }
+  if (sort === 'relevance') {
+    return [{ peakCcu: 'desc' }, { name: 'asc' } as any]
   }
   if (sort === 'price_desc') {
     return [{ price: 'desc' }, { name: 'asc' }]
