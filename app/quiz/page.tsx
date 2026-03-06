@@ -103,7 +103,7 @@ function QuizContent() {
 
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
           <Link href="/profile" style={linkResetStyle}>
-            <button type="button" style={solidButtonStyle}>
+            <button type="button" style={solidButtonStyle} className="nav-btn-interactive nav-btn-solid">
               Profile
             </button>
           </Link>
@@ -111,19 +111,19 @@ function QuizContent() {
             <span style={{ opacity: 0.7, fontSize: 14 }}>Loading...</span>
           ) : session ? (
             <Link href="/logout" style={linkResetStyle}>
-              <button type="button" style={solidButtonStyle}>
+              <button type="button" style={solidButtonStyle} className="nav-btn-interactive nav-btn-solid">
                 Logout
               </button>
             </Link>
           ) : (
             <>
               <Link href="/signin" style={linkResetStyle}>
-                <button type="button" style={solidButtonStyle}>
+                <button type="button" style={solidButtonStyle} className="nav-btn-interactive nav-btn-solid">
                   Sign In
                 </button>
               </Link>
               <Link href="/login" style={linkResetStyle}>
-                <button type="button" style={solidButtonStyle}>
+                <button type="button" style={solidButtonStyle} className="nav-btn-interactive nav-btn-solid">
                   Login
                 </button>
               </Link>

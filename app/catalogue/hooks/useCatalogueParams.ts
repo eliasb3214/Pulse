@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 
 import { DEFAULT_PAGE_SIZE } from '../constants'
@@ -13,10 +13,28 @@ const MAX_SEARCH_LENGTH = 200
 export function useCatalogueParams() {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const hasInitializedRef = useRef(false)
 
   const currentPage = Math.max(1, Number.parseInt(searchParams.get('page') ?? '1', 10) || 1)
   const currentSort = searchParams.get('sort') ?? 'relevance'
   const isInfiniteMode = searchParams.get('mode') !== 'pagination'
+
+  useEffect(() => {
+    if (hasInitializedRef.current) {
+      return
+    }
+
+    hasInitializedRef.current = true
+
+    // If users refresh while deep into infinite mode (explicit or implicit default),
+    // normalize to page 1 so relevance starts from the first page.
+    const isPaginationMode = searchParams.get('mode') === 'pagination'
+    if (!isPaginationMode && currentPage > 1) {
+      const nextParams = new URLSearchParams(searchParams.toString())
+      nextParams.set('page', '1')
+      router.replace(`/catalogue?${nextParams.toString()}`, { scroll: false })
+    }
+  }, [currentPage, router, searchParams])
 
   const requestQuery = useMemo(() => {
     const params = new URLSearchParams(searchParams.toString())
@@ -30,9 +48,6 @@ export function useCatalogueParams() {
     if (!params.get('sort')) {
       params.set('sort', 'relevance')
     }
-
-    // Request server-side filter metadata (genres/tags) to enable dropdown options
-    params.set('filterMeta', 'true')
 
     return params.toString()
   }, [searchParams])

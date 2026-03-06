@@ -456,13 +456,13 @@ function ProfileNav({ session }: { session: boolean }) {
       </Link>
       <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
         <Link href="/" style={{ ...linkResetStyle, display: "inline-block" }}>
-          <button type="button" style={solidButtonStyle}>
+          <button type="button" style={solidButtonStyle} className="nav-btn-interactive nav-btn-solid">
             Home
           </button>
         </Link>
         {session && (
           <Link href="/logout" style={{ ...linkResetStyle, display: "inline-block" }}>
-            <button type="button" style={solidButtonStyle}>
+            <button type="button" style={solidButtonStyle} className="nav-btn-interactive nav-btn-solid">
               Logout
             </button>
           </Link>

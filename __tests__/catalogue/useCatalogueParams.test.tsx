@@ -49,7 +49,7 @@ describe('useCatalogueParams', () => {
    * Expects: genres=Indie, page reset to 1, router.replace called with scroll disabled.
    */
   it('updateParam sets value and resets page to 1', () => {
-    searchParamsValue = new URLSearchParams('page=4&sort=name_asc')
+    searchParamsValue = new URLSearchParams('mode=pagination&page=4&sort=name_asc')
     const { result } = renderHook(() => useCatalogueParams())
 
     act(() => {
@@ -71,7 +71,7 @@ describe('useCatalogueParams', () => {
   })
 
   it('updateBooleanParam removes key when disabled', () => {
-    searchParamsValue = new URLSearchParams('windows=true&page=3')
+    searchParamsValue = new URLSearchParams('mode=pagination&windows=true&page=3')
     const { result } = renderHook(() => useCatalogueParams())
 
     act(() => {
@@ -91,7 +91,7 @@ describe('useCatalogueParams', () => {
   })
 
   it('goToPage clamps page to minimum of 1', () => {
-    searchParamsValue = new URLSearchParams('sort=discount_desc&page=5')
+    searchParamsValue = new URLSearchParams('mode=pagination&sort=discount_desc&page=5')
     const { result } = renderHook(() => useCatalogueParams())
 
     act(() => {
@@ -102,5 +102,43 @@ describe('useCatalogueParams', () => {
     const query = new URLSearchParams((url as string).split('?')[1])
     expect(query.get('page')).toBe('1')
     expect(query.get('sort')).toBe('discount_desc')
+  })
+
+  it('normalizes explicit infinite mode deep links back to page 1 on first load', () => {
+    searchParamsValue = new URLSearchParams('mode=infinite&page=5&sort=relevance')
+
+    renderHook(() => useCatalogueParams())
+
+    expect(replaceMock).toHaveBeenCalledTimes(1)
+    const [url, options] = replaceMock.mock.calls[0]
+    const query = new URLSearchParams((url as string).split('?')[1])
+    expect(query.get('mode')).toBe('infinite')
+    expect(query.get('page')).toBe('1')
+    expect(query.get('sort')).toBe('relevance')
+    expect(options).toEqual({ scroll: false })
+  })
+
+  it('normalizes implicit infinite mode deep links back to page 1 on first load', () => {
+    searchParamsValue = new URLSearchParams('page=5&sort=relevance')
+
+    renderHook(() => useCatalogueParams())
+
+    expect(replaceMock).toHaveBeenCalledTimes(1)
+    const [url, options] = replaceMock.mock.calls[0]
+    const query = new URLSearchParams((url as string).split('?')[1])
+    expect(query.get('mode')).toBeNull()
+    expect(query.get('page')).toBe('1')
+    expect(query.get('sort')).toBe('relevance')
+    expect(options).toEqual({ scroll: false })
+  })
+
+  it('does not normalize deep links in pagination mode', () => {
+    searchParamsValue = new URLSearchParams('mode=pagination&page=5&sort=relevance')
+
+    const { result } = renderHook(() => useCatalogueParams())
+
+    expect(result.current.isInfiniteMode).toBe(false)
+    expect(result.current.currentPage).toBe(5)
+    expect(replaceMock).not.toHaveBeenCalled()
   })
 })

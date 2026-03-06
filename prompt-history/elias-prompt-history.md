@@ -398,3 +398,166 @@ I'm wondering, with how AI ask currently works, is it possible to add a button f
 	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
 - **Summary**: Switched the `relevance` sort to order by `peakCcu` (descending) instead of `estimatedOwners`. Also exposed `peakCcu` in the games API `select` and the catalogue response shape so clients can display/use the value.
 
+- **Date**: 2026-03-04
+- **Prompt**: "Make a community page accessible from the homepage that shows a list of posts made by ANY user. People can view other people's posts and comment on them (if they're logged in)"
+- **Files Modified**:
+	- [prisma/schema.prisma](../prisma/schema.prisma)
+	- [app/page.tsx](../app/page.tsx)
+	- [app/community/page.tsx](../app/community/page.tsx)
+	- [app/community/[id]/page.tsx](../app/community/%5Bid%5D/page.tsx)
+	- [app/api/posts-feed/route.ts](../app/api/posts-feed/route.ts)
+	- [app/api/posts/[id]/route.ts](../app/api/posts/%5Bid%5D/route.ts)
+	- [app/api/posts/[id]/comments/route.ts](../app/api/posts/%5Bid%5D/comments/route.ts)
+	- [__tests__/api/posts/[id]/route.test.ts](../__tests__/api/posts/%5Bid%5D/route.test.ts)
+	- [__tests__/catalogue/CatalogueResultsPanel.test.tsx](../__tests__/catalogue/CatalogueResultsPanel.test.tsx)
+	- [scripts/create-test-post.ts](../scripts/create-test-post.ts)
+- **Summary**: Implemented complete community feature with posts feed, post detail pages with comments, and API endpoints. Updated Prisma schema to add `@unique` constraint on `Customer.email` and proper Comment model relationships to `CustomerPost` and `Customer`. Created paginated posts feed, comment submission with authentication, and test data generation script. Fixed Next.js params async access in client components. All tests passing and production build successful.
+
+- **Date**: 2026-03-04
+- **Prompt**: Console error about params.id being accessed directly without React.use()
+- **Files Modified**:
+	- [app/community/[id]/page.tsx](../app/community/%5Bid%5D/page.tsx)
+- **Summary**: Fixed Next.js dynamic params error by using `useParams()` hook instead of accessing `params` prop directly in client component.
+
+- **Date**: 2026-03-04
+- **Prompt**: "getting this error" (post not found error screenshot)
+- **Files Modified**:
+	- [scripts/create-test-post.ts](../scripts/create-test-post.ts)
+- **Summary**: Created test post generation script and ran database migrations to initialize schema with Comment relationships. Database was empty after reset, so test data was needed.
+
+- **Date**: 2026-03-04
+- **Prompt**: "for some reason the quizzes and community boxes are smaller, fix"
+- **Files Modified**:
+	- [app/page.tsx](../app/page.tsx)
+- **Summary**: Fixed feature card sizing by changing Link wrapper from `display: 'block'` to `display: 'grid'` so cards stretch to full height within the grid layout.
+
+- **Date**: 2026-03-05
+- **Prompt**: "every nav bar button should also have the same interactivity, across all pages"
+- **Files Modified**:
+	- [app/globals.css](../app/globals.css)
+	- [app/page.tsx](../app/page.tsx)
+	- [app/catalogue/components/CatalogueNav.tsx](../app/catalogue/components/CatalogueNav.tsx)
+	- [app/community/page.tsx](../app/community/page.tsx)
+	- [app/profile/page.tsx](../app/profile/page.tsx)
+	- [app/quiz/page.tsx](../app/quiz/page.tsx)
+	- [prompt-history/elias-prompt-history.md](./elias-prompt-history.md)
+- **Summary**: Added shared navbar button interaction classes and applied them to nav action buttons across homepage, catalogue, community, profile, and quiz for consistent hover, active, and focus-visible behavior.
+
+- **Date**: 2026-03-06
+- **Prompt**: "I figured a bug, it takes some time to load the data right, if you click a filter box text before then, it just bugs out the thing, u wont be able to access the dropdown for whatever reason"
+- **Files Modified**:
+	- [app/catalogue/components/FilterSidebar.tsx](../app/catalogue/components/FilterSidebar.tsx)
+	- [app/catalogue/components/FilterSidebar.module.css](../app/catalogue/components/FilterSidebar.module.css)
+- **Summary**: Fixed the timing-related dropdown bug by keeping Genres/Tags as stable combo components before options load, disabling toggle behavior until options are available, and anchoring the absolute dropdown to the correct field container.
+
+- **Date**: 2026-03-06
+- **Prompt**: "yeah sure"
+- **Files Modified**:
+	- [app/catalogue/components/FilterSidebar.tsx](../app/catalogue/components/FilterSidebar.tsx)
+	- [app/catalogue/components/FilterSidebar.module.css](../app/catalogue/components/FilterSidebar.module.css)
+- **Summary**: Added a small loading-state hint (`Loading options...`) to Genres/Tags combo fields while filter metadata is still being fetched, so users understand why the dropdown toggle is temporarily disabled.
+
+- **Date**: 2026-03-06
+- **Prompt**: "our catalogue takes some time to generate all the games... any way we can make it way faster?"
+- **Files Modified**:
+	- [app/catalogue/hooks/useCatalogueParams.ts](../app/catalogue/hooks/useCatalogueParams.ts)
+	- [app/catalogue/page.tsx](../app/catalogue/page.tsx)
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+	- [__tests__/api/games/games.test.ts](../__tests__/api/games/games.test.ts)
+- **Summary**: Reduced catalogue load latency by removing always-on filter metadata from normal game fetches, adding a metadata-only API path with short in-memory caching, fetching metadata separately in the background, and debouncing search-triggered requests.
+
+- **Date**: 2026-03-06
+- **Prompt**: "great, but there's a slight problem, when i scroll down in infinite scrolling mode, it like, gets me to the top again, it can be annoying for a user"
+- **Files Modified**:
+	- [app/catalogue/components/CatalogueResultsPanel.tsx](../app/catalogue/components/CatalogueResultsPanel.tsx)
+	- [app/catalogue/components/CatalogueResultsPanel.module.css](../app/catalogue/components/CatalogueResultsPanel.module.css)
+	- [__tests__/catalogue/CatalogueResultsPanel.test.tsx](../__tests__/catalogue/CatalogueResultsPanel.test.tsx)
+- **Summary**: Fixed infinite-scroll jump behavior by keeping existing cards rendered while loading additional pages (instead of swapping to full skeleton state), adding a lightweight "Loading more games..." indicator, and covering the scenario with a regression test.
+
+- **Date**: 2026-03-06
+- **Prompt**: "thats a LOT of lines for games route, can it be divided?"
+- **Files Modified**:
+	- [app/api/games/route.ts](../app/api/games/route.ts)
+	- [app/api/games/query.ts](../app/api/games/query.ts)
+	- [app/api/games/filterMeta.ts](../app/api/games/filterMeta.ts)
+- **Summary**: Refactored the large games route into smaller modules by extracting query parsing/filter construction/sort logic into `query.ts` and filter metadata aggregation/caching into `filterMeta.ts`, leaving `route.ts` as a compact request orchestrator.
+
+- **Date**: 2026-03-06
+- **Prompt**: "there's a bug I found, if I do infinite scroll, scroll down, then refresh, it gives a way different thing for relevance...."
+- **Files Modified**:
+	- [app/catalogue/hooks/useCatalogueParams.ts](../app/catalogue/hooks/useCatalogueParams.ts)
+	- [__tests__/catalogue/useCatalogueParams.test.tsx](../__tests__/catalogue/useCatalogueParams.test.tsx)
+- **Summary**: Added an initial refresh-normalization guard that reset deep `mode=infinite&page>1` URLs to page 1 on first load, plus regression coverage for explicit infinite mode deep links.
+
+- **Date**: 2026-03-06
+- **Prompt**: "nope, didn't work, still get different games when refreshing after scrolling in infinite scroll mode"
+- **Files Modified**:
+	- [app/catalogue/hooks/useCatalogueParams.ts](../app/catalogue/hooks/useCatalogueParams.ts)
+	- [__tests__/catalogue/useCatalogueParams.test.tsx](../__tests__/catalogue/useCatalogueParams.test.tsx)
+- **Summary**: Extended the normalization logic to also handle implicit infinite mode (no `mode` query param), while preserving deep links in pagination mode, and added tests for both scenarios.
+
+- **Date**: 2026-03-06
+- **Prompt**: "currently, a user can create a post by going to their profile. So, the community page should tell the user this technically"
+- **Files Modified**:
+	- [app/community/page.tsx](../app/community/page.tsx)
+	- [app/community/styles.module.css](../app/community/styles.module.css)
+- **Summary**: Added a visible Community page hint that tells users post creation happens from the Profile page, including a direct link to `/profile` and matching callout styling.
+
+- **Date**: 2026-03-06
+- **Prompt**: "we should probably make tests for the community page, the details and post pages right?"
+- **Files Modified**:
+	- [__tests__/community/page.test.tsx](../__tests__/community/page.test.tsx)
+	- [__tests__/community/post-detail-page.test.tsx](../__tests__/community/post-detail-page.test.tsx)
+	- [__tests__/components/CreatePostForm.test.tsx](../__tests__/components/CreatePostForm.test.tsx)
+- **Summary**: Added community list-page and post-detail page UI tests plus CreatePostForm tests to cover loading, empty/error states, auth-aware commenting behavior, and post-creation submit flow.
+
+- **Date**: 2026-03-06
+- **Prompt**: "what about the API routes yeah, for community and post also, detail page for a game"
+- **Files Modified**:
+	- [__tests__/api/posts-feed/route.test.ts](../__tests__/api/posts-feed/route.test.ts)
+	- [__tests__/catalogue/game-detail-page.test.tsx](../__tests__/catalogue/game-detail-page.test.tsx)
+- **Summary**: Added dedicated API tests for `/api/posts-feed` (pagination, URL signing, invalid params, and 500 handling) and page-level tests for `catalogue/[id]` game details (rendering and notFound paths).
+
+- **Date**: 2026-03-06
+- **Prompt**: "we should add the nav bar to the details page..."
+- **Files Modified**:
+	- [app/catalogue/[id]/page.tsx](../app/catalogue/[id]/page.tsx)
+	- [__tests__/catalogue/game-detail-page.test.tsx](../__tests__/catalogue/game-detail-page.test.tsx)
+- **Summary**: Added the shared catalogue navbar to the game details page using server session data and updated tests to verify the primary navigation renders there.
+
+- **Date**: 2026-03-06
+- **Prompt**: "great, now, add a \"back to catalogue\" in the details page, AND, add supportedLanguages. It's actually the game description for some reason, in the database. So obviously, in the UI, it would show description"
+- **Files Modified**:
+	- [app/catalogue/[id]/page.tsx](../app/catalogue/[id]/page.tsx)
+	- [app/catalogue/styles.module.css](../app/catalogue/styles.module.css)
+	- [__tests__/catalogue/game-detail-page.test.tsx](../__tests__/catalogue/game-detail-page.test.tsx)
+- **Summary**: Added a "Back to catalogue" link on the game details page and switched description rendering to prefer `supportedLanguages` (with fallback), including test updates for the new behavior.
+
+- **Date**: 2026-03-06
+- **Prompt**: "great, last thing, for games that are $0, it should probably show Free instead."
+- **Files Modified**:
+	- [app/catalogue/components/GameCard.tsx](../app/catalogue/components/GameCard.tsx)
+	- [app/catalogue/[id]/page.tsx](../app/catalogue/[id]/page.tsx)
+	- [__tests__/catalogue/GameCard.test.tsx](../__tests__/catalogue/GameCard.test.tsx)
+	- [__tests__/catalogue/game-detail-page.test.tsx](../__tests__/catalogue/game-detail-page.test.tsx)
+- **Summary**: Updated catalogue pricing display so zero-priced games show "Free" instead of "$0.00" on cards and detail view, with dedicated tests for both contexts.
+
+- **Date**: 2026-03-06
+- **Prompt**: "hm, community id route thing still uses inline styling..."
+- **Files Modified**:
+	- [app/community/[id]/page.tsx](../app/community/[id]/page.tsx)
+	- [app/community/[id]/styles.module.css](../app/community/[id]/styles.module.css)
+- **Summary**: Refactored the community post detail route to remove inline style objects and use a dedicated CSS module while preserving the same layout and interaction behavior.
+
+- **Date**: 2026-03-06
+- **Prompt**: "the page.tsx for community id is still nearly 300 lines, can we separate things?"
+- **Files Modified**:
+	- [app/community/[id]/page.tsx](../app/community/[id]/page.tsx)
+	- [app/community/[id]/types.ts](../app/community/[id]/types.ts)
+	- [app/community/[id]/utils.ts](../app/community/[id]/utils.ts)
+	- [app/community/[id]/hooks/usePostDetail.ts](../app/community/[id]/hooks/usePostDetail.ts)
+	- [app/community/[id]/components/CommunityDetailNav.tsx](../app/community/[id]/components/CommunityDetailNav.tsx)
+	- [app/community/[id]/components/PostDetailStates.tsx](../app/community/[id]/components/PostDetailStates.tsx)
+	- [app/community/[id]/components/PostDetailContent.tsx](../app/community/[id]/components/PostDetailContent.tsx)
+	- [app/community/[id]/components/PostCommentsSection.tsx](../app/community/[id]/components/PostCommentsSection.tsx)
+- **Summary**: Split the community post detail page into a small orchestrator plus dedicated hook and UI components, reducing `page.tsx` complexity while preserving behavior and test coverage.

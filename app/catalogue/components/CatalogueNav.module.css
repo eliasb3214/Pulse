@@ -1,0 +1,13 @@
+.nav { display:flex; align-items:center; justify-content:space-between; padding:20px 32px; border-bottom:1px solid rgba(255,255,255,0.08); backdrop-filter: blur(6px); position: sticky; top:0; z-index:20; background-color: rgba(27,16,44,0.8); }
+.brandLink { text-decoration:none; color:inherit }
+.brandContainer{ display:flex; align-items:center; gap:12px }
+.logoIcon{ width:36px; height:36px; border-radius:10px; background: linear-gradient(135deg, rgba(141, 84, 255, 1), rgba(88, 214, 255, 1)); box-shadow: 0 8px 20px rgba(141,84,255,0.35); }
+.brandText{ display:flex; flex-direction:column }
+.brandSmall{ font-size:12px; letter-spacing:0.16em; opacity:0.7 }
+.brandTitle{ font-size:18px; font-weight:700 }
+.navButtons{ display:flex; gap:12px; align-items:center }
+.primaryButton{ background: linear-gradient(135deg, #8d54ff, #58d6ff); color:#0f091d; border:none; padding:8px 16px; border-radius:10px; font-weight:600; cursor:pointer; box-shadow: 0 10px 22px rgba(88,214,255,0.25) }
+.loadingText{ opacity:0.7; font-size:14px }
+
+/* Reset link appearance for links that should inherit surrounding button styles */
+.linkReset { text-decoration: none; color: inherit }

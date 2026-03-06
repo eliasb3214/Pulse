@@ -1,0 +1,116 @@
+.filterCard {
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+.heading {
+  margin: 0;
+  font-size: 18px;
+}
+.labeled {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  position: relative;
+}
+.labelText { opacity: 0.82 }
+.comboRow { display:flex; gap:8px; align-items:center }
+.filterSelect {
+  height: 36px;
+  border-radius: 10px;
+  padding: 0 12px;
+  background: rgba(26,16,43,0.95);
+  color: var(--fg);
+  border: 1px solid rgba(255,255,255,0.16);
+}
+.priceGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.filterLabel {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.filterInput {
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(10, 8, 21, 0.52);
+  color: var(--fg);
+  padding: 0 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.filterInput:focus {
+  outline: none;
+  border-color: rgba(141, 84, 255, 0.92);
+  box-shadow: 0 0 0 3px rgba(141, 84, 255, 0.22);
+}
+.filterCheckboxRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.filterSelectToggle {
+  height: 36px;
+  border-radius: 10px;
+  padding: 0 10px;
+  background: rgba(26, 16, 43, 0.95);
+  color: var(--fg);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.filterSelectToggle:hover { background: rgba(34,21,55,0.98); border-color: rgba(255,255,255,0.34); }
+.filterSelectToggle:focus { outline: none; border-color: rgba(141,84,255,0.92); box-shadow: 0 0 0 3px rgba(141,84,255,0.26); }
+.filterSelectToggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.comboDropdown {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 220px;
+  overflow: auto;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: #26173f;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+  padding: 6px;
+  display: grid;
+}
+.comboItem {
+  text-align: left;
+  background: transparent;
+  color: var(--fg);
+  border: none;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.comboItem:hover { background: rgba(34,21,55,0.9); }
+.comboItem:active { background: rgba(141,84,255,0.12); }
+
+.comboHint {
+  font-size: 11px;
+  color: rgba(245, 242, 255, 0.62);
+  margin-top: 2px;
+}

@@ -19,15 +19,53 @@ export async function GET(
 
   const post = await prisma.customerPost.findUnique({
     where: { id },
+    include: {
+      customer: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          profilePictureUrl: true,
+        },
+      },
+      comments: {
+        orderBy: { createdAt: 'desc' },
+        include: {
+          customer: {
+            select: {
+              id: true,
+              name: true,
+              profilePictureUrl: true,
+            },
+          },
+        },
+      },
+    },
   });
 
   if (!post) {
     return Response.json({ error: "Post not found" }, { status: 404 });
   }
 
-  const result = post.imageUrl
-    ? { ...post, imageUrl: createSasUrl(post.imageUrl) }
-    : post;
+  const result = {
+    ...post,
+    imageUrl: post.imageUrl ? createSasUrl(post.imageUrl) : null,
+    customer: {
+      ...post.customer,
+      profilePictureUrl: post.customer.profilePictureUrl
+        ? createSasUrl(post.customer.profilePictureUrl)
+        : null,
+    },
+    comments: post.comments.map((comment) => ({
+      ...comment,
+      customer: {
+        ...comment.customer,
+        profilePictureUrl: comment.customer.profilePictureUrl
+          ? createSasUrl(comment.customer.profilePictureUrl)
+          : null,
+      },
+    })),
+  };
 
   return Response.json(result);
 }

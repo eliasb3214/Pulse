@@ -4,6 +4,8 @@ import { getServerSession } from 'next-auth'
 import { authConfig } from '@/lib/auth'
 import type { CSSProperties } from 'react'
 import prisma from '@/lib/prisma'
+import { uploadBlob } from "@/lib/blob";
+import styles from './home.module.css'
 
 /**
  * Marketing landing page with session-aware navigation.
@@ -64,12 +66,12 @@ export default async function Home() {
           {!session ? (
             <>
               <Link href="/signin" style={linkResetStyle}>
-                <button type="button" style={solidButtonStyle}>
+                <button type="button" style={solidButtonStyle} className="nav-btn-interactive nav-btn-solid">
                   Sign In
                 </button>
               </Link>
               <Link href="/login" style={linkResetStyle}>
-                <button type="button" style={solidButtonStyle}>
+                <button type="button" style={solidButtonStyle} className="nav-btn-interactive nav-btn-solid">
                   Login
                 </button>
               </Link>
@@ -78,12 +80,12 @@ export default async function Home() {
             <>
               <h3>Hi {session.user?.name?.split(" ")[0]}</h3>
               <Link href="/profile" style={linkResetStyle}>
-                <button type="button" style={solidButtonStyle}>
+                <button type="button" style={solidButtonStyle} className="nav-btn-interactive nav-btn-solid">
                   Profile
                 </button>
               </Link>
               <Link href="/logout" style={linkResetStyle}>
-                <button type="button" style={solidButtonStyle}>
+                <button type="button" style={solidButtonStyle} className="nav-btn-interactive nav-btn-solid">
                   Logout
                 </button>
               </Link>
@@ -116,23 +118,17 @@ export default async function Home() {
 
         <div style={{ display: 'flex', gap: 16, justifyContent: 'center', marginTop: 20, flexWrap: 'wrap' }}>
           <Link href="/catalogue" style={linkResetStyle}>
-            <button type="button" style={primaryButtonStyle}>
+            <button type="button" style={primaryButtonStyle} className={`${styles.homeButton} ${styles.homePrimaryButton}`}>
               Browse Catalogue
             </button>
           </Link>
-          {session ? (
-            <Link href="/profile" style={linkResetStyle}>
-              <button type="button" style={ghostButtonStyle}>
-                Profile
-              </button>
-            </Link>
-          ) : (
+          {!session ? (
             <Link href="/signin" style={linkResetStyle}>
-              <button type="button" style={ghostButtonStyle}>
-                Get Started
+              <button type="button" style={ghostButtonStyle} className={`${styles.homeButton} ${styles.homeGhostButton}`}>
+                Get started
               </button>
             </Link>
-          )}
+          ) : null}
         </div>
 
         <div style={{ marginTop: 64, display: 'grid', gap: 40 }}>
@@ -146,7 +142,7 @@ export default async function Home() {
               title="Smart Recommendations"
               description="Get personalized game suggestions based on your preferences and play style."
             />
-            <Link href="/quiz" style={{ ...linkResetStyle, display: 'block', cursor: 'pointer', color: 'inherit' }}>
+            <Link href="/quiz" className={styles.featureLink}>
               <FeatureCard
                 title="Quick Quizzes"
                 description="Take fun quizzes to discover games you never knew you'd love."
@@ -156,6 +152,12 @@ export default async function Home() {
               <FeatureCard
                 title="Movie recommendations"
                 description="Pick a game (sorted by peak CCU) and get AI movie recommendations that match."
+            />
+            </Link>
+            <Link href="/community" className={styles.featureLink}>
+              <FeatureCard
+                title="Community"
+                description="Join the community, share your favorite games, and discuss with other players."
               />
             </Link>
           </div>
@@ -171,6 +173,7 @@ export default async function Home() {
 function FeatureCard({ title, description }: { title: string; description: string }) {
   return (
     <div
+      className={styles.featureCard}
       style={{
         borderRadius: 14,
         border: '1px solid rgba(255, 255, 255, 0.12)',
