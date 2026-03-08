@@ -240,11 +240,77 @@ Each entry includes:
 
 ---
 
+## Movies and genres (schema + seed)
+
+- **Date**: 2026-02-27
+- **Prompt**: "Add Genre, Movie, and MovieGenre to the Prisma schema. Update the seed to load genres from data/genres(1).csv, movies from data/movies_tmdb_popular.csv, and games only if data/games.csv exists. Use skipDuplicates for all. Add short comments above each seed section."
+- **Files Modified**: [prisma/schema.prisma](../prisma/schema.prisma), [prisma/seed.ts](../prisma/seed.ts)
+- **Summary**: Added Genre, Movie, MovieGenre models and seed that loads genres, movies, and conditional games with skipDuplicates and comments above each section.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+- **Date**: 2026-02-27
+- **Prompt**: "Add Genre (id, name), Movie (title, overview, dates, popularity, votes), and MovieGenre (movieId, genreId) to the schema. Use @@unique([title, relDate]) on Movie."
+- **Files Modified**: [prisma/schema.prisma](../prisma/schema.prisma)
+- **Summary**: Added Genre, Movie, MovieGenre to schema with @@unique([title, relDate]) on Movie.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+- **Date**: 2026-02-27
+- **Prompt**: "Update the seed: seed Genre from genres(1).csv, Movie from movies_tmdb_popular.csv, and Game only when games.csv exists. Use skipDuplicates. Add a one-line comment above each section."
+- **Files Modified**: [prisma/seed.ts](../prisma/seed.ts)
+- **Summary**: Seed loads Genre from genres(1).csv, Movie from movies_tmdb_popular.csv, and Game only when games.csv exists; skipDuplicates and section comments.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+---
+
+## Seed script tests
+
+- **Date**: 2026-02-27
+- **Prompt**: "Add tests for the seed script: mock Prisma and fs, fake the CSV files (genres, movies, games), and assert that customer.upsert, genre.createMany, movie.createMany, and game.createMany are called with the right data. When games.csv is missing, game.createMany should not be called."
+- **Files Modified**: [__tests__/prisma/seed.test.ts](../__tests__/prisma/seed.test.ts)
+- **Summary**: Added Vitest tests for seed main(): mock Prisma and fs, fake CSVs; assert customer.upsert, genre.createMany, movie.createMany, and game.createMany when games.csv exists; assert game.createMany not called when games.csv missing.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+---
+
 ## Movie Recommendations API (MR3)
 
 - **Date**: 2026-03-03
 - **Prompt**: "Create the Movie Recommendations API at app/api/recommendations/movies/route.ts. I want POST with body { gameId }. Use the game's genres to match movies—map the game's genre string to our Genre table IDs, then get movies that have at least one of those genres. If the game has no genres or none match, fall back to just the most popular movies. Cap the catalog size so we're not sending thousands—like 500 max—and truncate each movie's overview so the prompt isn't huge (e.g. 250 chars). Send that catalog plus the game info (name, developers, genres, tags, description) to Gemini and ask for 8 recommendations with a short reason each. Only accept movieIds that are actually in the catalog we sent. Return the recommendations with title, overview, release date, and reason—no poster URLs in this version. Handle: missing or invalid gameId, game not found, empty catalog (e.g. no movies seeded), missing GEMINI_API_KEY, and when Gemini returns bad JSON."
 - **Files Modified**: [app/api/recommendations/movies/route.ts](../app/api/recommendations/movies/route.ts)
 - **Summary**: Implemented POST /api/recommendations/movies with getMatchingGenreIds and getMovieCatalogSubset (genre-filtered or top-by-popularity, SUBSET_CAP 500, overview truncated to 250 chars). POST validates gameId, loads game, builds catalog, calls Gemini, validates recommendations against catalog validIds, returns { gameName, strategy: 'subset', catalogSize, recommendations } with movie details and reasons. 400/404/503/500 for invalid body, game not found, empty catalog, and server/Gemini errors.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+---
+
+## Movie Recommendations API tests
+
+- **Date**: 2026-03-03
+- **Prompt**: "Add tests for POST /api/recommendations/movies. Put a file comment at the top: 'Tests for POST /api/recommendations/movies. Mocks Prisma and @google/genai. Follows catalogue (games) test style. Covers: invalid body, gameId validation, game not found, empty catalog, missing GEMINI_API_KEY, invalid Gemini JSON, success.' By 'catalogue (games) test style' I mean: mock Prisma (and any external deps like @google/genai) with vi.mock; use a typed reference to the mock (e.g. mockedPrisma); define sample response objects (game, catalog movie, Gemini response); describe block named after the route (e.g. POST /api/recommendations/movies); beforeEach to clear mocks and set env; it() blocks that set up mocks (mockResolvedValue etc.) and assert on response status and body/calls—no real DB or API calls. Same structure as __tests__/api/games/games.test.ts."
+- **Files Modified**: [__tests__/api/recommendations/movies/route.test.ts](../__tests__/api/recommendations/movies/route.test.ts)
+- **Summary**: Added Vitest tests for POST /api/recommendations/movies. File comment documents mocks (Prisma, @google/genai), catalogue-style (typed mocks, sample data, describe/beforeEach/it, no real I/O). Covers invalid body, gameId validation, game not found, empty catalog, missing GEMINI_API_KEY, invalid Gemini JSON, success.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+- **Date**: 2026-03-05
+- **Prompt**: "In app/api/recommendations/movies/route.ts, change the Movie relation to use MovieGenre (not movieGenres) so it matches the Prisma schema and the build passes."
+- **Files Modified**: [app/api/recommendations/movies/route.ts](../app/api/recommendations/movies/route.ts)
+- **Summary**: Updated route to use MovieGenre relation name; fixes TypeScript/build error.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+- **Date**: 2026-03-05
+- **Prompt**: "Fix the indenting in app/api/recommendations/movies/route.ts."
+- **Files Modified**: [app/api/recommendations/movies/route.ts](../app/api/recommendations/movies/route.ts)
+- **Summary**: Fixed indentation in recommendations movies route.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+- **Date**: 2026-03-05
+- **Prompt**: "In app/api/recommendations/movies/route.ts, add error handling around the Gemini generateContent call: catch errors and return 429 when the message indicates rate limit or quota (429, quota, rate limit, resource exhausted); return 500 with a clear message when the API key is invalid or missing (api key, invalid, 401); for other Gemini errors log and return 500 with the error message. Also log in the outer catch before returning 500."
+- **Files Modified**: [app/api/recommendations/movies/route.ts](../app/api/recommendations/movies/route.ts)
+- **Summary**: Wrapped Gemini call in try/catch: 429 for rate limit/quota with user-friendly message; 500 for invalid/missing API key with GEMINI_API_KEY hint; other errors logged and returned as 500. Outer catch logs before returning 500.
+- **Rule**: Never overwrite existing entries; always append new entries in order
+
+- **Date**: 2026-03-05
+- **Prompt**: "Add a recommendations frontend page at app/recommendations/page.tsx where users can pick a game (e.g. sorted by peak CCU) and get AI movie recommendations. Add a link on the homepage to this page (Movie recommendations / Pick a game and get AI movie recommendations that match). In the recommendations API route, set SUBSET_CAP to 300 (catalog size cap sent to Gemini)."
+- **Files Modified**: [app/api/recommendations/movies/route.ts](../app/api/recommendations/movies/route.ts), [app/page.tsx](../app/page.tsx), [app/recommendations/page.tsx](../app/recommendations/page.tsx)
+- **Summary**: RecFrontend: added recommendations page (pick game, get movie recs), homepage link to Movie recommendations, SUBSET_CAP 300 in API route.
 - **Rule**: Never overwrite existing entries; always append new entries in order
 
