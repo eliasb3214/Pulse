@@ -45,6 +45,7 @@
 
 - Abdelalim Merged Auth test
 
+<<<<<<< meetings.md
 ## 2/25/2026
 - We discussed the next tasks that we had to do for this sprint.
 - We also discussed what to fix from the previous sprint.
