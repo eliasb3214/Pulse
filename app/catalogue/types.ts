@@ -14,6 +14,11 @@ export type CatalogueGame = {
   windows: boolean
   mac: boolean
   linux: boolean
+  tags?: string | null
+  userScore?: number
+  positive?: number
+  negative?: number
+  aboutTheGame?: string | null
 }
 
 /**
@@ -25,4 +30,9 @@ export type GamesResponse = {
   totalCount: number
   totalPages: number
   games: CatalogueGame[]
+  total?: number
+  filterMeta?: {
+    genres?: Record<string, number>
+    tags?: Record<string, number>
+  }
 }

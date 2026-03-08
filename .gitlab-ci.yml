@@ -90,8 +90,8 @@ deploy:
     # never run on merge request
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       when: never
-    # run on commits to sprint1
-    - if: '$CI_COMMIT_BRANCH == "sprint1"'
+    # run on commits to sprints branches
+    - if: '$CI_COMMIT_BRANCH =~ /^sprint/'
       when: on_success
     # otherwise, dont run
     - when: never

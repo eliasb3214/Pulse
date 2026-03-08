@@ -43,7 +43,31 @@ describe('GET /api/posts/[id]', () => {
     expect(res.status).toBe(404)
     const data = await res.json()
     expect(data.error).toBe('Post not found')
-    expect(mockFindUnique).toHaveBeenCalledWith({ where: { id: 'xyz' } })
+    expect(mockFindUnique).toHaveBeenCalledWith({
+      where: { id: 'xyz' },
+      include: {
+        customer: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            profilePictureUrl: true,
+          },
+        },
+        comments: {
+          orderBy: { createdAt: 'desc' },
+          include: {
+            customer: {
+              select: {
+                id: true,
+                name: true,
+                profilePictureUrl: true,
+              },
+            },
+          },
+        },
+      },
+    })
   })
 
   it('returns 200 with post object on success', async () => {
@@ -54,6 +78,13 @@ describe('GET /api/posts/[id]', () => {
       imageUrl: null,
       imageMime: null,
       createdAt: new Date(),
+      customer: {
+        id: 'cust-1',
+        name: 'Alice',
+        email: 'alice@example.com',
+        profilePictureUrl: null,
+      },
+      comments: [],
     }
     mockFindUnique.mockResolvedValue(post)
 
@@ -73,6 +104,13 @@ describe('GET /api/posts/[id]', () => {
       imageUrl: 'https://blob.core.windows.net/container/post.png',
       imageMime: 'image/png',
       createdAt: new Date(),
+      customer: {
+        id: 'cust-1',
+        name: 'Alice',
+        email: 'alice@example.com',
+        profilePictureUrl: null,
+      },
+      comments: [],
     }
     mockFindUnique.mockResolvedValue(post)
     mockCreateSasUrl.mockReturnValue('https://blob.core.windows.net/container/post.png?sas=token')

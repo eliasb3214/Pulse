@@ -1,0 +1,220 @@
+/* Styles for community page */
+.communityMain {
+  min-height: 100vh;
+  background: radial-gradient(1200px 600px at 20% -10%, rgba(141, 84, 255, 0.25), transparent), #1b102c;
+  color: #f5f2ff;
+}
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 32px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(6px);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: rgba(27, 16, 44, 0.8);
+}
+.brandLink {
+  text-decoration: none;
+  color: inherit;
+}
+.brandContainer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+.logoIcon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(141, 84, 255, 1), rgba(88, 214, 255, 1));
+  box-shadow: 0 8px 20px rgba(141, 84, 255, 0.35);
+}
+.brandText {
+  display: flex;
+  flex-direction: column;
+}
+.brandSmall {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  opacity: 0.7;
+}
+.brandTitle {
+  font-size: 18px;
+  font-weight: 700;
+}
+.navButtons {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.primaryButton {
+  background: linear-gradient(135deg, #8d54ff, #58d6ff);
+  color: #0f091d;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sectionWrapper {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 56px 32px 96px;
+}
+.backLink {
+  color: #58d6ff;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+}
+.title {
+  font-size: 36px;
+  font-weight: 700;
+  margin: 16px 0 8px;
+  letter-spacing: -0.02em;
+}
+.subtitle {
+  margin: 0 0 32px;
+  opacity: 0.85;
+  font-size: 18px;
+}
+.postHint {
+  margin: -16px 0 28px;
+  border-radius: 10px;
+  border: 1px solid rgba(88, 214, 255, 0.35);
+  background: rgba(88, 214, 255, 0.08);
+  padding: 12px 14px;
+  font-size: 14px;
+  color: rgba(245, 242, 255, 0.9);
+}
+.postHintLink {
+  color: #58d6ff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.postHintLink:hover {
+  text-decoration: underline;
+}
+.loading {
+  text-align: center;
+  opacity: 0.7;
+}
+.errorBox {
+  border-radius: 10px;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  background: rgba(239, 68, 68, 0.12);
+  padding: 16px;
+  color: #fca5a5;
+  margin-bottom: 24px;
+}
+.emptyBox {
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  padding: 32px;
+  text-align: center;
+  opacity: 0.75;
+}
+.postsGrid {
+  display: grid;
+  gap: 24px;
+}
+.postCard {
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  padding: 24px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.postCard:hover {
+  border-color: rgba(141, 84, 255, 0.5);
+  background: rgba(141, 84, 255, 0.08);
+}
+.authorInfo {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.avatarShell {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(141, 84, 255, 0.9), rgba(88, 214, 255, 0.85));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.avatarInitial {
+  font-size: 16px;
+  font-weight: 700;
+  color: #13081f;
+}
+.postTitle {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+}
+.postDesc {
+  margin: 0;
+  opacity: 0.85;
+  line-height: 1.6;
+}
+.postImage {
+  width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-top: 16px;
+}
+.postImageFallback {
+  margin-top: 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  opacity: 0.7;
+}
+.viewMore {
+  margin-top: 16px;
+  color: #58d6ff;
+  font-weight: 600;
+  font-size: 14px;
+}
+.pagination {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 48px;
+}
+.pageButton {
+  padding: 10px 20px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #8d54ff, #58d6ff);
+  color: #f5f2ff;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+.pageButton.disabled {
+  background: rgba(255, 255, 255, 0.1);
+  cursor: not-allowed;
+  opacity: 0.5;
+}

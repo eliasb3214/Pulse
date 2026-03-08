@@ -11,32 +11,32 @@ export const authConfig: NextAuthOptions = {
   secret: process.env.NEXTAUTH_SECRET,
 
   providers: [
-    CredentialsProvider({
-      name: "Sign in",
-      credentials: {
-        email: {
-          label: "Email",
-          type: "email",
-          placeholder: "example@example.com",
-        },
-        password: { label: "Password", type: "password" },
-      },
-      async authorize(credentials) {
-        if (!credentials || !credentials.email || !credentials.password)
-          return null;
+    // CredentialsProvider({
+    //   name: "Sign in",
+    //   credentials: {
+    //     email: {
+    //       label: "Email",
+    //       type: "email",
+    //       placeholder: "example@example.com",
+    //     },
+    //     password: { label: "Password", type: "password" },
+    //   },
+    //   async authorize(credentials) {
+    //     if (!credentials || !credentials.email || !credentials.password)
+    //       return null;
 
-        const dbUser = await prisma.customer.findFirst({
-          where: { email: credentials.email },
-        });
+    //     const dbUser = await prisma.customer.findFirst({
+    //       where: { email: credentials.email },
+    //     });
 
-        if (dbUser && dbUser.password === credentials.password) {
-          const { password, ...dbUserWithoutPassword } = dbUser;
-          return dbUserWithoutPassword as User;
-        }
+    //     if (dbUser && dbUser.password === credentials.password) {
+    //       const { password, ...dbUserWithoutPassword } = dbUser;
+    //       return dbUserWithoutPassword as User;
+    //     }
 
-        return null;
-      },
-    }),
+    //     return null;
+    //   },
+    // }),
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID as string,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,

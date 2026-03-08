@@ -1,8 +1,10 @@
 'use client'
 
 import Image from 'next/image'
+import Link from 'next/link'
 
 import type { CatalogueGame } from '../types'
+import styles from './GameCard.module.css'
 
 type GameCardProps = {
   game: CatalogueGame
@@ -12,27 +14,12 @@ type GameCardProps = {
  * Renders a single game card with image fallback and pricing details.
  */
 export function GameCard({ game }: GameCardProps) {
+  const isFree = game.price <= 0
+
   return (
-    <article
-      style={{
-        borderRadius: 12,
-        overflow: 'hidden',
-        border: '1px solid rgba(255, 255, 255, 0.1)',
-        background: 'rgba(255, 255, 255, 0.04)',
-        display: 'grid',
-      }}
-    >
+    <article title={game.aboutTheGame ?? ''} className={styles.card}>
       {game.website ? (
-        <div
-          style={{
-            position: 'relative',
-            width: '100%',
-            aspectRatio: '16 / 9',
-            borderTopLeftRadius: 12,
-            borderTopRightRadius: 12,
-            overflow: 'hidden',
-          }}
-        >
+        <div className={styles.mediaWrap}>
           <Image
             src={game.website}
             alt={game.name}
@@ -43,50 +30,28 @@ export function GameCard({ game }: GameCardProps) {
           />
         </div>
       ) : (
-        <div
-          aria-hidden="true"
-          style={{
-            width: '100%',
-            aspectRatio: '16 / 9',
-            display: 'grid',
-            placeItems: 'center',
-            background: 'linear-gradient(135deg, rgba(141, 84, 255, 0.35), rgba(88, 214, 255, 0.2))',
-            fontWeight: 700,
-            letterSpacing: '0.12em',
-            color: 'rgba(255,255,255,0.7)',
-          }}
-        >
-          {game.name.slice(0, 2).toUpperCase()}
-        </div>
+        <div aria-hidden="true" className={styles.placeholder}>{game.name.slice(0, 2).toUpperCase()}</div>
       )}
 
-      <div style={{ padding: 12, display: 'grid', gap: 7 }}>
-        <h4 style={{ margin: 0, fontSize: 15, lineHeight: 1.25 }}>{game.name}</h4>
-        <p style={{ margin: 0, opacity: 0.7, fontSize: 12 }}>
-          {game.developers || game.publishers || 'Unknown studio'}
-        </p>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontWeight: 600 }}>${game.price.toFixed(2)}</span>
-          {game.discount > 0 ? (
-            <span
-              style={{
-                fontSize: 12,
-                fontWeight: 700,
-                color: '#83f2b5',
-                backgroundColor: 'rgba(131, 242, 181, 0.12)',
-                borderRadius: 999,
-                padding: '4px 8px',
-              }}
-            >
-              -{game.discount}%
-            </span>
-          ) : null}
+      <div className={styles.content}>
+        <h4 className={styles.title}>
+          <Link href={`/catalogue/${game.id}`} className={styles.linkReset}>{game.name}</Link>
+        </h4>
+        <p className={styles.meta}>{game.developers || game.publishers || 'Unknown studio'}</p>
+        <div className={styles.statsRow}>
+          <span className={styles.score}>★ {game.userScore ?? 0}</span>
+          <span className={styles.reviews}>({(game.positive ?? 0) + (game.negative ?? 0)} reviews)</span>
         </div>
-        <p style={{ margin: 0, opacity: 0.62, fontSize: 12 }}>
-          {[game.windows && 'Win', game.mac && 'Mac', game.linux && 'Linux'].filter(Boolean).join(' · ') ||
-            'Platform N/A'}
-        </p>
+        <div className={styles.priceRow}>
+          <span className={styles.price}>{isFree ? 'Free' : `$${game.price.toFixed(2)}`}</span>
+          {!isFree && game.discount > 0 ? <span className={styles.discount}>-{game.discount}%</span> : null}
+        </div>
+        <Link href={`/quiz?gameId=${game.id}`} className={styles.quizLink} aria-label={`Start quiz for ${game.name}`}>Quiz this game</Link>
+        <p className={styles.platform}>{[game.windows && 'Win', game.mac && 'Mac', game.linux && 'Linux'].filter(Boolean).join(' · ') || 'Platform N/A'}</p>
+        {game.tags ? <p className={styles.tags}>{game.tags.split(',').map((t) => t.trim()).filter(Boolean).slice(0, 3).join(' · ')}</p> : null}
+        {game.aboutTheGame ? <p className={styles.gameDesc}>{game.aboutTheGame.slice(0, 140)}</p> : null}
       </div>
+
     </article>
   )
 }
