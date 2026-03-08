@@ -1,8 +1,9 @@
 # Pulse — Next.js + Prisma
 
-Minimal scaffold for a Next.js app using Prisma with PostgreSQL.
+## Project Summary
+- This project will showcase a Steam-like video game catalogue using a steam dataset : https://www.kaggle.com/datasets/fronkongames/steam-games-dataset and will allow users to browse a large collection of video games. This dataset includes the name, release date, publishers, category, genre, and many more details on the games, which will be used to provide users with a profound recommendation system. This web app will focus on one of Steam's biggest downsides: its game discovery feature. The app will showcase quizzes that users can play to discover and learn more about other games in the catalogue, aside from signing in and purchasing games. This web app will be great for regular video game enthusiasts who are looking to explore more games in relation with their current video game experience. New gamers will also benefit from this app, since they will be guided based on their preferences instead of the current trends.
 
-Quick start
+## Quick start
 
 1. Copy `.env.example` to `.env` and set `DATABASE_URL`.
 
@@ -21,7 +22,7 @@ npm run prisma:migrate
 npm run dev
 ```
 
-API endpoints
+## API endpoints
 
 Users
 
@@ -53,6 +54,14 @@ Posts
 - `PATCH /api/posts/[id]` — update post (multipart or JSON)
 - `DELETE /api/posts/[id]` — delete post
 
+Posts Feed
+
+- `GET /api/posts-feed` — list all posts feed with pagination (query: `?page=...`, default page size is 10)
+
+Comments
+
+- `POST /api/posts/[id]/comments` — add comment to a post (auth required, body: `{ comment: string }`)
+
 Customers
 
 - `GET /api/customers/[id]` — fetch customer with signed avatar if present
@@ -62,12 +71,15 @@ Quiz
 
 - `POST /api/quiz/generate` — generate quiz (body: `{ gameId: number }`)
 
+Recommendations
+
+- `POST /api/recommendations/movies` — generate movie recommendations from a game (body: `{ gameId: number }`)
+
 Auth
 
 - `GET /api/auth/providers` — list NextAuth providers
 - `GET /api/auth/[...nextauth]` — NextAuth handler
 - `POST /api/auth/[...nextauth]` — NextAuth handler
-# Pulse
 
 ## Deployment (Azure)
 
@@ -77,5 +89,4 @@ If the app works locally but the **deployed site cannot access the database**, s
 - Allowing the App Service through the Azure PostgreSQL firewall
 - Running Prisma migrations on the production database
 
-## Project Summary
-- This project will showcase a Steam-like video game catalogue using a steam dataset : https://www.kaggle.com/datasets/fronkongames/steam-games-dataset and will allow users to browse a large collection of video games. This dataset includes the name, release date, publishers, category, genre, and many more details on the games, which will be used to provide users with a profound recommendation system. This web app will focus on one of Steam's biggest downsides: its game discovery feature. The app will showcase quizzes that users can play to discover and learn more about other games in the catalogue, aside from signing in and purchasing games. This web app will be great for regular video game enthusiasts who are looking to explore more games in relation with their current video game experience. New gamers will also benefit from this app, since they will be guided based on their preferences instead of the current trends.
+DEPLOYMENT URL: https://forge-620-ftdhang7bbekdwdv.eastus-01.azurewebsites.net
