@@ -78,3 +78,10 @@
 - Elias: implement quiz for each game
 - Hasani: implement the movie recommendation system 
 - Abdelalim: finish client-side of the start quiz feature
+
+## 3/6/2026
+- We talked about ideas for Sprint three and what we had left for the rest of Sprint two.
+
+- Elias: clean up the issue board
+- Hasani: deploy a development app service (with Abdel)
+- Abdelalim: deploy a development app service (with Hasani)

@@ -7,22 +7,7 @@
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
 
-/** Game option for the dropdown (from GET /api/games). */
-type Game = {
-  id: number
-  appId?: number
-  name: string
-  website?: string | null
-  headerImage?: string | null
-}
-/** Single recommendation returned by the API. */
-type Rec = {
-  movieId: number
-  title?: string
-  overview?: string
-  relDate?: string
-  reason: string
-}
+import type { Game, RecommendationsResult } from './types'
 
 /** Shared card container style. */
 const cardStyle: React.CSSProperties = {
@@ -63,11 +48,7 @@ export default function RecommendationsPage() {
   const [games, setGames] = useState<Game[]>([])
   const [selectedGameId, setSelectedGameId] = useState<number | ''>('')
   const [loadingGames, setLoadingGames] = useState(true)
-  const [result, setResult] = useState<{
-    gameName: string
-    catalogSize: number
-    recommendations: Rec[]
-  } | null>(null)
+  const [result, setResult] = useState<RecommendationsResult | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
