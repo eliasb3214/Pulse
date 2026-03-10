@@ -1,5 +1,5 @@
-import prisma from "../../lib/prisma";
-import { createSasUrl } from "../../lib/blob";
+import prisma from "@/lib/prisma";
+import { createSasUrl } from "@/lib/blob";
 import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { authConfig } from "@/lib/auth";
@@ -10,11 +10,12 @@ import CreateListForm from "../components/CreateListForm";
 import ListCard from "../components/ListCard";
 import CreatePostForm from "../components/CreatePostForm";
 import PostCard from "../components/PostCard";
+import { redirect } from "next/navigation";
 
 /**
  * Placeholder customer id for local/demo profile rendering.
  */
-const CUSTOMER_ID = "test-customer-id";
+// const CUSTOMER_ID = "test-customer-id";
 
 export const revalidate = 0;
 
@@ -46,50 +47,90 @@ const sectionCardStyle: CSSProperties = {
  * Profile page showing account info, lists, posts, and liked games.
  */
 export default async function ProfilePage() {
-  const session = await getServerSession(authConfig);
-
-  const customer = await prisma.customer.findUnique({
-    where: { id: CUSTOMER_ID },
-    include: {
-      likedGames: { include: { game: true } },
-      customLists: { include: { listGames: { include: { game: true } } } },
-      customPosts: true,
-    },
-  });
-
-  if (!customer) {
+  const session = await getServerSession(authConfig)
+  const email = session?.user?.email
+  
+  if (email) {
+    const c = await prisma.customer.findFirst({
+      where: { email },
+      select: { doneStartQuiz: true },
+    });
+  
+    if (!c?.doneStartQuiz)
+      redirect("/startQuiz");
+  }
+  
+  if (!email) {
     return (
       <main
         style={{
-          minHeight: "100vh",
+          minHeight: '100vh',
           background:
-            "radial-gradient(1200px 600px at 20% -10%, rgba(141, 84, 255, 0.25), transparent), #1b102c",
-          color: "#f5f2ff",
+            'radial-gradient(1200px 600px at 20% -10%, rgba(141, 84, 255, 0.25), transparent), #1b102c',
+          color: '#f5f2ff',
         }}
       >
-        <ProfileNav session={!!session} />
+        <ProfileNav session={false} />
         <section
           style={{
             maxWidth: 900,
-            margin: "0 auto",
+            margin: '0 auto',
             padding: 96,
-            textAlign: "center",
+            textAlign: 'center',
           }}
         >
           <h1 style={{ fontSize: 32, marginBottom: 16 }}>Profile</h1>
-          <p style={{ opacity: 0.85, fontSize: 18 }}>
-            Customer not found. Sign in to see your profile.
-          </p>
-          <Link href="/" style={{ ...linkResetStyle, display: "inline-block", marginTop: 24 }}>
-            <span style={{ color: "#58d6ff", fontWeight: 600 }}>← Back to home</span>
+          <p style={{ opacity: 0.85, fontSize: 18 }}>Sign in to see your profile.</p>
+          <Link href="/signin" style={{ ...linkResetStyle, display: 'inline-block', marginTop: 24 }}>
+            <span style={{ color: '#58d6ff', fontWeight: 600 }}>Sign in →</span>
           </Link>
         </section>
       </main>
     );
   }
 
-  const rawUrl = (customer as { profilePictureUrl?: string | null }).profilePictureUrl;
-  const profilePictureUrl = rawUrl ? createSasUrl(rawUrl) : null;
+  let customer = await prisma.customer.findFirst({
+    where: { email },
+    include: {
+      likedGames: { include: { game: true } },
+      customLists: { include: { listGames: { include: { game: true } } } },
+      customPosts: true,
+    },
+  })
+
+  if (!customer) {
+    return (
+      <main
+        style={{
+          minHeight: '100vh',
+          background:
+            'radial-gradient(1200px 600px at 20% -10%, rgba(141, 84, 255, 0.25), transparent), #1b102c',
+          color: '#f5f2ff',
+        }}
+      >
+        <ProfileNav session={!!session} />
+        <section
+          style={{
+            maxWidth: 900,
+            margin: '0 auto',
+            padding: 96,
+            textAlign: 'center',
+          }}
+        >
+          <h1 style={{ fontSize: 32, marginBottom: 16 }}>Profile</h1>
+          <p style={{ opacity: 0.85, fontSize: 18 }}>
+            Customer not found. Sign in to see your profile.
+          </p>
+          <Link href="/" style={{ ...linkResetStyle, display: 'inline-block', marginTop: 24 }}>
+            <span style={{ color: '#58d6ff', fontWeight: 600 }}>← Back to home</span>
+          </Link>
+        </section>
+      </main>
+    )
+  }
+
+  const rawUrl = customer.profilePictureUrl
+  const profilePictureUrl = rawUrl ? createSasUrl(rawUrl) : null
 
   const cust = customer as typeof customer & {
     customLists: {
@@ -415,13 +456,13 @@ function ProfileNav({ session }: { session: boolean }) {
       </Link>
       <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
         <Link href="/" style={{ ...linkResetStyle, display: "inline-block" }}>
-          <button type="button" style={solidButtonStyle}>
+          <button type="button" style={solidButtonStyle} className="nav-btn-interactive nav-btn-solid">
             Home
           </button>
         </Link>
         {session && (
           <Link href="/logout" style={{ ...linkResetStyle, display: "inline-block" }}>
-            <button type="button" style={solidButtonStyle}>
+            <button type="button" style={solidButtonStyle} className="nav-btn-interactive nav-btn-solid">
               Logout
             </button>
           </Link>

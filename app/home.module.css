@@ -1,0 +1,87 @@
+.homeButton {
+  position: relative;
+  will-change: transform, box-shadow, filter;
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease,
+    border-color 180ms ease, background 180ms ease;
+}
+
+.homeButton:hover {
+  transform: translateY(-6px) scale(1.02);
+}
+
+.homeButton:active {
+  transform: translateY(-2px) scale(0.99);
+}
+
+.homeButton:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(88, 214, 255, 0.32), 0 12px 24px rgba(0, 0, 0, 0.3);
+}
+
+.homeSolidButton:hover {
+  box-shadow: 0 20px 40px rgba(88, 214, 255, 0.38) !important;
+  filter: brightness(1.05);
+}
+
+.homePrimaryButton:hover {
+  box-shadow: 0 20px 38px rgba(245, 242, 255, 0.28) !important;
+}
+
+.homeGhostButton:hover {
+  border-color: rgba(88, 214, 255, 0.7) !important;
+  background: rgba(88, 214, 255, 0.2) !important;
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.3) !important;
+}
+
+.featureCard {
+  transition: transform 190ms ease, box-shadow 190ms ease, border-color 190ms ease,
+    background 190ms ease;
+  will-change: transform, box-shadow;
+  position: relative;
+  overflow: hidden;
+}
+
+.featureCard:hover {
+  transform: translateY(-8px) scale(1.015);
+  border-color: rgba(88, 214, 255, 0.45) !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 24px 42px rgba(10, 6, 20, 0.42);
+}
+
+.featureCard:hover h3 {
+  text-decoration: underline;
+  text-decoration-color: rgba(88, 214, 255, 0.65);
+  text-underline-offset: 4px;
+}
+
+.featureCard::after {
+  content: '';
+  position: absolute;
+  inset: auto -30% -40% -30%;
+  height: 70%;
+  background: radial-gradient(closest-side, rgba(88, 214, 255, 0.2), rgba(88, 214, 255, 0));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.featureCard:hover::after {
+  opacity: 1;
+}
+
+.featureLink {
+  text-decoration: none;
+  color: inherit;
+  display: grid;
+  cursor: pointer;
+}
+
+.featureLink:focus-visible {
+  outline: none;
+}
+
+.featureLink:focus-visible .featureCard {
+  transform: translateY(-5px);
+  border-color: rgba(88, 214, 255, 0.5);
+  box-shadow: 0 0 0 3px rgba(88, 214, 255, 0.22), 0 18px 32px rgba(10, 6, 20, 0.34);
+}

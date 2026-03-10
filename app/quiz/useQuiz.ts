@@ -5,13 +5,14 @@ import { useState, useCallback, useEffect } from 'react'
 export type Game = { id: number; name: string }
 export type QuizQuestion = { question: string; options: string[]; correctIndex: number }
 export type Quiz = { gameName: string; questions: QuizQuestion[] }
+type UseQuizOptions = { initialGameId?: number | '' }
 
 /**
  * Client hook that loads games and manages quiz generation/answers.
  */
-export function useQuiz() {
+export function useQuiz({ initialGameId = '' }: UseQuizOptions = {}) {
   const [games, setGames] = useState<Game[]>([])
-  const [selectedGameId, setSelectedGameId] = useState<number | ''>('')
+  const [selectedGameId, setSelectedGameId] = useState<number | ''>(initialGameId)
   const [quiz, setQuiz] = useState<Quiz | null>(null)
   const [answers, setAnswers] = useState<number[]>([])
   const [submitted, setSubmitted] = useState(false)
@@ -37,9 +38,7 @@ export function useQuiz() {
     return () => { cancelled = true }
   }, [])
 
-  const generateQuiz = useCallback(async () => {
-    if (selectedGameId === '' || selectedGameId < 1) return
-
+  const generateQuizForGame = useCallback(async (gameId: number) => {
     setLoadingQuiz(true)
     setError(null)
     setQuiz(null)
@@ -50,7 +49,7 @@ export function useQuiz() {
       const res = await fetch('/api/quiz/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ gameId: selectedGameId }),
+        body: JSON.stringify({ gameId }),
       })
 
       const data = await res.json()
@@ -67,7 +66,12 @@ export function useQuiz() {
     } finally {
       setLoadingQuiz(false)
     }
-  }, [selectedGameId])
+  }, [])
+
+  const generateQuiz = useCallback(async () => {
+    if (selectedGameId === '' || selectedGameId < 1) return
+    await generateQuizForGame(selectedGameId)
+  }, [selectedGameId, generateQuizForGame])
 
   const setAnswer = useCallback((questionIndex: number, optionIndex: number) => {
     setAnswers((prev) => {
@@ -98,6 +102,7 @@ export function useQuiz() {
     error,
     score,
     generateQuiz,
+    generateQuizForGame,
     setAnswer,
     submit,
   }

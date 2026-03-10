@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
+import styles from './styles.module.css'
 
 import { CatalogueHero } from './components/CatalogueHero'
 import { CatalogueNav } from './components/CatalogueNav'
@@ -10,6 +11,10 @@ import { FilterSidebar } from './components/FilterSidebar'
 import { useCatalogueGames } from './hooks/useCatalogueGames'
 import { useCatalogueParams } from './hooks/useCatalogueParams'
 import { useInfiniteCatalogue } from './hooks/useInfiniteCatalogue'
+import type { GamesResponse } from './types'
+
+const SEARCH_DEBOUNCE_MS = 300
+const FILTER_META_QUERY = 'page=1&limit=1&filterMeta=true&metaOnly=true'
 
 /**
  * Client-side catalogue view wiring filters, search params, and results.
@@ -17,6 +22,8 @@ import { useInfiniteCatalogue } from './hooks/useInfiniteCatalogue'
 function CatalogueContent() {
   const { data: session, status } = useSession()
   const [searchInput, setSearchInput] = useState('')
+  const [filterMeta, setFilterMeta] = useState<GamesResponse['filterMeta']>()
+  const [isFilterMetaLoading, setIsFilterMetaLoading] = useState(true)
 
   const {
     searchParams,
@@ -49,49 +56,64 @@ function CatalogueContent() {
   }, [searchParams])
 
   useEffect(() => {
-    // Debounce URL updates to avoid excessive requests while typing.
-    const timeoutId = setTimeout(() => {
-      const currentQ = searchParams.get('q') ?? ''
-      const trimmedInput = searchInput.trim()
+    const controller = new AbortController()
 
-      if (trimmedInput === currentQ) {
-        return
+    const loadFilterMeta = async () => {
+      try {
+        setIsFilterMetaLoading(true)
+        const response = await fetch(`/api/games?${FILTER_META_QUERY}`, {
+          signal: controller.signal,
+        })
+
+        if (!response.ok) {
+          throw new Error('Failed to load filter metadata')
+        }
+
+        const payload = (await response.json()) as { filterMeta?: GamesResponse['filterMeta'] }
+        if (!controller.signal.aborted) {
+          setFilterMeta(payload.filterMeta)
+        }
+      } catch (metadataError) {
+        if (controller.signal.aborted) {
+          return
+        }
+        console.error('Catalogue filter metadata fetch failed', { metadataError })
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsFilterMetaLoading(false)
+        }
       }
+    }
 
+    loadFilterMeta()
+
+    return () => controller.abort()
+  }, [])
+
+  useEffect(() => {
+    const currentQ = searchParams.get('q') ?? ''
+    const trimmedInput = searchInput.trim()
+
+    if (trimmedInput === currentQ) {
+      return
+    }
+
+    const timeoutId = window.setTimeout(() => {
       updateParam('q', trimmedInput || undefined)
-    }, 350)
+    }, SEARCH_DEBOUNCE_MS)
 
-    return () => clearTimeout(timeoutId)
+    return () => {
+      window.clearTimeout(timeoutId)
+    }
   }, [searchInput, searchParams, updateParam])
 
   return (
-    <main
-      style={{
-        minHeight: '100vh',
-        background:
-          'radial-gradient(1200px 600px at 20% -10%, rgba(141, 84, 255, 0.25), transparent), #1b102c',
-      }}
-    >
+    <main className={styles.catalogueMain}>
       <CatalogueNav session={session} status={status} />
       <CatalogueHero searchInput={searchInput} onSearchChange={setSearchInput} />
 
-      <section
-        id="catalogue"
-        style={{
-          padding: '0 32px 96px',
-        }}
-      >
-        <div
-          style={{
-            maxWidth: 1200,
-            margin: '0 auto',
-            display: 'grid',
-            gap: 20,
-            gridTemplateColumns: '280px 1fr',
-            alignItems: 'start',
-          }}
-          className="catalogue-layout"
-        >
+      <section id="catalogue" className={styles.sectionPadding}>
+        <div className={`${styles.catalogueLayout} catalogue-layout`}>
           <FilterSidebar
             values={{
               genres: searchParams.get('genres') ?? '',
@@ -106,6 +128,16 @@ function CatalogueContent() {
             }}
             onTextChange={updateParam}
             onBooleanChange={updateBooleanParam}
+            options={
+              isFilterMetaLoading
+                ? { genres: undefined, tags: undefined }
+                : filterMeta
+                  ? {
+                      genres: Object.keys(filterMeta.genres ?? {}).sort(),
+                      tags: Object.keys(filterMeta.tags ?? {}).sort(),
+                    }
+                  : undefined
+            }
           />
 
           <CatalogueResultsPanel
@@ -119,20 +151,14 @@ function CatalogueContent() {
             currentPage={currentPage}
             onSortChange={(value) => updateParam('sort', value)}
             onModeToggle={() => updateParam('mode', isInfiniteMode ? 'pagination' : 'infinite')}
+            searchParams={searchParams}
+            updateParam={updateParam}
             onPrevious={() => goToPage(currentPage - 1)}
             onNext={() => goToPage(currentPage + 1)}
             setSentinelNode={setSentinelNode}
           />
         </div>
       </section>
-
-      <style jsx>{`
-        @media (max-width: 1020px) {
-          .catalogue-layout {
-            grid-template-columns: 1fr !important;
-          }
-        }
-      `}</style>
     </main>
   )
 }
@@ -142,7 +168,7 @@ function CatalogueContent() {
  */
 export default function CataloguePage() {
   return (
-    <Suspense fallback={<div style={{ padding: 32, textAlign: 'center', color: '#f5f2ff' }}>Loading catalogue...</div>}>
+    <Suspense fallback={<div className={`visually-center ${styles.centerPadding} ${styles.textEmphasis}`}>Loading catalogue...</div>}>
       <CatalogueContent />
     </Suspense>
   )

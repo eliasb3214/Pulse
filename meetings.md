@@ -45,6 +45,27 @@
 
 - Abdelalim Merged Auth test
 
+<<<<<<< meetings.md
+## 2/25/2026
+- We discussed the next tasks that we had to do for this sprint.
+- We also discussed what to fix from the previous sprint.
+
+- Elias: improve on the catalogue like showing a dropdown instead of text fields on filter options, etc
+
+- Hasani: find a movie dataset and look into the recommendation system using gemeni
+
+- Abdelalim: add the user to the db after signin in, and show user info on profile page
+
+## 2/27/2026
+- Now that we have the improved catalogue ready and user profile ready, we then discussed how we go about implementing the recommendation and the community page.
+- 
+
+- Elias: fix errors with the catalogue, merge his branch
+
+- Hasani: seeding the db with new movie dataset, work on the recommendation system
+
+- Abdelalim: fixing build errors with the profile and merging the branch
+
 ## 3/2/2026
 - We discussed the bugs that the team encountered, which were mostly unimplemented features or out of sync prisma schema issue. We also discussed the progress that each teammate has made and how far we each were in each of our feature.
 
@@ -58,3 +79,10 @@
 - Elias: implement quiz for each game
 - Hasani: implement the movie recommendation system 
 - Abdelalim: finish client-side of the start quiz feature
+
+## 3/6/2026
+- We talked about ideas for Sprint three and what we had left for the rest of Sprint two.
+
+- Elias: clean up the issue board
+- Hasani: deploy a development app service (with Abdel)
+- Abdelalim: deploy a development app service (with Hasani)

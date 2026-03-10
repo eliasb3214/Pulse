@@ -114,7 +114,7 @@ describe('CatalogueResultsPanel', () => {
     )
 
     await user.selectOptions(screen.getByLabelText('Sort catalogue'), 'name_desc')
-    await user.click(screen.getByRole('button', { name: 'Use infinite scroll' }))
+    await user.click(screen.getByRole('button', { name: 'Infinite scroll' }))
     await user.click(screen.getByRole('button', { name: 'Next' }))
 
     expect(onSortChange).toHaveBeenCalledWith('name_desc')
@@ -126,5 +126,20 @@ describe('CatalogueResultsPanel', () => {
     render(<CatalogueResultsPanel {...baseProps} isInfiniteMode currentPage={2} gamesState={{ ...baseProps.gamesState, page: 2 }} />)
 
     expect(screen.getByText('You reached the end of this result set.')).toBeTruthy()
+  })
+
+  it('keeps cards visible while loading next page in infinite mode', () => {
+    render(
+      <CatalogueResultsPanel
+        {...baseProps}
+        isInfiniteMode
+        isLoading
+        currentPage={2}
+        gamesState={{ ...baseProps.gamesState, page: 2 }}
+      />
+    )
+
+    expect(screen.getByText('Sample')).toBeTruthy()
+    expect(screen.getByText('Loading more games...')).toBeTruthy()
   })
 })

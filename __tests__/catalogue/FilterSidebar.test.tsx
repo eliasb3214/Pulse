@@ -38,11 +38,6 @@ describe('FilterSidebar', () => {
 
     fireEvent.change(screen.getByPlaceholderText('Single-Player, Multi-Player'), {
       target: { value: 'Indie' },
-  /**
-   * Validates that clicking a checkbox (Windows) calls onBooleanChange
-   * with the correct key ('windows') and the new checked state (true).
-   * Expects: onBooleanChange called with ('windows', true).
-   */
     })
 
     expect(onTextChange).toHaveBeenLastCalledWith('genres', 'Indie')
@@ -58,5 +53,24 @@ describe('FilterSidebar', () => {
     await user.click(screen.getByLabelText('Windows'))
 
     expect(onBooleanChange).toHaveBeenCalledWith('windows', true)
+  })
+
+  it('rejects non-numeric input for price fields', () => {
+    const onTextChange = vi.fn()
+    const onBooleanChange = vi.fn()
+
+    render(<FilterSidebar values={defaultValues} onTextChange={onTextChange} onBooleanChange={onBooleanChange} />)
+
+    fireEvent.change(screen.getByPlaceholderText('0'), {
+      target: { value: '12a' },
+    })
+
+    expect(onTextChange).not.toHaveBeenCalledWith('minPrice', '12a')
+
+    fireEvent.change(screen.getByPlaceholderText('60'), {
+      target: { value: '9x.99' },
+    })
+
+    expect(onTextChange).not.toHaveBeenCalledWith('maxPrice', '9x.99')
   })
 })
