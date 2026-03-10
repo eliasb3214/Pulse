@@ -88,3 +88,11 @@ Each entry includes:
 	- app/startQuiz/page.tsx
 	- app/startQuiz/StartQuizClient.tsx
 	**Summary:** Moved the “is every question answered?” logic into a Client Component that tracks selected radio values in React state (no DOM access needed).
+
+- **Date:** March 10, 2026
+	**Prompt:** "can you add 3 tests to test the start quiz feature, write one test that tests if customer preferences are updated and the user is redirected to the main page, one test for blocking the submit button until all questions are answered, and one test for enabling submit button and checking if answerHandler is called properly. you propably have to mock next-auth and prisma lib for the first test"
+	**Files Modified:**
+	- prompt-history/Abdel-prompt-history.md
+	- __tests__/startQuiz/actions.test.ts
+	- __tests__/startQuiz/StartQuizClient.test.tsx
+	**Summary:** Add 3 Vitest tests covering the key Start Quiz behaviors: the Submit button stays disabled until all questions are answered, clicking Submit calls the server action with the collected answers, and the server action updates the customer record (mocked Prisma + session).
