@@ -92,17 +92,16 @@ export default async function ProfilePage() {
   let customer = await prisma.customer.findFirst({
     where: { email },
     include: {
-      id: true,
       likedGames: { include: { game: true } },
       customLists: { include: { listGames: { include: { game: true } } } },
       customPosts: true,
+      friendshipsAsUserA: { include: { userB: true } },
+      friendshipsAsUserB: { include: { userA: true } },
     },
   })
-  const customerId = customer.id
+  console.log("A: ",customer.friendshipsAsUserA)
+  console.log("B: ",customer.friendshipsAsUserB)
 
-  let friends = await prisma.friendship.findMany({
-    where: { userAId: customerId || userBId: customerId }
-  })
 
   if (!customer) {
     return (
@@ -284,12 +283,31 @@ export default async function ProfilePage() {
               maxWidth: 560,
             }}
           >
-            {friends.length === 0 ? (
+            {customer.friendshipsAsUserA.length + customer.friendshipsAsUserB.length === 0 ? (
               <p style={{ opacity: 0.7, margin: 0 }}>No friends yet. Add one above.</p>
             ) : (
-              friends.map((f) => {
-                <div>{f}</div>
-              })
+              <>
+                {customer.friendshipsAsUserA.map((f) => (
+                  <div key={f.id}>
+                    <ProfileAvatar
+                      profilePictureUrl={f.userB.profilePictureUrl ? createSasUrl(f.userB.profilePictureUrl) : null}
+                      alt={f.userB.email}
+                      size={50}
+                    />
+                    {f.userB?.name ?? f.userB?.email ?? "Unknown user"}
+                  </div>
+                ))}
+                {customer.friendshipsAsUserB.map((f) => (
+                  <div key={f.id}>
+                    <ProfileAvatar
+                      profilePictureUrl={f.userA.profilePictureUrl ? createSasUrl(f.userA.profilePictureUrl) : null}
+                      alt={f.userA.email}
+                      size={50}
+                    />
+                    {f.userA?.name ?? f.userA?.email ?? "Unknown user"}
+                  </div>
+                ))}
+              </>
             )}
           </div>
         </section>
