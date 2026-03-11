@@ -40,6 +40,21 @@ model Customer {
   likedGames         UserGameLike[]
 }
 
+model Friendship {
+  id                  String   @id @default(cuid())
+  createdAt           DateTime @default(now())
+
+  userAId             String
+  userBId             String
+
+  userA               Customer @relation("FriendA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB               Customer @relation("FriendB", fields: [userBId], references: [id], onDelete: Cascade)
+
+  @@unique([userAId, userBId])
+  @@index([userAId])
+  @@index([userBId])
+}
+
 model CustomerList {
   id         String         @id @default(cuid())
   customerId String

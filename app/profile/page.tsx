@@ -92,10 +92,16 @@ export default async function ProfilePage() {
   let customer = await prisma.customer.findFirst({
     where: { email },
     include: {
+      id: true,
       likedGames: { include: { game: true } },
       customLists: { include: { listGames: { include: { game: true } } } },
       customPosts: true,
     },
+  })
+  const customerId = customer.id
+
+  let friends = await prisma.friendship.findMany({
+    where: { userAId: customerId || userBId: customerId }
   })
 
   if (!customer) {
@@ -248,6 +254,44 @@ export default async function ProfilePage() {
               </dd>
             </div>
           </dl>
+        </section>
+
+        <section
+          style={{
+            ...sectionCardStyle,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+          }}
+        >
+          <h2
+            style={{
+              fontSize: 20,
+              fontWeight: 600,
+              margin: "0 0 24px",
+              opacity: 0.95,
+            }}
+          >
+            My Friends
+          </h2>
+          <div
+            style={{
+              marginTop: 28,
+              display: "flex",
+              flexDirection: "column",
+              gap: 16,
+              width: "100%",
+              maxWidth: 560,
+            }}
+          >
+            {friends.length === 0 ? (
+              <p style={{ opacity: 0.7, margin: 0 }}>No friends yet. Add one above.</p>
+            ) : (
+              friends.map((f) => {
+                <div>{f}</div>
+              })
+            )}
+          </div>
         </section>
 
         <section
