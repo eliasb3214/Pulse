@@ -273,6 +273,15 @@ export default async function ProfilePage() {
           >
             My Friends
           </h2>
+
+          <form>
+            <label htmlFor="user">Username:</label>
+            <br />
+            <input type="text" id="user" name="user" max="30" min="2" />
+            <br />
+          </form>
+          <button>Add Friend</button>
+          {/* <p>{status}</p> */}
           <div
             style={{
               marginTop: 28,
